@@ -136,7 +136,7 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
   <button data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg>Shop</button>
   <button data-go="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.500-6.500s6.500 2.500 6.500 6.500M16 5a3.200 3.200 0 0 1 0 6.200M18 14c2.200.8 3.500 3 3.500 6"/></svg>Friends</button>
   <button data-go="profile" id="meTab"></button></div><h1>Vanward</h1></div>
- <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 28</p></div>
+ <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 29</p></div>
 </section>
 <section id="profile" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Profile</h1></div><div id="pBody"></div>
@@ -175,7 +175,7 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
 </section>
 <section id="pause" class="sheet over" hidden>
  <h1>Paused</h1>
- <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>To win</dt><dd>Destroy the enemy base. Troops sent there attack it once no enemy is close, and its health never comes back</dd><dt>Hero card</dt><dd>Tap when it is face up to use the ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone. Both stop arrows</dd><dt>Drag</dt><dd>Scroll the map</dd></dl>
+ <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>To win</dt><dd>Destroy the enemy base. Troops sent there attack it once no enemy is close, and its health never comes back</dd><dt>Hero card</dt><dd>Tap when it is face up to use the ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>All</dt><dd>Everyone marches in formation at the slowest squad's speed, and breaks ranks to fight</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone. Both stop arrows</dd><dt>Drag</dt><dd>Scroll the map</dd></dl>
  <button class="go" id="resume">Resume</button><div class="two"><button id="speed">Test speed: 1x</button><button id="quit">Quit match</button></div>
 </section>
 <section id="result" class="sheet over" hidden><h1 id="rTitle"></h1><p id="rText"></p><p id="rStats"></p><button class="go" id="again">Play again</button><div class="two"><button id="change">Change army</button><button id="menu">Main menu</button></div></section>
@@ -285,7 +285,7 @@ function statsFor(civ, t) {
 function createGame({ civs, picks, seed = 1, heroes = civs.map(heroFor) }) {
   const { w, h } = RULES.field;
   const g = {
-    t: 0, seed, over: null, soldiers: [], events: [], nextId: 1,
+    t: 0, seed, over: null, soldiers: [], events: [], marches: [], nextId: 1,
     zones: [{ id: 0, name: 'Left', x: 300, y: h / 2 }, { id: 1, name: 'Middle', x: w / 2, y: h / 2 }, { id: 2, name: 'Right', x: w - 300, y: h / 2 }]
       .map(z => ({ ...z, owner: null, taker: null, progress: 0, cd: 0, contested: false })),
     teams: [0, 1].map(i => ({
@@ -341,7 +341,7 @@ function slot(type, i, n, face) {
 // An archer squad fights as one block: one shared target at a time, one volley together, stepping back in formation.
 function archerBlock(g, s, c, dt) {
   const st = g.teams[s.team].stats.archer, hero = heroOn(g, s.team), kite = hero?.kiteSpeed ?? RULES.kite.speed, face = s.team ? -1 : 1;
-  if (running(s.order)) { s.block = null; return; }
+  if (running(s.order) || s.order.kind === 'march') { s.block = null; return; }
   const men = members(g, s), mean = { x: 0, y: 0 };
   men.forEach((u, i) => { const p = slot('archer', i, men.length, face); mean.x += p.x / men.length; mean.y += p.y / men.length; });
   const b = s.block ||= { x: c.x - mean.x, y: c.y - mean.y, prey: null, cd: rnd(g) * st.cd };
@@ -381,10 +381,13 @@ function archerBlock(g, s, c, dt) {
   b.x = Math.max(45, Math.min(RULES.field.w - 45, b.x + mx * dt)); b.y = Math.max(30, Math.min(RULES.field.h - 30, b.y + my * dt)); pushOut(b, 'archer', 9);
 }
 // Attackers strike a base when no enemy soldier is in reach
-const atBase = (g, s) => { const b = g.teams[1 - s.team].base; return !running(s.order) && s.order.kind !== 'attack' && dist(s.order, b) < 240 ? b : null; };
+const atBase = (g, s) => { const b = g.teams[1 - s.team].base; return !running(s.order) && s.order.kind !== 'attack' && s.order.kind !== 'march' && dist(s.order, b) < 240 ? b : null; };
 function hitBase(g, b, u, dmg) { b.hp = Math.max(0, b.hp - dmg * RULES.baseDamage[u.type] * (0.8 + 0.4 * rnd(g))); b.hitAt = g.t; u.swing = g.t; u.face = Math.atan2(b.y - u.y, b.x - u.x); }
 // Squads resting close together stand as one army: knights in front, then spearmen, then archers, two squads to a line.
 // Each squad gets its own post, so nobody fights over the same spot. A post only changes when the group does.
+// Battle order: knights, then spearmen, then archers, two squads to a line. `side` says how far to the right a squad already is
+function linesOf(army, side) { const lines = []; for (const t of ['knight', 'spear', 'archer']) { const q = army.filter(s => s.type === t).map(s => [side(s), s]).sort((a, b) => a[0] - b[0]).map(p => p[1]); while (q.length) lines.push(q.splice(0, 2)); } return lines; }
+const half = type => type === 'knight' ? 64 : 49; // from the middle of a two-squad line to the middle of each squad
 const post = s => s.post && s.post.order === s.order ? s.post : s.order;
 function formUp(g) {
   g.formAt = g.t + 0.25;
@@ -397,18 +400,79 @@ function formUp(g) {
       const mid = { x: army.reduce((n, s) => n + s.order.x, 0) / army.length, y: army.reduce((n, s) => n + s.order.y, 0) / army.length };
       const fort = [T.base, ...zonesOf(g, T.i)].find(p => dist(p, mid) < 80), sig = army.map(s => s.k + s.type + Math.round(s.order.x) + ',' + Math.round(s.order.y)).sort().join() + (fort ? fort.x : '');
       if (army.every(s => s.post?.sig === sig && s.post.order === s.order)) continue;
-      const lines = []; for (const t of ['knight', 'spear', 'archer']) { const q = army.filter(s => s.type === t).map(s => [center(g, s).x, s]).sort((a, b) => a[0] - b[0]).map(p => p[1]); while (q.length) lines.push(q.splice(0, 2)); }
+      const lines = linesOf(army, s => center(g, s).x);
       // At a tower or base, the army stands around it: up to two lines in front, the rest behind
       const { line } = RULES.formation, ahead = fort ? Math.min(2, Math.max(1, lines.filter(l => l[0].type !== 'archer').length)) : 0, gap = fort === T.base ? 86 : 58, room = fort === T.base ? 118 : 76; // the castle is tall, so the front line stands further out
       const depth = (lines.length * line) / 2, at = { x: fort ? fort.x : mid.x, y: fort ? fort.y : mid.y }, kind = lines[0][0].type;
       if (!fort) { at.x = Math.max(130, Math.min(RULES.field.w - 130, at.x)); at.y = Math.max(depth + 30, Math.min(RULES.field.h - depth - 30, at.y)); pushOut(at, kind, Math.max(lines.some(l => l.length > 1) ? 122 : 66, depth)); }
       lines.forEach((l, i) => {
         // y of the line's first rank, measured toward the enemy
-        const y = !fort ? depth - 10 - i * line : i < ahead ? room + 18 + (ahead - 1 - i) * line : -gap - (i - ahead) * line, wide = l[0].type === 'knight' ? 64 : 49;
+        const y = !fort ? depth - 10 - i * line : i < ahead ? room + 18 + (ahead - 1 - i) * line : -gap - (i - ahead) * line, wide = half(l[0].type);
         l.forEach((s, j) => { s.post = { sig, order: s.order, x: at.x + (l.length > 1 ? (j ? wide : -wide) : 0), y: at.y + front * y }; });
       });
     }
   }
+}
+// Marching. Squads ordered together move as one army behind a leading point, at the pace of the slowest.
+// The formation breaks as soon as anyone fights, and every squad then carries on with the plain order it was given.
+function startMarch(g, team, squads, then, goal, target) {
+  const all = squads.map(k => g.teams[team].squads[k]).filter(s => s?.state === 'alive'), at = new Map(all.map(s => [s, center(g, s)])), left = new Set(all);
+  const plain = (s, i, n) => command(g, team, then === 'attack' ? { type: 'attack', squad: s.k, target } : { type: then, squad: s.k, x: goal.x + (i - (n - 1) / 2) * 90, y: goal.y });
+  let done = false;
+  for (const first of all) { // squads far apart do not wait for each other: every cluster marches on its own
+    if (!left.delete(first)) continue; const army = [first]; for (const a of army) for (const b of left) if (dist(at.get(a), at.get(b)) < 330) { left.delete(b); army.push(b); }
+    army.forEach((s, i) => { done = plain(s, i, army.length) || done; }); if (army.length < 2 || !done) continue;
+    const M = { team, then, target, army, x: army.reduce((n, s) => n + at.get(s).x, 0) / army.length, y: army.reduce((n, s) => n + at.get(s).y, 0) / army.length, goal: { x: goal.x, y: goal.y }, dir: null, place: new Map(), key: '' };
+    if (dist(M, goal) < 140 || contact(g, M)) continue; // already there, or already fighting
+    for (const s of army) { M.place.set(s, { order: s.order }); s.order = { kind: 'march', then, x: M.goal.x, y: M.goal.y, march: M }; s.block = null; }
+    g.marches.push(M);
+  }
+  return done;
+}
+const inMarch = M => M.army.filter(s => s.state === 'alive' && s.order.march === M);
+// Is anyone in this army fighting, or close enough to an enemy or the enemy base to start?
+function contact(g, M) {
+  const b = g.teams[1 - M.team].base, eager = M.then !== 'move';
+  for (const s of M.army) if (s.state === 'alive' && g.t - s.combat < 1) return true;
+  if (!eager) return false;
+  for (const u of g.soldiers) if (u.team === M.team && !u.dead && M.army.some(s => s.k === u.k)) {
+    const see = u.type === 'archer' ? UNITS.archer.range : 125; if (dist(M.goal, b) < 240 && dist(u, b) < see + 60) return true;
+    for (const v of g.soldiers) if (v.team !== u.team && !v.dead && dist(u, v) < see && !overCliff(u, v)) return true;
+  }
+  return false;
+}
+function breakMarch(g, M, hold) {
+  for (const s of inMarch(M)) { const o = M.place.get(s).order; s.order = hold ? { kind: 'hold', x: M.goal.x, y: M.goal.y } : o; if (!hold && o.kind === 'attack') { o.x = M.goal.x; o.y = M.goal.y; } }
+  M.over = true;
+}
+function stepMarches(g, dt) {
+  for (const M of g.marches) {
+    const army = inMarch(M); if (army.length < 2) { breakMarch(g, M); continue; }
+    if (M.then === 'attack') { const p = seenCenter(g, g.teams[1 - M.team].squads[M.target]); if (p) M.goal = { x: p.x, y: p.y }; for (const s of army) { s.order.x = M.goal.x; s.order.y = M.goal.y; } }
+    if (g.t >= (M.look ?? 0)) { M.look = g.t + 0.15; if (contact(g, M)) { breakMarch(g, M); continue; } }
+    const type = army.some(s => s.type === 'knight') ? 'knight' : 'spear', to = route(type, M, M.goal), d = Math.hypot(to.x - M.x, to.y - M.y), want = d > 4 ? Math.atan2(to.y - M.y, to.x - M.x) : M.dir ?? 0;
+    if (M.dir === null) M.dir = want; else { let q = (want - M.dir) % (Math.PI * 2); if (q > Math.PI) q -= Math.PI * 2; if (q < -Math.PI) q += Math.PI * 2; M.dir += Math.max(-1.6 * dt, Math.min(1.6 * dt, q)); }
+    const fx = Math.cos(M.dir), fy = Math.sin(M.dir), key = army.map(s => s.k + s.type).join();
+    if (key !== M.key) { // give out places again when the army changes
+      M.key = key; M.speed = 0.96 * Math.min(...army.map(s => g.teams[M.team].stats[s.type].speed));
+      const lines = linesOf(army, s => { const c = center(g, s); return (c.x - M.x) * -fy + (c.y - M.y) * fx; }), { line } = RULES.formation;
+      lines.forEach((l, i) => l.forEach((s, j) => Object.assign(M.place.get(s), { ahead: (lines.length / 2 - i) * line - 10, side: l.length > 1 ? (j ? 1 : -1) * half(l[0].type) : 0 })));
+    }
+    // The leading point slows down for squads that have fallen behind
+    let lag = 0; for (const s of army) { const p = M.place.get(s), c = center(g, s), n = slot(s.type, squadSize(s.type) - 1, squadSize(s.type), 1).y / 2; lag = Math.max(lag, (M.x - c.x) * fx + (M.y - c.y) * fy + p.ahead - n, p.x === undefined ? 0 : dist(c, p) - 60); if (p.x !== undefined && dist(c, p) > 420) s.order = p.order; } // someone cut off goes on alone
+    const v = M.speed * Math.max(lag > 90 ? 0 : 0.25, Math.min(1, 1 - (lag - 22) / 60)), go = Math.min(d, v * dt); if (d > 0.01) { M.x += (to.x - M.x) / d * go; M.y += (to.y - M.y) / d * go; } M.vx = d > 0.01 ? (to.x - M.x) / d * go / dt : 0; M.vy = d > 0.01 ? (to.y - M.y) / d * go / dt : 0;
+    for (const s of army) { // where each squad belongs now. Beside a cliff it closes in on the leading point instead of ending up across it
+      const p = M.place.get(s); for (const k of [1, 0.6, 0.3, 0]) { p.k = k; p.x = M.x + fx * p.ahead - fy * p.side * k; p.y = M.y + fy * p.ahead + fx * p.side * k; if (clearWalk(s.type, M, p)) break; if (!k) { p.x = M.x; p.y = M.y; } }
+    }
+    if (dist(M, M.goal) < 12 && (lag < 45 || g.t > (M.end ??= g.t + 12))) breakMarch(g, M, true);
+  }
+  g.marches = g.marches.filter(M => !M.over);
+}
+function marchOn(g, u, S, i, n, st) {
+  const M = S.order.march, p = M.place.get(S); if (p.x === undefined) { u.vx = u.vy = 0; return; }
+  const q = slot(u.type, i, n, 1), fx = Math.cos(M.dir), fy = Math.sin(M.dir), goal = { x: p.x - fx * q.y - fy * q.x, y: p.y - fy * q.y + fx * q.x }, d = dist(u, goal);
+  let vx, vy; if (d < 160 && clearWalk(u.type, u, goal)) { vx = M.vx + (goal.x - u.x) * 2.5; vy = M.vy + (goal.y - u.y) * 2.5; } else { const to = walkTo(g, u, u.type, goal), e = dist(u, to) || 1; vx = (to.x - u.x) / e * st.speed; vy = (to.y - u.y) / e * st.speed; }
+  const v = Math.hypot(vx, vy), m = v > st.speed ? st.speed / v : 1; u.vx = vx * m; u.vy = vy * m;
 }
 function addSoldier(g, s, p, off) {
   const st = g.teams[s.team].stats[s.type];
@@ -452,6 +516,7 @@ function command(g, team, c) {
     h.until = g.t + HEROES[h.id].duration; h.readyAt = g.t + HEROES[h.id].cooldown; h.uses++;
     g.events.push({ e: 'hero', team, t: g.t }); return true;
   }
+  if (c.type === 'march') { const m = RULES.field; return startMarch(g, team, c.squads, c.then, { x: Math.max(25, Math.min(m.w - 25, c.x)), y: Math.max(25, Math.min(m.h - 25, c.y)) }, c.target); }
   if (c.type === 'spawn') { if (c.zone !== -1 && g.zones[c.zone]?.owner !== team) return false; g.teams[team].spawnPref = c.zone; return true; }
   if (c.type === 'next') { if (!UNITS[c.unit]) return false; s.next = c.unit; return true; }
   if (s.state !== 'alive') return false;
@@ -493,6 +558,7 @@ function step(g, dt = 0.05) {
     const p = seenCenter(g, g.teams[1 - T.i].squads[s.order.target]);
     if (p) { s.order.x = p.x; s.order.y = p.y; } else s.order = { kind: 'advance', x: s.order.x, y: s.order.y };
   }
+  if (g.marches.length) stepMarches(g, dt);
   if (g.t >= (g.formAt ?? 0)) formUp(g);
   for (const T of g.teams) for (const s of T.squads) if (s.state === 'alive' && s.type === 'archer' && cs[T.i][s.k]) archerBlock(g, s, cs[T.i][s.k], dt);
   const idx = {};
@@ -500,6 +566,7 @@ function step(g, dt = 0.05) {
     const S = g.teams[u.team].squads[u.k], st = g.teams[u.team].stats[u.type], c = cs[u.team][u.k], face = u.team ? -1 : 1;
     const key = u.team * 10 + u.k, i = idx[key] = (idx[key] ?? -1) + 1;
     u.cd -= dt;
+    if (S.order.kind === 'march') { marchOn(g, u, S, i, c.n, st); continue; }
     if (S.block) { // archers just keep their place in the block
       const p = slot(u.type, i, c.n, face), at = walkTo(g, u, u.type, { x: S.block.x + p.x, y: S.block.y + p.y }), dx = at.x - u.x, dy = at.y - u.y, d = Math.hypot(dx, dy), v = d > 1.5 ? Math.min(st.speed, d / dt) / d : 0;
       u.vx = dx * v; u.vy = dy * v; continue;
@@ -787,7 +854,7 @@ try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'ob
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 28'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 29'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
@@ -1030,7 +1097,7 @@ $('hero').onclick = () => {
   if (command(g, 0, { type: 'hero' })) { navigator.vibrate?.(35); heroButton(); }
   else if (g.t >= h.until) say(`${spec.name} is ready in ${Math.ceil(h.readyAt - g.t)}s. ${spec.text}.`);
 };
-function selectAll() { const up = g.teams[0].squads.filter(s => s.state === 'alive').map(s => s.k); if (up.length) sel = up; bar(); }
+function selectAll() { const up = g.teams[0].squads.filter(s => s.state === 'alive').map(s => s.k); if (up.length) sel = up; allPick = sel.join(); bar(); }
 function openTypes(k) {
   editing = k; const s = g.teams[0].squads[k];
   $('types').setAttribute('aria-label', `Swap squad ${k + 1}`);
@@ -1083,9 +1150,11 @@ function near(p, team) {
   return hit;
 }
 const orderFor = (live, p, kind) => live.forEach((k, i) => command(g, 0, { type: kind, squad: k, x: p.x + (i - (live.length - 1) / 2) * 90, y: p.y }));
+// Everyone picked, with the All button or by hand, marches as one army
+let allPick = ''; const together = (picked, live) => live.length > 1 && (picked.join() === allPick || live.length === g.teams[0].squads.filter(s => s.state === 'alive').length);
 function order(p, kind) {
   const live = sel.filter(alive); if (!live.length) return say('That squad is not on the field.');
-  orderFor(live, p, kind);
+  if (together(sel, live)) command(g, 0, { type: 'march', then: kind, squads: live, x: p.x, y: p.y }); else orderFor(live, p, kind);
   pings.push({ ...p, t: performance.now(), foe: kind === 'advance' });
 }
 // Troops wait a moment for a possible second tap, so a double-tap never starts as an attack
@@ -1093,6 +1162,10 @@ const DOUBLE = 230; let first = null;
 function clearPending() { if (first) clearTimeout(first.timer); first = null; }
 function attackFrom(f) {
   if (!g || g.over) return; const live = f.sel.filter(alive); if (!live.length) return say('That squad is not on the field.');
+  if (together(f.sel, live)) {
+    const p = f.foe !== null && seenCenter(g, g.teams[1].squads[f.foe]);
+    if (command(g, 0, { type: 'march', then: p ? 'attack' : 'advance', target: f.foe, squads: live, x: p ? p.x : f.p.x, y: p ? p.y : f.p.y })) return;
+  }
   if (f.foe !== null && live.filter(k => command(g, 0, { type: 'attack', squad: k, target: f.foe })).length) return;
   orderFor(live, f.p, 'advance');
 }
@@ -1182,7 +1255,7 @@ function draw(now) {
   for (const T of g.teams) disc(T.base, RULES.baseRadius, '#0000', '#f3efe255');
   for (const z of g.zones) { disc(z, RULES.zoneRadius, z.owner === null ? '#f3efe21c' : COL[z.owner] + '40', '#f3efe28c'); if (z.taker !== null && (z.owner !== null || canSee(g, 0, z))) ring(cx, z, RULES.zoneRadius, canSee(g, 0, z) ? z.progress : 1, COL[z.taker]); }
   for (const q of sel) { const s = g.teams[0].squads[q], c = s.state === 'alive' && center(g, s), o = s.order; if (!c) continue;
-    if (dist(o, c) > 40) { cx.beginPath(); cx.moveTo(c.x, c.y); let at = c; for (let i = 0; i < 6; i++) { const p = route(s.type, at, o); cx.lineTo(p.x, p.y); if (Math.abs(p.len - dist(at, p)) < 1) break; at = p; } cx.strokeStyle = o.kind === 'move' ? '#ffffffb0' : '#ff9d8f'; cx.lineWidth = 4; cx.setLineDash([5, 11]); cx.stroke(); cx.setLineDash([]); } }
+    if (dist(o, c) > 40) { cx.beginPath(); cx.moveTo(c.x, c.y); let at = c; for (let i = 0; i < 6; i++) { const p = route(s.type, at, o); cx.lineTo(p.x, p.y); if (Math.abs(p.len - dist(at, p)) < 1) break; at = p; } cx.strokeStyle = (o.then || o.kind) === 'move' ? '#ffffffb0' : '#ff9d8f'; cx.lineWidth = 4; cx.setLineDash([5, 11]); cx.stroke(); cx.setLineDash([]); } }
   for (const z of g.zones) if (canSee(g, 0, z)) label(z.contested ? 'Contested' : z.name, z.x, z.y + RULES.zoneRadius + 34); // under the troops
   for (const f of fx) if (f.e === 'death' && f.type) sprite(g.teams[f.team].civ, f.type, 0, f.look ?? still(f.team), f.x, f.y, Math.max(0, 0.8 - (g.t - f.t)));
   drawTroops(paused ? 0 : Math.min(0.05, frameDt) * speed, paused || g.over ? 0 : acc);
