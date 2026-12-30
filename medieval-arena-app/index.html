@@ -59,11 +59,11 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px}dt{font-wei
  <p>Archers beat spearmen, spearmen beat knights, knights beat archers.</p>
  <div><h2>Opponent</h2><div class="two" id="bots"></div></div>
  <button class="go" id="start">Start battle</button>
- <p id="ver">Version 7</p>
+ <p id="ver">Version 8</p>
 </section>
 <section id="pause" class="sheet over" hidden>
  <h1>Paused</h1>
- <dl><dt>Tap ground</dt><dd>Run there, ignore enemies</dd><dt>Hold ground</dt><dd>Go there, fight on the way</dd><dt>Tap enemy</dt><dd>Attack that squad</dd><dt>Double-tap site</dt><dd>Respawn there</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Drag, pinch</dt><dd>Scroll, zoom</dd></dl>
+ <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Drag, pinch</dt><dd>Scroll, zoom</dd></dl>
  <button class="go" id="resume">Resume</button><div class="two"><button id="speed">Test speed: 1x</button><button id="quit">Quit match</button></div>
 </section>
 <section id="result" class="sheet over" hidden><h1 id="rTitle"></h1><p id="rText"></p><p id="rStats"></p><button class="go" id="again">Play again</button><button id="change">Change army</button></section>
@@ -78,7 +78,7 @@ const RULES = {
   kite: { range: 75, speed: 0.6, aim: 0.35 },
   zoneRadius: 95, zoneCapture: 8,
   baseRadius: 105, // Seconds to take a base, and its tower strength, when the attacker owns 0, 1, 2 or 3 sites
-  baseCaptureBySites: [50, 50, 35, 20], baseTowerBySites: [1, 1, 0.5, 0], baseEdge: 3,
+  baseCaptureBySites: [50, 50, 35, 20], baseTowerBySites: [1, 1, 0.5, 0], baseTowerSafeUntil: 150, baseEdge: 3,
  
   suddenDeath: 300, suddenRespawn: 26, suddenBaseCapture: 15, timeLimit: 450,
   zoneTower: { range: 175, dmg: 8.8, cd: 1 },
@@ -112,7 +112,7 @@ function createGame({ civs, picks, seed = 1 }) {
     zones: [{ id: 0, name: 'Left', x: 300, y: h / 2 }, { id: 1, name: 'Middle', x: w / 2, y: h / 2 }, { id: 2, name: 'Right', x: w - 300, y: h / 2 }]
       .map(z => ({ ...z, owner: null, taker: null, progress: 0, cd: 0, contested: false })),
     teams: [0, 1].map(i => ({
-      i, civ: civs[i], base: { x: w / 2, y: i ? 170 : h - 170, progress: 0, cd: 0 }, spawnPref: 1, lost: 0, killed: 0, killedPop: 0,
+      i, civ: civs[i], base: { x: w / 2, y: i ? 170 : h - 170, progress: 0, cd: 0 }, spawnPref: null, lost: 0, killed: 0, killedPop: 0,
       stats: Object.fromEntries(TYPES.map(t => [t, statsFor(civs[i], t)])),
       squads: [0, 1, 2, 3, 4, 5].map(k => ({ k, team: i, type: picks[i][k] || 'spear', next: picks[i][k] || 'spear', state: 'locked', timer: 0, order: null, refill: 0, combat: -99 })),
     })),
@@ -147,11 +147,14 @@ function center(g, s) {
   for (const u of g.soldiers) if (u.team === s.team && u.k === s.k) { x += u.x; y += u.y; n++; }
   return n ? { x: x / n, y: y / n, n } : null;
 }
-// A captured zone replaces the base as the spawn point, unless enemies are standing in it.
+// Base towers stay at full strength for the first 2:30, whoever holds the sites
+const towerStrength = (g, team) => isSudden(g) ? 0 : g.t < RULES.baseTowerSafeUntil ? 1 : RULES.baseTowerBySites[zonesOf(g, 1 - team).length];
+// A respawn site is contested when enemies on it outnumber a third of your troops there
+function siteContested(g, team, z) { const n = popIn(g, z, RULES.zoneRadius); return n[1 - team] > n[team] / 3; }
+// Squads respawn at the chosen site. If it is lost or contested, they respawn at the base.
 function spawnPoint(g, team) {
-  if (g.teams[team].spawnPref === -1) return g.teams[team].base; // the player can choose the base to defend it
-  const safe = zonesOf(g, team).filter(z => !g.soldiers.some(u => u.team !== team && dist(u, z) < RULES.zoneRadius));
-  return safe.find(z => z.id === g.teams[team].spawnPref) || safe[0] || g.teams[team].base;
+  const T = g.teams[team], z = T.spawnPref === null ? null : g.zones.find(q => q.id === T.spawnPref);
+  return z && z.owner === team && !siteContested(g, team, z) ? z : T.base;
 }
 function slot(type, i, n, face) {
   const cols = type === 'knight' ? 5 : 5, gap = type === 'knight' ? 25 : 18;
@@ -224,7 +227,7 @@ function refuge(g, team, from) {
 function command(g, team, c) {
   const s = g.teams[team].squads[c.squad];
   if (g.over) return false;
-  if (c.type === 'spawn') { g.teams[team].spawnPref = c.zone; return true; }
+  if (c.type === 'spawn') { if (c.zone !== -1 && g.zones[c.zone]?.owner !== team) return false; g.teams[team].spawnPref = c.zone; return true; }
   if (c.type === 'next') { if (!UNITS[c.unit]) return false; s.next = c.unit; return true; }
   if (s.state !== 'alive') return false;
   const clamp = (v, m) => Math.max(25, Math.min(m - 25, v));
@@ -323,7 +326,7 @@ function step(g, dt = 0.05) {
   for (const u of L) { u.x = Math.max(8, Math.min(RULES.field.w - 8, u.x)); u.y = Math.max(8, Math.min(RULES.field.h - 8, u.y)); }
   // Towers
   for (const z of g.zones) if (z.owner !== null) tower(g, z, z.owner, RULES.zoneTower, dt);
-  if (!isSudden(g)) for (const T of g.teams) tower(g, T.base, T.i, { ...RULES.baseTower, dmg: RULES.baseTower.dmg * RULES.baseTowerBySites[zonesOf(g, 1 - T.i).length] }, dt);
+  if (!isSudden(g)) for (const T of g.teams) tower(g, T.base, T.i, { ...RULES.baseTower, dmg: RULES.baseTower.dmg * towerStrength(g, T.i) }, dt);
   g.soldiers = g.soldiers.filter(u => !u.dead);
   // Zones: an enemy zone must be cleared to neutral first, then captured
   for (const z of g.zones) {
@@ -335,10 +338,11 @@ function step(g, dt = 0.05) {
     if (z.taker === null) z.taker = who;
     if (z.taker === who) {
       z.progress = Math.min(1, z.progress + rate);
-      if (z.progress === 1 && z.owner !== who) { z.owner = who; g.events.push({ e: 'capture', zone: z.id, team: who, t: g.t }); }
+      if (z.progress === 1 && z.owner !== who) { z.owner = who; if (g.teams[who].spawnPref === null) g.teams[who].spawnPref = z.id; g.events.push({ e: 'capture', zone: z.id, team: who, t: g.t }); }
     } else {
       z.progress -= rate;
-      if (z.progress <= 0) { if (z.owner !== null) g.events.push({ e: 'lost', zone: z.id, team: z.owner, t: g.t }); z.owner = null; z.taker = who; z.progress = 0; }
+      if (z.progress <= 0) { if (z.owner !== null && g.teams[z.owner].spawnPref === z.id) g.teams[z.owner].spawnPref = null;
+      if (z.owner !== null) g.events.push({ e: 'lost', zone: z.id, team: z.owner, t: g.t }); z.owner = null; z.taker = who; z.progress = 0; }
     }
   }
   // Bases: hold the enemy base with at least twice as many troops as the defenders inside
@@ -411,7 +415,7 @@ function botThink(g, b) {
   };
   if (b.guard && !isSudden(g)) for (const m of take(T.base, 1)) send(m, T.base);
   const raiders = foes.filter(f => dist(f.c, T.base) < 520);
-  command(g, me, { type: 'spawn', squad: 0, zone: raiders.length || T.base.progress ? -1 : 1 });
+  command(g, me, { type: 'spawn', squad: 0, zone: raiders.length || T.base.progress ? -1 : [1, 0, 2].find(i => g.zones[i].owner === me && !siteContested(g, me, g.zones[i])) ?? -1 });
   if (raiders.length) for (const m of take(T.base, raiders.length + 1)) send(m, raiders[0].c);
   const strong = popOf(g, me) >= b.guess * b.push && popOf(g, me) >= 20, held = zonesOf(g, me).length;
   if ((held >= 2 && strong) || (held >= 1 && popOf(g, me) >= b.guess * 1.9) || (isSudden(g) && held >= 2)) {
@@ -442,7 +446,7 @@ function botThink(g, b) {
   want.forEach((w, i) => { for (const m of take(w.z, i === want.length - 1 ? 9 : Math.max(1, Math.min(free.length - 1, w.foes + 1)))) send(m, w.z); });
   if (free.length) for (const m of free.splice(0)) send(m, zonesOf(g, me)[m.s.k % Math.max(1, held)] || T.base);
 }
-if (typeof module !== 'undefined') module.exports = { canSee, updateVision, RULES, UNITS, CIVS, TYPES, createGame, step, command, createBot, botThink, popOf, zonesOf, center, spawnPoint, squadCap, popCap };
+if (typeof module !== 'undefined') module.exports = { siteContested, towerStrength, canSee, updateVision, RULES, UNITS, CIVS, TYPES, createGame, step, command, createBot, botThink, popOf, zonesOf, center, spawnPoint, squadCap, popCap };
 
 </script>
 <script>
@@ -451,7 +455,7 @@ const $ = id => document.getElementById(id), F = RULES.field, COL = ['#2a6fd6', 
 const ICON = { archer: '<path d="M11 2 21 20H1z"/>', spear: '<path d="M3 3h16v16H3z"/>', knight: '<circle cx="11" cy="11" r="9.5"/>' };
 const icon = t => `<svg viewBox="0 0 22 22" aria-hidden="true">${ICON[t]}</svg>`;
 const cfg = { civ: 'french', bot: 'easy', picks: ['spear', 'knight', 'archer', 'spear', 'knight', 'archer'] };
-let g = null, bot = null, sel = [0], paused = false, speed = 1, acc = 0, last = 0, fx = [], pings = [], note = null, alarm = 0, editing = null, shownOver = false;
+let g = null, bot = null, sel = [0], paused = false, speed = 1, acc = 0, last = 0, fx = [], pings = [], note = null, alarm = 0, told = false, towerNews = false, editing = null, shownOver = false;
 let cam = { x: 0, y: 0 }, scale = 1, zoom = 1, vw = 0, vh = 0, hints = [];
 const press = (el, on) => el.setAttribute('aria-pressed', on);
 const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
@@ -473,8 +477,8 @@ function start() {
   const foe = cfg.civ === 'french' ? 'english' : 'french', rp = () => TYPES[Math.floor(Math.random() * 3)];
   g = createGame({ civs: [cfg.civ, foe], picks: [cfg.picks, [0, 1, 2, 3, 4, 5].map(rp)], seed: Math.floor(Math.random() * 1e9) });
   bot = createBot(1, cfg.bot, Math.floor(Math.random() * 1e9));
-  sel = [0]; paused = false; acc = 0; fx = []; pings = []; shownOver = false; editing = null; alarm = 0; cam = { x: F.w / 2, y: F.h - 420 }; zoom = 1;
-  hints = [[0, 'Tap the ground to run there. Hold to fight on the way.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.']];
+  sel = [0]; paused = false; acc = 0; fx = []; pings = []; shownOver = false; editing = null; alarm = 0; told = towerNews = false; lastTap = null; cam = { x: F.w / 2, y: F.h - 420 }; zoom = 1;
+  hints = [[0, 'Tap to attack. Double-tap to move without fighting.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.']];
   show(null); $('types').hidden = true; $('game').hidden = false; fit(); bar();
 }
 $('start').onclick = $('again').onclick = start;
@@ -559,28 +563,24 @@ function order(p, kind) {
   live.forEach((k, i) => command(g, 0, { type: kind, squad: k, x: p.x + (i - (live.length - 1) / 2) * 90, y: p.y }));
   pings.push({ ...p, t: performance.now(), foe: kind === 'advance' });
 }
-function single(p) {
-  if (!g || g.over) return;
-  const mine = near(p, 0); if (mine && (sel.length > 1 || sel[0] !== mine.k)) { sel = [mine.k]; return bar(); }
-  order(p, 'move');
-}
-let waiting = null;
+// A tap attacks at once. A second quick tap turns that same order into a plain move.
+let lastTap = null;
 function tap(x, y) {
   if (!g || g.over || paused) return; closeTypes();
-  const p = toField(x, y), site = siteAt(p);
-  if (waiting) {
-    clearTimeout(waiting.timer); const w = waiting; waiting = null;
-    if (site && site.id === w.id) {
-      if (site.owner !== 0) return say('Capture this site before you respawn here.');
-      command(g, 0, { type: 'spawn', zone: site.id });
-      return say(spawnPoint(g, 0) === (site.id < 0 ? g.teams[0].base : site) ? `Squads now respawn at ${site.id < 0 ? 'your base' : 'the ' + site.name.toLowerCase() + ' site'}.` : 'Enemies are on this site. Squads respawn here once it is clear.');
-    }
-    single(w.p);
-  }
+  const p = toField(x, y), now = performance.now();
+  if (lastTap && now - lastTap.t < 320 && Math.hypot(x - lastTap.x, y - lastTap.y) < 45) { sel = lastTap.sel; lastTap = null; bar(); return order(p, 'move'); }
+  lastTap = { t: now, x, y, sel: [...sel] };
   const foe = near(p, 1);
-  if (foe) { const ok = sel.filter(alive).filter(k => command(g, 0, { type: 'attack', squad: k, target: foe.k })); if (ok.length) pings.push({ ...p, t: performance.now(), foe: true }); else say('That squad is not on the field.'); return; }
-  // On a site, wait a moment for a possible second tap before giving the order
-  if (site) waiting = { id: site.id, p, timer: setTimeout(() => { waiting = null; single(p); }, 270) }; else single(p);
+  if (foe) { const ok = sel.filter(alive).filter(k => command(g, 0, { type: 'attack', squad: k, target: foe.k })); if (ok.length) pings.push({ ...p, t: now, foe: true }); else say('That squad is not on the field.'); return; }
+  const mine = near(p, 0); if (mine && (sel.length > 1 || sel[0] !== mine.k)) { sel = [mine.k]; return bar(); }
+  order(p, 'advance');
+}
+function holdAt(x, y) {
+  const site = siteAt(toField(x, y)); if (!site) return; closeTypes();
+  const name = site.id < 0 ? 'your base' : `the ${site.name.toLowerCase()} site`;
+  if (!command(g, 0, { type: 'spawn', zone: site.id })) return say('Capture this site before you respawn here.');
+  navigator.vibrate?.(25); told = false;
+  say(spawnPoint(g, 0) === (site.id < 0 ? g.teams[0].base : site) ? `Squads now respawn at ${name}.` : 'This site is contested. Squads respawn at your base until it is clear.');
 }
 const fingers = new Map(); let dragged = false, gap = 0, hold = 0;
 cv.addEventListener('pointerdown', e => {
@@ -588,7 +588,7 @@ cv.addEventListener('pointerdown', e => {
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }); gap = 0; clearTimeout(hold);
   try { cv.setPointerCapture(e.pointerId); } catch {}
   if (fingers.size > 1) dragged = true;
-  else hold = setTimeout(() => { if (!dragged && fingers.size === 1 && g && !g.over && !paused) { dragged = 'held'; closeTypes(); order(toField(e.clientX, e.clientY), 'advance'); } }, 380);
+  else hold = setTimeout(() => { if (!dragged && fingers.size === 1 && g && !g.over && !paused) { dragged = 'held'; holdAt(e.clientX, e.clientY); } }, 380);
 });
 cv.addEventListener('pointermove', e => {
   const f = fingers.get(e.pointerId); if (!f || dragged === 'held') return;
@@ -650,7 +650,7 @@ function draw(now) {
   cx.strokeStyle = '#a9a26c'; cx.lineWidth = 34; cx.lineCap = 'round'; for (const T of g.teams) for (const z of g.zones) { cx.beginPath(); cx.moveTo(T.base.x, T.base.y); cx.lineTo(z.x, z.y); cx.stroke(); } cx.lineCap = 'butt';
   cx.fillStyle = '#c4b283'; for (const T of g.teams) { cx.beginPath(); cx.arc(T.base.x, T.base.y, RULES.baseRadius, 0, 7); cx.fill(); }
   for (const z of g.zones) { cx.fillStyle = z.owner === null ? '#c4b283' : z.owner ? '#cf9a85' : '#9db3cf'; cx.beginPath(); cx.arc(z.x, z.y, RULES.zoneRadius, 0, 7); cx.fill(); if (z.taker !== null && (z.owner !== null || canSee(g, 0, z))) ring(cx, z, RULES.zoneRadius, canSee(g, 0, z) ? z.progress : 1, COL[z.taker]); if (z.owner !== null) towerAt(z, COL[z.owner], 17); }
-  for (const T of g.teams) { towerAt(T.base, isSudden(g) || zonesOf(g, 1 - T.i).length === 3 ? '#777' : COL[T.i], 24); ring(cx, T.base, RULES.baseRadius, T.base.progress, COL[1 - T.i]); }
+  for (const T of g.teams) { towerAt(T.base, towerStrength(g, T.i) === 0 ? '#777' : COL[T.i], 24); ring(cx, T.base, RULES.baseRadius, T.base.progress, COL[1 - T.i]); }
   for (const q of sel) { const s = g.teams[0].squads[q], c = s.state === 'alive' && center(g, s), o = s.order; if (!c) continue;
     if (dist(o, c) > 40) { cx.beginPath(); cx.moveTo(c.x, c.y); cx.lineTo(o.x, o.y); cx.strokeStyle = o.kind === 'move' ? '#ffffffb0' : '#ff9d8f'; cx.lineWidth = 4; cx.setLineDash([5, 11]); cx.stroke(); cx.setLineDash([]); } }
   for (const u of g.soldiers) {
@@ -672,6 +672,7 @@ function draw(now) {
   flag(cx, { x: home.x + 62, y: home.y - 58 }, 46); label('Respawn', home.x, home.y - 134, 14, '#ffd75e');
   for (const s of g.teams[0].squads) { const c = s.state === 'alive' && center(g, s); if (c) label(s.k + 1, c.x, c.y - 26, 17, sel.includes(s.k) ? '#ffd75e' : '#fff'); }
   for (const z of g.zones) label(z.contested && canSee(g, 0, z) ? 'Contested' : z.name, z.x, z.y + RULES.zoneRadius + 34);
+  const chosen = g.teams[0].spawnPref; if (chosen !== null && chosen >= 0 && home === g.teams[0].base) label('Respawn blocked', g.zones[chosen].x, g.zones[chosen].y - 112, 14, '#ff9d8f');
   label('Enemy base', F.w / 2, g.teams[1].base.y + RULES.baseRadius + 34); label('Your base', F.w / 2, g.teams[0].base.y + RULES.baseRadius + 40);
   pings = pings.filter(p => now - p.t < 500); for (const p of pings) { cx.beginPath(); cx.arc(p.x, p.y, 12 + (now - p.t) / 12, 0, 7); cx.lineWidth = 5; cx.strokeStyle = p.foe ? '#ff8f80' : '#fff'; cx.stroke(); }
   drawMini(home);
@@ -691,6 +692,10 @@ function status() {
   $('clock').textContent = mmss(g.t);
   while (hints.length && g.t >= hints[0][0]) say(hints.shift()[1], 6000);
   if (performance.now() > alarm) { const z = g.zones.find(z => z.owner === 0 && (z.contested || z.progress < 1) && g.soldiers.some(u => u.team && dist(u, z) < RULES.zoneRadius)); if (z) { alarm = performance.now() + 9000; say(`${z.name} site is under attack.`); } }
+  // Tell the player when the chosen respawn site is contested, and when it is clear again
+  const pref = g.teams[0].spawnPref, blocked = pref !== null && pref >= 0 && siteContested(g, 0, g.zones[pref]);
+  if (blocked !== told) { told = blocked; say(blocked ? 'Respawn site contested. Squads respawn at your base.' : pref !== null && pref >= 0 ? 'Respawn site is clear again.' : ''); }
+  if (!towerNews && g.t >= RULES.baseTowerSafeUntil) { towerNews = true; const a = zonesOf(g, 0).length, b = zonesOf(g, 1).length; if (a > 1) say(a === 3 ? 'The enemy base tower is down. Attack!' : 'The enemy base tower is at half strength.'); else if (b > 1) say(b === 3 ? 'Your base tower is down. Take back a site.' : 'Your base tower is at half strength.'); }
   const me = g.teams[0].base.progress, foe = g.teams[1].base.progress; let m = '';
   if (me > 0) m = `Your base is being taken: ${Math.round(me * 100)}%`; else if (foe > 0) m = `Taking the enemy base: ${Math.round(foe * 100)}%`;
   else if (note && performance.now() < note.until) m = note.t; else if (isSudden(g)) m = `Sudden death until ${mmss(RULES.timeLimit)}`;
@@ -708,7 +713,10 @@ function frame(now) {
   if (!paused && !g.over) {
     acc += dt * speed; while (acc >= 0.05 && !g.over) { acc -= 0.05; botThink(g, bot); step(g, 0.05); }
     for (const e of g.events) {
-      if (e.e === 'capture') say(e.team ? `The enemy captured the ${g.zones[e.zone].name.toLowerCase()} site.` : zonesOf(g, 0).length === 3 ? 'All sites held. The enemy base tower is down. Attack!' : zonesOf(g, 0).length === 2 ? 'Two sites held. The enemy base tower is at half strength.' : 'Site captured. Double-tap it to respawn there.');
+      if (e.e === 'capture') {
+        const n = zonesOf(g, 0).length, early = g.t < RULES.baseTowerSafeUntil;
+        say(e.team ? `The enemy captured the ${g.zones[e.zone].name.toLowerCase()} site.` : n >= 2 && early ? `${n === 3 ? 'All' : 'Two'} sites held. The enemy base tower weakens at ${mmss(RULES.baseTowerSafeUntil)}.` : n === 3 ? 'All sites held. The enemy base tower is down. Attack!' : n === 2 ? 'Two sites held. The enemy base tower is at half strength.' : 'Site captured. Hold your finger on it to respawn there.');
+      }
       else if (e.e === 'lost' && e.team === 0) say(`You lost the ${g.zones[e.zone].name.toLowerCase()} site.`);
       if (e.e === 'shot' || e.e === 'death') if (canSee(g, 0, e)) fx.push(e);
     }
