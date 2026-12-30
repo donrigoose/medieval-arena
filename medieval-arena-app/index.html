@@ -70,7 +70,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px}dt{font-wei
  <div><h2>Hero</h2><div id="heroes" role="group" aria-label="Hero"></div></div>
  <div><h2>Starting squads</h2><div id="picks"></div></div>
  <button class="go" id="start">Start battle</button>
- <p id="ver">Version 13</p>
+ <p id="ver">Version 14</p>
 </section>
 <section id="pause" class="sheet over" hidden>
  <h1>Paused</h1>
@@ -764,13 +764,12 @@ function flag(c, p, s) { c.fillStyle = '#14190f'; c.fillRect(p.x - s * 0.08, p.y
 function label(t, x, y, px = 14, col = '#fff') { cx.font = `800 ${px / scale}px "Alegreya Sans",sans-serif`; cx.textAlign = 'center'; cx.lineWidth = 3.5 / scale; cx.strokeStyle = '#1c2618'; cx.lineJoin = 'round'; cx.strokeText(t, x, y); cx.fillStyle = col; cx.fillText(t, x, y); }
 function draw(now) {
   const k = scale * dpr, home = spawnPoint(g, 0);
-  cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#1c2618'; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#1f2a18'; cx.fillRect(0, 0, cv.width, cv.height);
   const world = () => cx.setTransform(k, 0, 0, k, cv.width / 2 - cam.x * k, cv.height / 2 - cam.y * k); world();
-  cx.fillStyle = '#6f8f4e'; cx.fillRect(0, 0, F.w, F.h); cx.fillStyle = '#7a9a57'; for (let i = 0; i < 24; i += 2) cx.fillRect(0, i * 100, F.w, 100);
-  cx.strokeStyle = '#a9a26c'; cx.lineWidth = 34; cx.lineCap = cx.lineJoin = 'round'; for (const l of ROADS) { cx.beginPath(); l.forEach((p, i) => i ? cx.lineTo(p.x, p.y) : cx.moveTo(p.x, p.y)); cx.stroke(); } cx.lineCap = 'butt';
-  drawScenery();
-  cx.fillStyle = '#c4b283'; for (const T of g.teams) { cx.beginPath(); cx.arc(T.base.x, T.base.y, RULES.baseRadius, 0, 7); cx.fill(); }
-  for (const z of g.zones) { cx.fillStyle = z.owner === null ? '#c4b283' : z.owner ? '#cf9a85' : '#9db3cf'; cx.beginPath(); cx.arc(z.x, z.y, RULES.zoneRadius, 0, 7); cx.fill(); if (z.taker !== null && (z.owner !== null || canSee(g, 0, z))) ring(cx, z, RULES.zoneRadius, canSee(g, 0, z) ? z.progress : 1, COL[z.taker]); if (z.owner !== null) towerAt(z, COL[z.owner], z.id === homeSite(z.owner) ? 22 : 17); }
+  drawMap(cam.x - vw / 2 - 2, cam.y - vh / 2 - 2, cam.x + vw / 2 + 2, cam.y + vh / 2 + 2);
+  const disc = (p, r, fill, edge) => { cx.beginPath(); cx.arc(p.x, p.y, r, 0, 7); cx.fillStyle = fill; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = edge; cx.stroke(); };
+  for (const T of g.teams) disc(T.base, RULES.baseRadius, '#0000', '#f3efe255');
+  for (const z of g.zones) { disc(z, RULES.zoneRadius, z.owner === null ? '#f3efe21c' : z.owner ? '#b3261e48' : '#2a6fd648', '#f3efe28c'); if (z.taker !== null && (z.owner !== null || canSee(g, 0, z))) ring(cx, z, RULES.zoneRadius, canSee(g, 0, z) ? z.progress : 1, COL[z.taker]); if (z.owner !== null) towerAt(z, COL[z.owner], z.id === homeSite(z.owner) ? 22 : 17); }
   for (const T of g.teams) { towerAt(T.base, towerStrength(g, T.i) === 0 ? '#777' : COL[T.i], 24); ring(cx, T.base, RULES.baseRadius, T.base.progress, COL[1 - T.i]); }
   for (const q of sel) { const s = g.teams[0].squads[q], c = s.state === 'alive' && center(g, s), o = s.order; if (!c) continue;
     if (dist(o, c) > 40) { cx.beginPath(); cx.moveTo(c.x, c.y); let at = c; for (let i = 0; i < 6; i++) { const p = route(s.type, at, o); cx.lineTo(p.x, p.y); if (Math.abs(p.len - dist(at, p)) < 1) break; at = p; } cx.strokeStyle = o.kind === 'move' ? '#ffffffb0' : '#ff9d8f'; cx.lineWidth = 4; cx.setLineDash([5, 11]); cx.stroke(); cx.setLineDash([]); } }
@@ -784,6 +783,8 @@ function draw(now) {
     if (lit) { cx.beginPath(); cx.arc(u.x, u.y, r + 5, 0, 7); cx.lineWidth = 3; cx.strokeStyle = HERO_COL[aura.id]; cx.stroke(); }
     const max = g.teams[u.team].stats[u.type].hp; if (u.hp < max) { cx.fillStyle = '#14190f'; cx.fillRect(u.x - 8, u.y - r - 7, 16, 3); cx.fillStyle = '#b7f06a'; cx.fillRect(u.x - 8, u.y - r - 7, 16 * Math.max(0, u.hp / max), 3); }
   }
+  // Tree tops partly cover troops walking through a shortcut
+  if (mapReady) { cx.globalAlpha = 0.5; for (const o of TERRAIN) if (o.kind === 'woods') drawMap(o.x0 - 6, o.y0 - 10, o.x1 + 6, o.y1 + 10); cx.globalAlpha = 1; }
   fx = fx.filter(f => g.t - f.t < (f.e === 'death' ? 0.8 : 0.18));
   for (const f of fx) { const a = g.t - f.t;
     if (f.e === 'death') { cx.strokeStyle = `rgba(20,25,15,${1 - a / 0.8})`; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(f.x - 6, f.y - 6); cx.lineTo(f.x + 6, f.y + 6); cx.moveTo(f.x + 6, f.y - 6); cx.lineTo(f.x - 6, f.y + 6); cx.stroke(); }
@@ -800,33 +801,18 @@ function draw(now) {
   pings = pings.filter(p => now - p.t < 500); for (const p of pings) { cx.beginPath(); cx.arc(p.x, p.y, 12 + (now - p.t) / 12, 0, 7); cx.lineWidth = 5; cx.strokeStyle = p.foe ? '#ff8f80' : '#fff'; cx.stroke(); }
   drawMini(home);
 }
-// Scenery. Trees and cliffs match the terrain rules; tufts, flowers and stones are only decoration.
-const roll = (() => { let n = 77; return () => (n = (n * 1664525 + 1013904223) >>> 0) / 4294967296; })();
-const TREES = TERRAIN.filter(o => o.kind === 'woods').flatMap(o => { const out = [], w = o.x1 - o.x0, h = o.y1 - o.y0, nx = Math.max(2, Math.round(w / 30)), ny = Math.max(2, Math.round(h / 30)); for (let a = 0; a < nx; a++) for (let b = 0; b < ny; b++) out.push({ x: o.x0 + w * (a + 0.5) / nx + roll() * 10 - 5, y: o.y0 + h * (b + 0.5) / ny + roll() * 10 - 5, r: 14 + roll() * 5, c: roll() }); return out.sort((a, b) => a.y - b.y); });
-// Roads follow the way knights have to ride
-const ROADS = [[1000, 2230], [1000, 170]].flatMap(([x, y]) => [300, 1000, 1700].map(zx => { const end = { x: zx, y: 1200 }, line = [{ x, y }]; for (let i = 0; i < 8; i++) { const p = route('knight', line.at(-1), end), a = line.at(-1); line.push({ x: p.x, y: p.y }); if (Math.abs(p.len - dist(a, p)) < 1) break; } for (let i = 1; i < line.length - 1; i++) { const p = line[i]; p.x += Math.sign(p.x - 1000) * 0 + (p.x > 590 && p.x < 1000 ? 24 : p.x < 590 ? -24 : p.x < 1410 && p.x > 1000 ? -24 : 24); p.y += p.y > 1200 ? 24 : -24; } return line; }));
-const segDist = (p, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t); };
-const onRoad = p => ROADS.some(l => l.some((a, i) => i && segDist(p, l[i - 1], a) < 40));
-const BITS = Array.from({ length: 420 }, () => ({ x: roll() * F.w, y: roll() * F.h, k: roll(), s: 0.8 + roll() * 0.6 })).filter(p => !onRoad(p) && ![[300, 1200], [1000, 1200], [1700, 1200], [1000, 170], [1000, 2230]].some(([x, y]) => Math.hypot(p.x - x, p.y - y) < 125) && !TERRAIN.some(o => p.x > o.x0 - 25 && p.x < o.x1 + 25 && p.y > o.y0 - 25 && p.y < o.y1 + 40));
-const EDGE = Array.from({ length: 60 }, () => roll());
-function drawScenery() {
-  const see = (p, m) => Math.abs(p.x - cam.x) < vw / 2 + m && Math.abs(p.y - cam.y) < vh / 2 + m;
-  for (const p of BITS) { if (!see(p, 20)) continue; const q = p.s;
-    if (p.k < 0.66) { cx.strokeStyle = '#57743c'; cx.lineWidth = 2.5; cx.beginPath(); for (const d of [-5, 0, 5]) { cx.moveTo(p.x + d * 0.5 * q, p.y); cx.lineTo(p.x + d * 1.3 * q, p.y - 10 * q); } cx.stroke(); }
-    else if (p.k < 0.86) { for (const [a, b] of [[0, 0], [8, 4], [-6, 6]]) { cx.fillStyle = p.k < 0.76 ? '#f2e6a0' : '#e9ecf2'; cx.beginPath(); cx.arc(p.x + a * q, p.y + b * q, 2.6, 0, 7); cx.fill(); } }
-    else { cx.fillStyle = '#5d6b48'; cx.beginPath(); cx.ellipse(p.x + 3, p.y + 4, 11 * q, 6 * q, 0, 0, 7); cx.fill(); cx.fillStyle = '#a7a797'; cx.beginPath(); cx.ellipse(p.x, p.y, 10 * q, 7 * q, 0, 0, 7); cx.fill(); cx.fillStyle = '#c4c4b4'; cx.beginPath(); cx.ellipse(p.x - 2, p.y - 2, 6 * q, 3.5 * q, 0, 0, 7); cx.fill(); } }
-  for (const o of TERRAIN) if (o.kind === 'woods') { const v = o.y1 - o.y0 > o.x1 - o.x0; cx.fillStyle = '#4f6d38'; cx.beginPath(); cx.roundRect(o.x0 - (v ? 14 : 0), o.y0 - (v ? 0 : 14), o.x1 - o.x0 + (v ? 28 : 0), o.y1 - o.y0 + (v ? 0 : 28), 12); cx.fill(); }
-  for (const t of TREES) if (see(t, 40)) { cx.fillStyle = '#2b3d1f88'; cx.beginPath(); cx.arc(t.x + 6, t.y + 7, t.r, 0, 7); cx.fill(); cx.fillStyle = t.c < 0.5 ? '#355427' : '#3d5f2c'; cx.beginPath(); cx.arc(t.x, t.y, t.r, 0, 7); cx.fill(); cx.fillStyle = t.c < 0.5 ? '#4a7035' : '#547c3c'; cx.beginPath(); cx.arc(t.x - t.r * 0.25, t.y - t.r * 0.3, t.r * 0.58, 0, 7); cx.fill(); }
-  const CL = TERRAIN.filter(o => o.kind === 'cliff' && o.x1 > cam.x - vw / 2 - 40 && o.x0 < cam.x + vw / 2 + 40 && o.y1 > cam.y - vh / 2 - 40 && o.y0 < cam.y + vh / 2 + 40);
-  const all = (col, dx, dy, grow = 0) => { cx.fillStyle = col; for (const o of CL) { cx.beginPath(); cx.roundRect(o.x0 - grow + dx, o.y0 - grow + dy, o.x1 - o.x0 + grow * 2, o.y1 - o.y0 + grow * 2, 9); cx.fill(); } };
-  all('#1f2b1866', 14, 20); all('#6d6758', 0, 12); all('#5a5548', 0, 0, 3); all('#a39b86', 0, 0);
-  for (const o of CL) { const w = o.x1 - o.x0, h = o.y1 - o.y0, long = Math.max(w, h), n = Math.floor(long / 40);
-    for (let i = 0; i < n; i++) { const e = EDGE[(i * 7 + (o.x0 & 31) + 40) % 60], t = (i + 0.5) / n * long, x = w > h ? o.x0 + t : o.x0 + w / 2, y = w > h ? o.y0 + h / 2 : o.y0 + t, q = e * 16 - 8;
-      cx.fillStyle = '#beb6a0'; cx.beginPath(); cx.ellipse(x + q, y - q * 0.8, 10, 6, 0, 0, 7); cx.fill(); cx.strokeStyle = '#7d7665'; cx.lineWidth = 2.5; cx.beginPath(); cx.moveTo(x - 18, y + 8 + q); cx.lineTo(x - 3, y + 14 - q); cx.lineTo(x + 15, y + 9); cx.stroke(); } }
+// The battlefield is one rendered picture (render_map.py), 120 units larger than the field on every side
+const MAP = new Image(), EDGE = 120; let mapReady = false, mapSmall = null;
+MAP.onload = () => { mapReady = true; mapSmall = document.createElement('canvas'); mapSmall.width = 280; mapSmall.height = 336; mapSmall.getContext('2d').drawImage(MAP, EDGE * MAP.width / (F.w + EDGE * 2), EDGE * MAP.width / (F.w + EDGE * 2), F.w * MAP.width / (F.w + EDGE * 2), F.h * MAP.width / (F.w + EDGE * 2), 0, 0, 280, 336); };
+MAP.src = 'battlefield.webp';
+function drawMap(x0, y0, x1, y1) {
+  x0 = Math.max(x0, -EDGE); y0 = Math.max(y0, -EDGE); x1 = Math.min(x1, F.w + EDGE); y1 = Math.min(y1, F.h + EDGE); if (x1 <= x0 || y1 <= y0) return;
+  if (!mapReady) { cx.fillStyle = '#76854a'; cx.fillRect(x0, y0, x1 - x0, y1 - y0); return; }
+  const q = MAP.width / (F.w + EDGE * 2); cx.drawImage(MAP, (x0 + EDGE) * q, (y0 + EDGE) * q, (x1 - x0) * q, (y1 - y0) * q, x0, y0, x1 - x0, y1 - y0);
 }
 function drawMini(home) {
-  const m = ms * dpr; mx.setTransform(m, 0, 0, m, 0, 0); mx.fillStyle = '#7a9a57'; mx.fillRect(0, 0, F.w, F.h);
-  for (const o of TERRAIN) { mx.fillStyle = o.kind === 'cliff' ? '#8d8573' : '#3a5829'; mx.fillRect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0); }
+  const m = ms * dpr; mx.setTransform(m, 0, 0, m, 0, 0); if (mapSmall) mx.drawImage(mapSmall, 0, 0, F.w, F.h); else { mx.fillStyle = '#76854a'; mx.fillRect(0, 0, F.w, F.h); }
+  for (const o of TERRAIN) { mx.fillStyle = o.kind === 'cliff' ? '#c9c1ad' : '#2f4522'; mx.fillRect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0); }
   paintFog(mf, mfog.width, mfog.height, ms, 0, 0, 0.55); mx.drawImage(mfog, 0, 0, F.w, F.h);
   for (const z of g.zones) { mx.beginPath(); mx.arc(z.x, z.y, 125, 0, 7); mx.fillStyle = z.owner === null ? '#d8c893' : COL[z.owner]; mx.fill(); if (z.owner === 0 && (z.contested || z.progress < 1)) ring(mx, z, 180, 1, '#ff5a48', 50); }
   for (const T of g.teams) { mx.fillStyle = COL[T.i]; mx.fillRect(T.base.x - 130, T.base.y - 95, 260, 190); }
