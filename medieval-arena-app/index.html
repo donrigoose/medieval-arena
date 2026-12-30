@@ -38,6 +38,12 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 #types>svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #typeRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}#typeRow button{height:52px;padding:0;display:grid;place-items:center;background:var(--you);border-color:var(--you)}#typeRow .pt{width:46px;height:46px}#typeRow button{overflow:hidden;background:#3a4632}
 #bar .nx{position:absolute;top:3px;right:3px;width:25px;height:25px;border-radius:5px;overflow:hidden;background:var(--gold);display:grid;place-items:center}#bar .nx .pt{width:21px;height:21px;margin:0}
+.swipe{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:8px 14%;scrollbar-width:none;overscroll-behavior-x:contain}.swipe::-webkit-scrollbar{display:none}
+.swipe button{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0;border:0;border-radius:10px;overflow:hidden;background:none;line-height:0;box-shadow:0 0 0 1.5px #0003;opacity:.45;transition:opacity .15s}
+.swipe button[aria-pressed=true]{opacity:1;background:none;box-shadow:0 0 0 4px var(--gold)}.swipe img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+.civname{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;margin-top:4px}.civname b{font-size:21px;line-height:1.1}.civname button{padding:0;min-height:46px;display:grid;place-items:center}.civname button:disabled{opacity:.25}.civname svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.dots{display:flex;gap:7px;justify-content:center;margin-top:5px}.dots i{width:8px;height:8px;border-radius:50%;background:#0003}.dots i.on{background:var(--ink)}
+@media(max-height:520px){.swipe{padding:8px 32%}}
 </style>
 <main id="game" hidden>
  <div id="stage"><canvas id="cv" aria-label="Battlefield"></canvas><canvas id="mini" aria-label="Map"></canvas>
@@ -76,8 +82,9 @@ h1,.title{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700}h1{
 #tabs{justify-self:end;display:flex;gap:6px;margin:-10px -6px 14px 0}#tabs button{background:#10160e99;border:1.5px solid #ffffff40;color:#fff;font-size:13px;font-weight:700;line-height:1.1;min-width:64px;padding:6px 8px 7px;display:grid;justify-items:center;align-content:end;gap:3px}#tabs svg{height:30px;width:30px}#tabs button:not(#meTab) svg{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;padding:2px}#meTab span{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pvp{background:#f3efe2;color:var(--ink);border:0;font-weight:800;font-size:19px;min-height:56px;line-height:1.15}#pvp small{display:block;font-size:14px;font-weight:500;color:var(--mute)}
 input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:6px 12px;-webkit-user-select:text;user-select:text}input:focus-visible{outline:3px solid var(--gold)}
-#eTop{display:grid;grid-template-columns:124px 1fr;gap:16px;align-items:center}#eTop>div+div{display:grid;gap:6px}#ePic svg{width:124px;display:block;filter:drop-shadow(0 4px 5px #0005)}
+#eTop{--pt:calc(16px + env(safe-area-inset-top,0px));position:sticky;top:calc(-1*var(--pt));z-index:3;margin:-8px -16px 0;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 12px;background:var(--panel);box-shadow:0 7px 9px -8px #0007;display:grid;grid-template-columns:124px 1fr;gap:16px;align-items:center}#eTop>div+div{display:grid;gap:6px}#ePic svg{width:124px;display:block;filter:drop-shadow(0 4px 5px #0005)}
 .opts{display:flex;gap:8px;overflow-x:auto;padding:5px 5px 9px;margin:0 -5px;scrollbar-width:none}.opts::-webkit-scrollbar{display:none}.opts button{flex:none;width:56px;height:62px;padding:4px;display:grid;place-items:center;background:#fffdf5}.opts button svg{width:42px;height:48px;display:block}.opts .dot{width:46px;height:46px;border-radius:50%}.opts button[aria-pressed=true]{border:3px solid var(--ink);background:#ffe9a8;color:var(--ink)}
+@media(max-height:520px){#eTop{grid-template-columns:72px 1fr}#ePic svg{width:72px}#eTop>div+div{grid-template-columns:auto minmax(90px,1fr) auto;align-items:center}}
 #eRows h2{margin-top:8px}#eSave{position:sticky;bottom:10px;z-index:2;box-shadow:0 0 0 10px #f3efe2,0 34px 0 10px #f3efe2}.who{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center}.who svg{width:96px;display:block;filter:drop-shadow(0 3px 4px #0005)}.who b{font-size:27px;line-height:1.1;overflow-wrap:anywhere}
 .addrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}#fMine{font-family:ui-monospace,monospace;font-size:15px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .fr{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.fr svg{width:40px;display:block}.fr b{overflow-wrap:anywhere}
@@ -97,7 +104,7 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
   <button data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg>Shop</button>
   <button data-go="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.500-6.500s6.500 2.500 6.500 6.500M16 5a3.200 3.200 0 0 1 0 6.200M18 14c2.200.8 3.500 3 3.500 6"/></svg>Friends</button>
   <button data-go="profile" id="meTab"></button></div><h1>Vanward</h1></div>
- <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 19</p></div>
+ <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 20</p></div>
 </section>
 <section id="profile" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Profile</h1></div><div id="pBody"></div>
@@ -120,11 +127,11 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
 </section>
 <section id="kingdoms" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="shop" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Kingdoms</h1></div>
- <div class="two flags" id="kFlags" role="group" aria-label="Kingdom"></div><div id="kBody"></div>
+ <div id="kFlags"></div><div id="kBody"></div>
 </section>
 <section id="setup" class="sheet" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Choose your army</h1></div>
- <div class="two" id="civs" role="group" aria-label="Kingdom"></div>
+ <div id="civs"></div>
  <div><h2>Kingdom bonus</h2><p id="bonus"></p></div>
  <div><h2>Hero</h2><div id="heroes" role="group" aria-label="Hero"></div></div>
  <div><h2>Starting squads</h2><div id="picks"></div></div>
@@ -618,8 +625,25 @@ const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart
 const say = (t, ms = 4000) => { note = { t, until: performance.now() + ms }; };
 document.addEventListener('contextmenu', e => { if (!e.target.closest('input,#fMine')) e.preventDefault(); });
 
+// Swipeable row of kingdoms. Built once, then only the highlight changes, so a redraw never interrupts a swipe
+function drawSwipe(id, now, pick) {
+  const el = $(id), keys = Object.keys(CIVS), arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; let row = el.firstElementChild;
+  if (!row) {
+    el.innerHTML = `<div class="swipe" role="group" aria-label="Kingdom">${keys.map(k => `<button data-k="${k}" aria-label="${CIVS[k].name}"><img src="${FLAGS[k]}" alt="" draggable="false"></button>`).join('')}</div><div class="civname"><button data-by="-1" aria-label="Previous kingdom">${arrow('M15 4 7 12l8 8')}</button><b aria-live="polite"></b><button data-by="1" aria-label="Next kingdom">${arrow('M9 4l8 8-8 8')}</button></div><div class="dots">${keys.map(() => '<i></i>').join('')}</div>`;
+    row = el.firstElementChild;
+    const to = k => { const b = row.children[keys.indexOf(k)]; if (b) row.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - row.offsetLeft - row.clientWidth / 2, behavior: 'smooth' }); };
+    row.onscroll = () => { if (!row.clientWidth || el.closest('section').hidden) return; const mid = row.getBoundingClientRect().left + row.clientWidth / 2; let best = 0, gap = 1e9; [...row.children].forEach((b, i) => { const q = b.getBoundingClientRect(), d = Math.abs(q.left + q.width / 2 - mid); if (d < gap) { gap = d; best = i; } }); if (keys[best] !== el.dataset.now) pick(keys[best]); };
+    el.onclick = e => { const b = e.target.closest('button'); if (!b) return; to(b.dataset.k || keys[keys.indexOf(el.dataset.now) + +b.dataset.by]); };
+  }
+  const n = keys.indexOf(now); el.dataset.now = now; [...row.children].forEach((b, i) => press(b, i === n)); el.querySelector('.civname b').textContent = CIVS[now].name; [...el.querySelectorAll('.dots i')].forEach((d, i) => d.classList.toggle('on', i === n));
+  const [prev, next] = el.querySelectorAll('.civname button'); prev.disabled = n === 0; next.disabled = n === keys.length - 1;
+}
+// Bring the chosen kingdom to the middle when its page opens or the screen changes shape
+function centerSwipe() { for (const id of ['civs', 'kFlags']) { const el = $(id), row = el.firstElementChild; if (!row || el.closest('section').hidden) continue; const b = row.querySelector(`[data-k="${el.dataset.now}"]`); row.scrollLeft += b.getBoundingClientRect().left + b.offsetWidth / 2 - row.getBoundingClientRect().left - row.clientWidth / 2; } }
+let turning = 0; addEventListener('resize', () => { cancelAnimationFrame(turning); turning = requestAnimationFrame(centerSwipe); });
+
 function drawSetup() {
-  $('civs').innerHTML = Object.entries(CIVS).map(([k, c]) => `<button data-civ="${k}" aria-pressed="${cfg.civ === k}" aria-label="${c.name}"><img src="${FLAGS[k]}" alt="" draggable="false"></button>`).join('');
+  drawSwipe('civs', cfg.civ, k => { cfg.civ = k; drawSetup(); });
   $('bonus').textContent = CIVS[cfg.civ].note;
   const mine = Object.keys(HEROES).filter(h => HEROES[h].civ === cfg.civ); if (!mine.includes(cfg.hero)) cfg.hero = mine[0];
   $('heroes').innerHTML = mine.map(k => { const h = HEROES[k]; return `<button data-hero="${k}" aria-pressed="${cfg.hero === k}"><svg viewBox="0 0 40 40" aria-hidden="true">${HERO_ICON[k]}</svg><span><b>${h.name}</b><small>${h.text} for ${h.duration}s. ${h.cooldown}s cooldown.</small></span></button>`; }).join('');
@@ -627,11 +651,11 @@ function drawSetup() {
 }
 $('setup').addEventListener('click', e => {
   const d = e.target.closest('button')?.dataset; if (!d) return;
-  if (d.civ) cfg.civ = d.civ; else if (d.hero) cfg.hero = d.hero; else if (d.t) cfg.picks[+d.pick] = d.t; else return;
+  if (d.hero) cfg.hero = d.hero; else if (d.t) cfg.picks[+d.pick] = d.t; else return;
   drawSetup();
 });
 const PAGES = ['home', 'profile', 'edit', 'friends', 'shop', 'kingdoms', 'setup'], show = id => { for (const s of [...PAGES, 'pause', 'result']) $(s).hidden = s !== id; };
-function openPage(id) { g = null; $('game').hidden = true; ({ home: drawHome, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, setup: drawSetup })[id](); show(id); $(id).scrollTop = 0; }
+function openPage(id) { g = null; $('game').hidden = true; ({ home: drawHome, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, setup: drawSetup })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
 const pageName = () => { const h = location.hash.slice(1); return h === 'army' ? 'setup' : h === 'battle' || PAGES.includes(h) ? h : 'home'; };
 const go = id => { const h = id === 'setup' ? 'army' : id; if (location.hash.slice(1) === h) route_(); else location.hash = h; };
 function route_() {
@@ -652,7 +676,7 @@ try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'ob
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 19'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 20'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', hero: 'King of France from 1422 to 1461. He drove the English out of nearly all of France and created a standing army of mounted Gendarmes.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   english: { about: 'England fought under the red cross of Saint George, and its longbowmen were feared across Europe.', hero: 'King of England from 1272 to 1307. At Falkirk in 1298, his massed longbowmen broke the Scottish spear formations.', knight: 'Armored riders who hunt down archers.', archer: 'Their tall bows shoot farther and hit harder than ordinary ones.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -660,14 +684,13 @@ const LORE = {
 let shown = 'french';
 function drawKingdoms() {
   const c = CIVS[shown], L = LORE[shown], S = Object.fromEntries(TYPES.map(t => [t, statsFor(shown, t)])), name = t => unitName(shown, t), top = { hp: 110, dmg: 12, speed: 100, range: 185 };
-  $('kFlags').innerHTML = Object.keys(CIVS).map(k => `<button data-k="${k}" aria-pressed="${k === shown}" aria-label="${CIVS[k].name}"><img src="${FLAGS[k]}" alt="" draggable="false"></button>`).join('');
+  drawSwipe('kFlags', shown, k => { shown = k; drawKingdoms(); });
   const bar = (n, v, m) => `<span>${n}</span><u style="--w:${Math.min(100, v / m * 100)}%;--c:${KINGDOM[shown]}"></u>`, beats = { archer: 'spear', spear: 'knight', knight: 'archer' };
   const h = heroFor(shown), H = HEROES[h];
-  $('kBody').innerHTML = `<h1 style="font-size:32px">${c.name}</h1><p style="margin:6px 0 12px">${L.about}</p><div class="card"><h2>Kingdom bonus</h2><p>${c.note}</p></div>
+  $('kBody').innerHTML = `<p style="margin:0 0 12px">${L.about}</p><div class="card"><h2>Kingdom bonus</h2><p>${c.note}</p></div>
    <h2 style="margin-top:18px">Hero</h2><div class="card" style="display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start"><svg viewBox="0 0 40 40" style="width:52px;fill:none;stroke:${KINGDOM[shown]};stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round" aria-hidden="true">${HERO_ICON[h]}</svg><div><b style="font-size:19px">${H.name}</b><p style="margin:2px 0 6px">${L.hero}</p><p><b>Ability:</b> ${H.text} for ${H.duration} seconds. ${H.cooldown} second cooldown.</p></div></div>
    <h2 style="margin-top:18px">Troops</h2>` + TYPES.map((t, i) => `<div class="card unit"><i style="background-image:url(units/${shown}-cards.webp);background-position:${i * 50}% 0"></i><div><b>${name(t)}</b><p>${L[t]}</p><p>Strong against ${name(beats[t]).toLowerCase()}, weak against ${name(COUNTER[t]).toLowerCase()}. ${squadSize(t)} in a squad.</p><div class="st">${bar('Health', S[t].hp, top.hp)}${bar('Damage', S[t].dmg, top.dmg)}${bar('Speed', S[t].speed, top.speed)}${bar('Range', S[t].range, top.range)}</div></div></div>`).join('');
 }
-$('kFlags').onclick = e => { const b = e.target.closest('button'); if (b) { shown = b.dataset.k; drawKingdoms(); } };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 // Coat of arms: shield, pattern, two colours, a symbol and its colour
@@ -751,7 +774,7 @@ function drawShop() {
 }
 $('shBody').onclick = e => { const b = e.target.closest('[data-civ]'); if (b) { shown = b.dataset.civ; go('kingdoms'); } };
 function start() {
-  const foe = cfg.civ === 'french' ? 'english' : 'french', rp = () => botPick(foe, Math.random());
+  const others = Object.keys(CIVS).filter(k => k !== cfg.civ), foe = others[Math.floor(Math.random() * others.length)], rp = () => botPick(foe, Math.random());
   g = createGame({ civs: [cfg.civ, foe], heroes: [cfg.hero, heroFor(foe)], picks: [cfg.picks, [0, 1, 2, 3, 4, 5].map(rp)], seed: Math.floor(Math.random() * 1e9) });
   COL[0] = KINGDOM[cfg.civ]; COL[1] = KINGDOM[foe]; $('game').style.setProperty('--you', COL[0]); barKey = '';
   bot = createBot(1, cfg.bot, Math.floor(Math.random() * 1e9));
