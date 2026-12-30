@@ -26,7 +26,7 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 #bar{display:flex;justify-content:center;gap:5px;padding:7px 7px calc(7px + env(safe-area-inset-bottom,0px));touch-action:none}
 #bar button{flex:1 1 0;max-width:120px;height:62px;padding:0;position:relative;overflow:hidden;background:#3a4632;border:2.5px solid #55634a;color:#fff;touch-action:none;display:grid;place-items:center;align-content:center;line-height:1}
 #bar button u{position:absolute;inset:auto 0 0 0;background:var(--you)}
-#bar button>*{position:relative}.pt{display:block;width:40px;height:40px;background:url(units/icons.webp) 0 0/300% 100% no-repeat}#bar .pt{width:36px;height:36px;margin:-1px 0 0}#bar b{text-shadow:0 0 3px #000,0 0 3px #000}#bar button u{opacity:.62}
+#bar button>*{position:relative}.pt{display:block;width:40px;height:40px;background:url(units/icons.webp) 0 0/300% 100% no-repeat}#bar .pt{width:42px;height:42px;margin:-5px 0 -3px}#bar b{text-shadow:0 0 3px #000,0 0 3px #000}#bar button u{opacity:.62}
 #bar b{font-size:19px;font-weight:800}
 #bar button.on{border-color:var(--gold)}#bar button.on b{color:var(--gold)}
 #bar button.out .pt{opacity:.45;filter:grayscale(1)}
@@ -36,7 +36,7 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 #hero.ready{border-color:var(--gold);background:var(--you)}#hero.ready::before{display:none}#hero.on{border-color:#fff;background:var(--hd,#2a6fd6)}#hero.on::before{opacity:.75}#hero.wait svg{opacity:.3}#hero.on svg{display:none}#hero b{z-index:1}#hero.on b{font-size:28px}
 #types{position:absolute;bottom:6px;width:112px;background:var(--panel);border-radius:10px;padding:5px 6px 6px;display:grid;gap:4px;justify-items:center;box-shadow:0 2px 10px #0008}
 #types>svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#typeRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}#typeRow button{height:52px;padding:0;display:grid;place-items:center;background:var(--you);border-color:var(--you)}#typeRow .pt{width:42px;height:42px}#typeRow button{overflow:hidden;background:#3a4632}
+#typeRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}#typeRow button{height:52px;padding:0;display:grid;place-items:center;background:var(--you);border-color:var(--you)}#typeRow .pt{width:46px;height:46px}#typeRow button{overflow:hidden;background:#3a4632}
 #bar .nx{position:absolute;top:3px;right:3px;width:25px;height:25px;border-radius:5px;overflow:hidden;background:var(--gold);display:grid;place-items:center}#bar .nx .pt{width:21px;height:21px;margin:0}
 </style>
 <main id="game" hidden>
@@ -70,7 +70,7 @@ h1,.title{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700}h1{
 #home>div{width:100%;display:grid;justify-items:center;padding:calc(26px + env(safe-area-inset-top,0px)) 20px 60px;background:linear-gradient(#10160ee8 0,#10160ec4 62%,#10160e00)}
 #home>div+div{padding:70px 20px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(#10160e00,#10160ecc 34%,#10160ef2)}
 #home h1{font-size:clamp(46px,13.5vw,68px);line-height:.95;text-align:center;text-shadow:0 2px 12px #000a}
-#rate{display:flex;align-items:center;gap:18px;margin-top:14px}#rate b{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}#rate span{display:block;font-size:15px;line-height:1.3}
+#rate{margin-top:12px;font-size:18px;font-weight:700;text-shadow:0 1px 6px #000}
 #nav{display:grid;gap:10px;width:min(420px,100%)}#nav .two{gap:10px}#nav .two button{background:#f3efe2;color:var(--ink);border:0;font-weight:800;font-size:18px;min-height:54px;text-align:center}
 #play{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700;font-size:34px;line-height:1;min-height:74px;background:var(--gold);color:#20251b;border:0}
 #home p{text-align:center;margin:10px 0 0;font-size:14px;opacity:.85}
@@ -81,11 +81,11 @@ h1,.title{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700}h1{
 .st{display:grid;grid-template-columns:58px 1fr;gap:3px 8px;font-size:14px;line-height:1.1;align-items:center}.st u{display:block;height:8px;border-radius:4px;background:linear-gradient(var(--c),var(--c)) 0 0/var(--w) 100% no-repeat #ddd6c2}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.nums b{display:block;font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}.nums span{font-size:14px;color:var(--mute)}
 #hist{list-style:none;margin:0;padding:0}#hist li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}#hist img{width:39px;height:26px;border-radius:3px;display:block;box-shadow:0 0 0 1px #0003}#hist small{display:block;font-size:14px;color:var(--mute)}
-.up{color:#2c6a1f}.dn{color:#a3232a}#chart{width:100%;height:130px;display:block}
+
 </style>
 <section id="home">
  <div><h1>Medieval Arena</h1><div id="rate"></div></div>
- <div><nav id="nav"><button id="play">Play</button><div class="two"><button data-go="kingdoms">Kingdoms</button><button data-go="stats">Stats</button></div></nav><p>Version 17. Matches are against a bot for now.</p></div>
+ <div><nav id="nav"><button id="play">Play</button><div class="two"><button data-go="kingdoms">Kingdoms</button><button data-go="stats">Stats</button></div></nav><p>Version 18. Matches are against the AI for now.</p></div>
 </section>
 <section id="kingdoms" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Kingdoms</h1></div>
@@ -108,7 +108,7 @@ h1,.title{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700}h1{
  <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>Round button</dt><dd>Use your hero's ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone. Both stop arrows</dd><dt>Drag, pinch</dt><dd>Scroll, zoom</dd></dl>
  <button class="go" id="resume">Resume</button><div class="two"><button id="speed">Test speed: 1x</button><button id="quit">Quit match</button></div>
 </section>
-<section id="result" class="sheet over" hidden><h1 id="rTitle"></h1><p id="rText"></p><p id="rRate"></p><p id="rStats"></p><button class="go" id="again">Play again</button><div class="two"><button id="change">Change army</button><button id="menu">Main menu</button></div></section>
+<section id="result" class="sheet over" hidden><h1 id="rTitle"></h1><p id="rText"></p><p id="rStats"></p><button class="go" id="again">Play again</button><div class="two"><button id="change">Change army</button><button id="menu">Main menu</button></div></section>
 </div>
 <script>
 // Combat rules. No drawing and no page access in this file, so a server can run it later.
@@ -617,15 +617,13 @@ addEventListener('hashchange', route_);
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 $('play').onclick = () => go('setup');
 
-// Your record, kept on this phone. Rating works like chess: beating a stronger opponent is worth more.
-const START = 1200, BOT_RATING = { easy: 1000, normal: 1200 }, KEY = 'arena.profile';
-let me = { rating: START, best: START, games: [] };
-try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && Array.isArray(p.games) && isFinite(p.rating)) me = { ...me, ...p }; } catch {}
+// Your practice record against the AI, kept on this phone. Rating will only exist for matches between players.
+const KEY = 'arena.profile'; let me = { games: [] };
+try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && Array.isArray(p.games)) me.games = p.games; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
-function rate(result) { const foe = BOT_RATING[cfg.bot], want = 1 / (1 + 10 ** ((foe - me.rating) / 400)); let d = Math.round(32 * (result - want)); if (result === 1) d = Math.max(1, d); if (result === 0) d = Math.min(-1, d); return Math.max(100, me.rating + d) - me.rating; }
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
-const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`, signed = d => (d > 0 ? '+' : d < 0 ? '\u2212' : '') + Math.abs(d);
-function drawHome() { const [w, l, d] = tally(me.games); $('rate').innerHTML = `<b>${me.rating}</b><span>Rating<br>${me.games.length ? `${plural(w, 'win')}, ${plural(l, 'loss')}${d ? `, ${plural(d, 'draw')}` : ''}` : 'No matches yet'}</span>`; }
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
+function drawHome() { const [w, l, d] = tally(me.games); $('rate').textContent = me.games.length ? `${plural(w, 'win')}, ${plural(l, 'loss')}${d ? `, ${plural(d, 'draw')}` : ''} against the AI` : ''; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', hero: 'King of France from 1422 to 1461. He drove the English out of nearly all of France and created a standing army of mounted Gendarmes.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   english: { about: 'England fought under the red cross of Saint George, and its longbowmen were feared across Europe.', hero: 'King of England from 1272 to 1307. At Falkirk in 1298, his massed longbowmen broke the Scottish spear formations.', knight: 'Armored riders who hunt down archers.', archer: 'Their tall bows shoot farther and hit harder than ordinary ones.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -643,15 +641,13 @@ function drawKingdoms() {
 $('kFlags').onclick = e => { const b = e.target.closest('button'); if (b) { shown = b.dataset.k; drawKingdoms(); } };
 let sure = false;
 function drawStats() {
-  sure = false; const G = me.games, n = G.length; if (!n) { $('sBody').innerHTML = `<div class="card"><p>You start at a rating of ${START}. Play your first match and your results will show up here.</p></div><button class="go" style="width:100%;margin-top:14px" data-go="setup">Play</button>`; return; }
-  const [w, l, d] = tally(G), box = (v, t) => `<div class="card"><b>${v}</b><span>${t}</span></div>`, avg = G.reduce((a, x) => a + x.len, 0) / n;
-  const pts = [G.length ? G[Math.max(0, n - 50)].rating - G[Math.max(0, n - 50)].d : START, ...G.slice(-50).map(x => x.rating)], lo = Math.min(...pts) - 15, hi = Math.max(...pts) + 15, X = i => 44 + i / Math.max(1, pts.length - 1) * 300, Y = v => 112 - (v - lo) / (hi - lo) * 96, line = pts.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
-  $('sBody').innerHTML = `<div class="nums">${box(me.rating, 'Rating')}${box(me.best, 'Best')}${box(Math.round(w / n * 100) + '%', 'Won')}${box(w, 'Wins')}${box(l, 'Losses')}${box(d, 'Draws')}</div>
-   <div class="card" style="margin-top:10px"><h2>Rating over your last ${Math.min(50, n) === 1 ? 'match' : Math.min(50, n) + ' matches'}</h2><svg id="chart" viewBox="0 0 360 130" preserveAspectRatio="none" role="img" aria-label="Rating from ${pts[0]} to ${me.rating}"><path d="M44 ${Y(Math.max(...pts))}H344M44 ${Y(Math.min(...pts))}H344" stroke="#cfc9b4" fill="none"/><polyline points="${line}" fill="none" stroke="#1f5fbf" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><g font-size="14" fill="#5a604f"><text x="2" y="${Y(Math.max(...pts)) + 5}">${Math.max(...pts)}</text>${Math.max(...pts) - Math.min(...pts) > 6 ? `<text x="2" y="${Y(Math.min(...pts)) + 5}">${Math.min(...pts)}</text>` : ''}</g></svg></div>
-   <div class="card" style="margin-top:10px"><h2>By kingdom</h2>${Object.keys(CIVS).map(k => { const m = tally(G.filter(x => x.civ === k)); return `<p>${CIVS[k].name}: ${plural(m[0], 'win')}, ${plural(m[1], 'loss')}${m[2] ? `, ${plural(m[2], 'draw')}` : ''}</p>`; }).join('')}<p style="margin-top:8px">Average match: ${mmss(avg)}. Soldiers defeated: ${G.reduce((a, x) => a + x.kills, 0).toLocaleString()}.</p></div>
-   <h2 style="margin-top:18px">Recent matches</h2><ul id="hist">${G.slice(-20).reverse().map(x => `<li><img src="${FLAGS[x.civ] || ''}" alt="${CIVS[x.civ]?.name || ''}"><div><b>${x.r === 1 ? 'Victory' : x.r === 0 ? 'Defeat' : 'Draw'}</b><small>${new Date(x.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, ${mmss(x.len)}</small></div><b class="${x.d > 0 ? 'up' : x.d < 0 ? 'dn' : ''}">${signed(x.d)}</b></li>`).join('')}</ul>
+  sure = false; const G = me.games, n = G.length; if (!n) { $('sBody').innerHTML = '<div class="card"><p>Play your first match and your results will show up here.</p></div><button class="go" style="width:100%;margin-top:14px" data-go="setup">Play</button>'; return; }
+  const [w, l, d] = tally(G), box = (v, t) => `<div class="card"><b>${v}</b><span>${t}</span></div>`, sum = k => G.reduce((a, x) => a + (x[k] || 0), 0);
+  $('sBody').innerHTML = `<p style="margin-bottom:10px">Matches against the AI. Your rating starts when you can play against other players.</p><div class="nums">${box(w, 'Wins')}${box(l, 'Losses')}${box(d, 'Draws')}${box(Math.round(w / n * 100) + '%', 'Won')}${box(mmss(sum('len') / n), 'Average match')}${box(sum('kills').toLocaleString(), 'Defeated')}</div>
+   <div class="card" style="margin-top:10px"><h2>By kingdom</h2>${Object.keys(CIVS).map(k => { const m = tally(G.filter(x => x.civ === k)); return `<p>${CIVS[k].name}: ${plural(m[0], 'win')}, ${plural(m[1], 'loss')}${m[2] ? `, ${plural(m[2], 'draw')}` : ''}</p>`; }).join('')}</div>
+   <h2 style="margin-top:18px">Recent matches</h2><ul id="hist">${G.slice(-20).reverse().map(x => `<li><img src="${FLAGS[x.civ] || ''}" alt="${CIVS[x.civ]?.name || ''}"><div><b>${x.r === 1 ? 'Victory' : x.r === 0 ? 'Defeat' : 'Draw'}</b><small>${new Date(x.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, ${mmss(x.len)}</small></div><small>${x.kills} defeated</small></li>`).join('')}</ul>
    <button id="wipe" style="width:100%;margin-top:16px">Reset my stats</button>`;
-  $('wipe').onclick = () => { if (!sure) { sure = true; $('wipe').textContent = 'Tap again to erase everything'; return; } me = { rating: START, best: START, games: [] }; save(); drawStats(); };
+  $('wipe').onclick = () => { if (!sure) { sure = true; $('wipe').textContent = 'Tap again to erase everything'; return; } me = { games: [] }; save(); drawStats(); };
 }
 function start() {
   const foe = cfg.civ === 'french' ? 'english' : 'french', rp = () => botPick(foe, Math.random());
@@ -948,9 +944,7 @@ function finish() {
   shownOver = true; closeTypes(); const { winner: w, reason, t } = g.over;
   $('rTitle').textContent = w === 0 ? 'Victory' : w === 1 ? 'Defeat' : 'Draw';
   $('rText').textContent = { base: w ? 'The enemy took your base.' : 'You took the enemy base.', zones: `Time ran out. ${w ? 'The enemy' : 'You'} held more sites.`, army: `Time ran out. ${w ? 'The enemy' : 'You'} had the larger army left.`, draw: 'Time ran out with sites and armies even.' }[reason];
-  const r = w === 0 ? 1 : w === 1 ? 0 : 0.5, d = rate(r); me.rating += d; me.best = Math.max(me.best, me.rating);
-  me.games.push({ t: Date.now(), civ: cfg.civ, r, d, rating: me.rating, len: Math.round(t), kills: g.teams[0].killed, lost: g.teams[0].lost }); if (me.games.length > 500) me.games.shift(); save();
-  $('rRate').innerHTML = `Rating <b>${me.rating}</b> <b class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">(${signed(d)})</b>`; $('rRate').style.fontSize = '22px';
+  me.games.push({ t: Date.now(), civ: cfg.civ, r: w === 0 ? 1 : w === 1 ? 0 : 0.5, len: Math.round(t), kills: g.teams[0].killed, lost: g.teams[0].lost }); if (me.games.length > 500) me.games.shift(); save();
   $('rStats').textContent = `Match length ${mmss(t)}. You defeated ${g.teams[0].killed} soldiers and lost ${g.teams[0].lost}.`; show('result');
 }
 let tickAt = 0, frameDt = 0;
