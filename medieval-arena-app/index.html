@@ -143,6 +143,10 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
 h1{color:var(--ink)}.sheet h1{font-size:clamp(29px,8.4vw,40px)}#result h1{font-size:clamp(50px,14vw,74px);color:var(--rub);text-align:center}#kingdoms,#kingdoms *{touch-action:pan-y}@media(min-width:620px){.sheet{grid-template-columns:minmax(0,540px)}}.leaf button{font-family:var(--black);font-size:23px}.sheet h2{font-family:var(--black);font-weight:700;font-size:22px;line-height:1.1;color:var(--rub)}
 .cap{display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin-right:.09em;vertical-align:-.04em;background:url(units/init-blue.webp) 0 0/100% 100%;color:#f6cf5a;font-family:var(--black);line-height:1;text-shadow:1.5px 0 #23160f,-1.5px 0 #23160f,0 1.5px #23160f,0 -1.5px #23160f,1.2px 1.2px #23160f,-1.2px -1.2px #23160f,1.2px -1.2px #23160f,-1.2px 1.2px #23160f}
 .bar::after{content:"";grid-column:1/-1;height:17px;background:url(units/vinebar.webp) 0 50%/255px 17px repeat-x}#chronicle .bar::after{display:none}
+.vol{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px 10px;align-items:center;margin:0 0 16px}.vol label{grid-column:1/4;display:flex;justify-content:space-between;font-weight:700;font-size:18px}.vol button{min-height:44px;padding:0;font:700 26px/1 var(--serif)}
+.vol input{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;padding:0;border:0!important;box-shadow:none!important;background:none!important;touch-action:pan-y}.vol input::-webkit-slider-runnable-track{height:10px;border-radius:5px;border:1.5px solid #4a2c12;background:linear-gradient(90deg,#1f4a97 var(--v),#d9c69a var(--v))}.vol input::-moz-range-track{height:10px;border-radius:5px;border:1.5px solid #4a2c12;background:linear-gradient(90deg,#1f4a97 var(--v),#d9c69a var(--v))}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;border:2.5px solid #4a2c12;background:radial-gradient(circle at 35% 30%,#ffe08a,#c9922a)}.vol input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;border:2.5px solid #4a2c12;background:radial-gradient(circle at 35% 30%,#ffe08a,#c9922a)}
+.trio{margin:0 0 14px}.trio b{display:block;margin-bottom:5px;font-size:18px}.trio div{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:7px}.trio button{min-height:54px;padding:6px 5px;font-size:16px;line-height:1.15}.trio button.on{outline:3px solid #d9a532;outline-offset:-4px;background:#1f4a97;color:#fff3d6}.trio button.now{filter:brightness(1.25)}
 .cap i,.init2 i,#count i{display:block;font-style:normal}
 .tale2{font-size:clamp(20px,5.4vw,25px);line-height:1.32}.tale2 .cap{float:left;width:3.5em;height:3.5em;font-size:1.25em;margin:4px 10px 2px 0}.tale2 .cap i{font:700 2.5em/1 var(--black)}.tale2 .rub{font-size:1.4em}
 button{border-color:#8d6c37;background:#fbf2d8;border-radius:5px}button[aria-pressed=true]{background:#7e261b;border-color:#4e130c;color:#fff3d6}
@@ -155,7 +159,8 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
 /* Title page */
 #home{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;justify-items:center;gap:0;padding:0 18px 12px 22px;overflow:hidden}
 #home>div,#home>div+div{padding:0;background:none}#home>#tabs{display:flex;justify-self:end;width:auto;margin:0 -6px 0 0;gap:5px;align-self:start;z-index:1}
-#home #tabs button{min-width:62px;min-height:82px;padding:10px 5px 20px;border:0;border-radius:0;font:700 14px/1.05 var(--serif);color:#fff3d6;align-content:start;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 13px),0 100%);background:linear-gradient(90deg,#0004,#fff2 25%,#0000 60%,#0003),#8f2419}#home #tabs button:nth-child(2){background:linear-gradient(90deg,#0004,#fff2 25%,#0000 60%,#0003),#2c6a45}#home #tabs #meTab{background:linear-gradient(90deg,#0004,#fff2 25%,#0000 60%,#0003),#1f4a97}
+#home #tabs button,#home #gear{min-width:62px;min-height:82px;padding:10px 5px 20px;border:0;border-radius:0;font:700 14px/1.05 var(--serif);color:#fff3d6;align-content:start;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 13px),0 100%);background:linear-gradient(90deg,#0004,#fff2 25%,#0000 60%,#0003),#8f2419}#home>#gear{position:absolute;left:max(12px,env(safe-area-inset-left));top:0;z-index:2;display:grid;justify-items:center;gap:3px;background:linear-gradient(90deg,#0004,#fff2 25%,#0000 60%,#0003),#6b4a1f}#gear svg{height:30px;width:30px;fill:none;stroke:#fff3d6;stroke-width:1.8;stroke-linecap:round;padding:2px}
+#home #tabs button:nth-child(2){background:linear-gradient(90deg,#0004,#fff2 25%,#0000 60%,#0003),#2c6a45}#home #tabs #meTab{background:linear-gradient(90deg,#0004,#fff2 25%,#0000 60%,#0003),#1f4a97}
 #home h1{font-size:clamp(46px,14vw,84px);line-height:1;color:var(--ink);text-shadow:none;margin-top:2px;white-space:nowrap}#home p{opacity:1}#home .sub{margin:8px 0 10px;font-size:18px;font-style:italic;color:var(--rub)}
 #plate{position:relative;width:100%;height:100%;min-height:0;max-width:760px;overflow:hidden;border:clamp(18px,4.2vw,30px) solid;border-image:url(units/hero-charles.webp) 62 stretch}#plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 82%;display:block}
 #foot{display:grid;justify-items:center;margin-top:14px;width:100%}#home #play{font-size:33px;min-height:68px}#pvp{background:#fbf2d8;border:1.5px solid #8d6c37;font:700 20px/1.1 var(--serif)}#home #homeNote{margin-top:8px;font-size:15px;color:var(--mute)}
@@ -195,6 +200,7 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
 #mini{border:2.5px solid #d9a532;box-shadow:0 0 0 1.5px #23160f;border-radius:2px}
 </style>
 <section id="home">
+ <button id="gear" data-go="options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.800v3M12 18.200v3M2.800 12h3M18.200 12h3M5.500 5.500l2.100 2.100M16.400 16.400l2.100 2.100M18.500 5.500l-2.100 2.100M7.600 16.400l-2.100 2.100"/><circle cx="12" cy="12" r="6.300"/></svg>Settings</button>
  <div id="tabs">
   <button data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg>Shop</button>
   <button data-go="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.500-6.500s6.500 2.500 6.500 6.500M16 5a3.200 3.200 0 0 1 0 6.200M18 14c2.200.8 3.500 3 3.500 6"/></svg>Friends</button>
@@ -202,7 +208,10 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 33</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 34</p></div>
+</section>
+<section id="options" class="sheet page" hidden>
+ <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Settings</h1></div><div id="oBody"></div>
 </section>
 <section id="profile" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Profile</h1></div><div id="pBody"></div>
@@ -244,7 +253,7 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
 <div id="cover" role="button" tabindex="0" aria-label="Open the book"><div><h1>Vanward</h1><img src="units/cover-medal.webp" alt="" draggable="false"><p>The book of our battles</p><small>Tap to open</small></div><span class="corner cr"></span></div>
 <section id="pause" class="sheet over" hidden>
  <h1>Paused</h1>
- <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>To win</dt><dd>Destroy the enemy base. Troops sent there attack it once no enemy is close, and its health never comes back</dd><dt>Hero card</dt><dd>Tap when it is face up to use the ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>All</dt><dd>Everyone marches in formation at the slowest squad's speed, and breaks ranks to fight</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone. Both stop arrows</dd><dt>Drag</dt><dd>Scroll the map</dd></dl>
+ <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>To win</dt><dd>Destroy the enemy base. Troops sent there attack it once no enemy is close, and its health never comes back</dd><dt>Hero card</dt><dd>Tap when it is face up to use the ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>All</dt><dd>Everyone marches in formation at the slowest squad's speed, and breaks ranks to fight</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone. Both stop arrows</dd><dt>Stakes, camps</dt><dd>Everyone walks around them. Arrows fly over</dd><dt>Drag</dt><dd>Scroll the map</dd></dl>
  <button class="go" id="resume">Resume</button><div class="two"><button id="speed">Test speed: 1x</button><button id="quit">Quit match</button></div>
 </section>
 <section id="result" class="sheet over" hidden><h1 id="rTitle"></h1><p id="rText" class="tale2"></p><p id="rStats"></p><button class="go" id="again">Play again</button><div class="two"><button id="change">Change army</button><button id="menu">Main menu</button></div></section>
@@ -296,8 +305,15 @@ const BLUE_SIDE = [
   { kind: 'cliff', x0: 560, y0: 860, x1: 620, y1: 950 }, { kind: 'woods', x0: 572, y0: 950, x1: 608, y1: 1070 }, { kind: 'cliff', x0: 560, y0: 1070, x1: 620, y1: 1500 },
 ];
 // The map is turned half way round for red, so both players see the same thing from their own base: red's strong site is on the right.
-const TERRAIN = [...BLUE_SIDE, ...BLUE_SIDE.map(o => ({ kind: o.kind, x0: 2000 - o.x1, y0: 2400 - o.y1, x1: 2000 - o.x0, y1: 2400 - o.y0 }))];
-const stops = (type, o) => o.kind === 'cliff' || type === 'knight';
+// Works: stakes, catapults, carts, tents and the palisade behind each base. They stop everyone, but arrows fly over them.
+// [what, x, y, size]. This one list places both the picture and the obstacle, for both players.
+const WORKS = [['stakes', 785, 2110, 1.25], ['stakes', 1215, 2110, 1.25], ['stakes', 846, 1262, 1.2], ['stakes', 156, 1262, 1.2], ['stakes', 452, 1190, 1.2], ['stakes', 890, 1890, 1.3], ['stakes', 1340, 1985, 1.3], ['stakes', 330, 1790, 1.3], ['stakes', 1560, 1840, 1.3],
+  ['catapult', 885, 1005, 1.35], ['cart', 150, 1440, 1.3], ['tent', 150, 1010, 1.5], ['tent', 130, 1950, 1.5], ['cart', 130, 2090, 1.3]];
+const FOOT = { stakes: [35, 9], catapult: [25, 12], cart: [23, 12], tent: [17, 17] }; // half width and half depth on the ground
+const CAMP_WALL = [[276, 2348, 1724, 2600], [578, 2314, 782, 2600], [1218, 2314, 1422, 2600], [460, 2296, 530, 2600], [1470, 2304, 1546, 2600], [647, 2281, 677, 2600], [1397, 2281, 1427, 2600]].map(([x0, y0, x1, y1]) => ({ kind: 'works', x0, y0, x1, y1 }));
+const BLUE_ALL = [...BLUE_SIDE, ...CAMP_WALL, ...WORKS.map(([n, x, y, k]) => ({ kind: 'works', x0: x - FOOT[n][0] * k, y0: y - FOOT[n][1] * k, x1: x + FOOT[n][0] * k, y1: y + FOOT[n][1] * k }))];
+const TERRAIN = [...BLUE_ALL, ...BLUE_ALL.map(o => ({ kind: o.kind, x0: 2000 - o.x1, y0: 2400 - o.y1, x1: 2000 - o.x0, y1: 2400 - o.y0 }))];
+const stops = (type, o) => o.kind !== 'woods' || type === 'knight';
 // Does the straight line a-b cross rectangle o, grown by m?
 function crosses(a, b, o, m) {
   let t0 = 0, t1 = 1; const dx = b.x - a.x, dy = b.y - a.y;
@@ -308,11 +324,11 @@ function crosses(a, b, o, m) {
 }
 const inWoods = p => TERRAIN.some(o => o.kind === 'woods' && p.x > o.x0 - 6 && p.x < o.x1 + 6 && p.y > o.y0 - 6 && p.y < o.y1 + 6);
 const clearWalk = (type, a, b) => !TERRAIN.some(o => stops(type, o) && crosses(a, b, o, 5));
-const clearShot = (a, b) => !TERRAIN.some(o => crosses(a, b, o, 0)); // no arrows into, out of or over cliffs and woods
+const clearShot = (a, b) => !TERRAIN.some(o => o.kind !== 'works' && crosses(a, b, o, 0)); // no arrows into, out of or over cliffs and woods
 const overCliff = (a, b) => TERRAIN.some(o => o.kind === 'cliff' && crosses(a, b, o, 0));
 // Move a point out of anything its troop type cannot stand on
-function pushOut(p, type, m) {
-  for (const o of TERRAIN) if (stops(type, o) && p.x > o.x0 - m && p.x < o.x1 + m && p.y > o.y0 - m && p.y < o.y1 + m) {
+function pushOut(p, type, m, land) { // land: only cliffs and woods
+  for (const o of TERRAIN) if (stops(type, o) && !(land && o.kind === 'works') && p.x > o.x0 - m && p.x < o.x1 + m && p.y > o.y0 - m && p.y < o.y1 + m) {
     const L = p.x - o.x0 + m, R = o.x1 + m - p.x, U = p.y - o.y0 + m, D = o.y1 + m - p.y, k = Math.min(L, R, U, D);
     if (k === L) p.x -= L; else if (k === R) p.x += R; else if (k === U) p.y -= U; else p.y += D;
   }
@@ -331,8 +347,8 @@ function navFor(type) {
 // Next point to walk to, and the length of the whole walk
 function route(type, a, goal) {
   const b = pushOut({ x: goal.x, y: goal.y }, type, 12); if (clearWalk(type, a, b)) return { x: b.x, y: b.y, len: dist(a, b) };
-  const { pts, D } = navFor(type), ends = pts.map(p => clearWalk(type, p, b) ? dist(p, b) : 1e9); let best = null, len = 1e9;
-  pts.forEach((p, i) => { const d = dist(a, p); if (d < 8 || !clearWalk(type, a, p)) return; for (let j = 0; j < pts.length; j++) { const n = d + D[i][j] + ends[j]; if (n < len) { len = n; best = p; } } });
+  const { pts, D } = navFor(type), ends = pts.map(p => clearWalk(type, p, b) ? dist(p, b) : 1e9), near = []; ends.forEach((d, j) => { if (d < 1e9) near.push(j); }); let best = null, len = 1e9;
+  pts.forEach((p, i) => { const d = dist(a, p); if (d < 8 || d >= len || !clearWalk(type, a, p)) return; for (const j of near) { const n = d + D[i][j] + ends[j]; if (n < len) { len = n; best = p; } } });
   return best ? { x: best.x, y: best.y, len } : { x: b.x, y: b.y, len: dist(a, b) };
 }
 function walkTo(g, u, type, goal) {
@@ -435,14 +451,14 @@ function archerBlock(g, s, c, dt) {
         if (!b.prey) break;
         u.swing = g.t; u.face = Math.atan2(b.prey.y - u.y, b.prey.x - u.x);
         hurt(g, b.prey, (st.dmg + (hero?.archerDamage || 0)) * (0.8 + 0.4 * rnd(g)), 'archer', s.team);
-        g.events.push({ e: 'shot', x: u.x, y: u.y, tx: b.prey.x, ty: b.prey.y, team: s.team, t: g.t });
+        g.events.push({ e: 'shot', x: u.x, y: u.y, tx: b.prey.x, ty: b.prey.y, team: s.team, type: 'archer', t: g.t });
       }
     } else if (b.cd > RULES.kite.aim) {
       for (const v of g.soldiers) if (v.team !== s.team && !v.dead && v.type !== 'archer' && men.some(u => dist(u, v) < RULES.kite.range)) { const d = dist(c, v) || 1; mx += (c.x - v.x) / d; my += (c.y - v.y) / d; }
       const a = Math.hypot(mx, my); if (a > 0.01) { mx *= st.speed * kite / a; my *= st.speed * kite / a; } else mx = my = 0;
     }
   } else if (keep && dist(c, keep) <= st.range + RULES.baseReach && clearShot(c, keep)) {
-    if (b.cd <= 0) { b.cd = st.cd; s.combat = g.t; for (const u of men) { hitBase(g, keep, u, st.dmg + (hero?.archerDamage || 0)); g.events.push({ e: 'shot', x: u.x, y: u.y, tx: keep.x + (rnd(g) - 0.5) * 60, ty: keep.y + (rnd(g) - 0.5) * 50, team: s.team, t: g.t }); } }
+    if (b.cd <= 0) { b.cd = st.cd; s.combat = g.t; for (const u of men) { hitBase(g, keep, u, st.dmg + (hero?.archerDamage || 0)); g.events.push({ e: 'shot', x: u.x, y: u.y, tx: keep.x + (rnd(g) - 0.5) * 60, ty: keep.y + (rnd(g) - 0.5) * 50, team: s.team, type: 'archer', t: g.t }); } }
   } else {
     const goal = post(s), far = Math.hypot(goal.x - b.x, goal.y - b.y), to = far > 2 ? walkTo(g, b, 'archer', goal) : goal, d = Math.hypot(to.x - b.x, to.y - b.y);
     if (d > 2) { const v = Math.min(st.speed, d / dt); mx = (to.x - b.x) / d * v; my = (to.y - b.y) / d * v; }
@@ -473,7 +489,7 @@ function formUp(g) {
       // At a tower or base, the army stands around it: up to two lines in front, the rest behind
       const { line } = RULES.formation, ahead = fort ? Math.min(2, Math.max(1, lines.filter(l => l[0].type !== 'archer').length)) : 0, gap = fort === T.base ? 86 : 58, room = fort === T.base ? 118 : 76; // the castle is tall, so the front line stands further out
       const depth = (lines.length * line) / 2, at = { x: fort ? fort.x : mid.x, y: fort ? fort.y : mid.y }, kind = lines[0][0].type;
-      if (!fort) { at.x = Math.max(130, Math.min(RULES.field.w - 130, at.x)); at.y = Math.max(depth + 30, Math.min(RULES.field.h - depth - 30, at.y)); pushOut(at, kind, Math.max(lines.some(l => l.length > 1) ? 122 : 66, depth)); }
+      if (!fort) { at.x = Math.max(130, Math.min(RULES.field.w - 130, at.x)); at.y = Math.max(depth + 30, Math.min(RULES.field.h - depth - 30, at.y)); pushOut(at, kind, Math.max(lines.some(l => l.length > 1) ? 122 : 66, depth), true); }
       lines.forEach((l, i) => {
         // y of the line's first rank, measured toward the enemy
         const y = !fort ? depth - 10 - i * line : i < ahead ? room + 18 + (ahead - 1 - i) * line : -gap - (i - ahead) * line, wide = half(l[0].type);
@@ -554,6 +570,12 @@ function spawnSquad(g, s) {
   const c = { x: Math.max(60, Math.min(RULES.field.w - 60, p.x + spread)), y: p.y - face * 30 };
   for (let i = 0; i < n; i++) addSoldier(g, s, c, slot(s.type, i, n, face));
   s.order = { kind: 'hold', x: c.x, y: c.y };
+}
+function settle(g, u, dt) {
+  const S = g.teams[u.team].squads[u.k], w = u.wait ||= { x: u.x, y: u.y, t: g.t, order: null, rest: false }, busy = Math.hypot(u.vx, u.vy) > 5, post_ = post(S);
+  if (S.order.kind !== 'hold' || g.t - S.combat < 1.5 || (u.aim && !u.aim.dead) || w.order !== S.order || w.px !== post_.x || w.py !== post_.y) { u.wait = { x: u.x, y: u.y, t: g.t, order: S.order, px: post_.x, py: post_.y, rest: false }; return; }
+  if (g.t - w.t > 0.8) { const gone = Math.hypot(u.x - w.x, u.y - w.y); if (w.rest ? gone > 26 : true) w.rest = !w.rest && busy && gone < 9; w.x = u.x; w.y = u.y; w.t = g.t; }
+  if (w.rest) u.vx = u.vy = 0;
 }
 function safeGround(g, team, p) {
   if (dist(p, g.teams[team].base) < RULES.baseRadius + 50) return true;
@@ -669,11 +691,11 @@ function step(g, dt = 0.05) {
     const reach = target ? st.range + UNITS[target.type].r + (u.type === 'knight' && inWoods(target) ? 45 : 0) : 0;
     const keep = target || focus !== null ? null : atBase(g, S), wall = keep && dist(u, keep) < 280;
     if (wall && dist(u, keep) <= st.range + RULES.baseReach) {
-      if (u.cd <= 0) { u.cd = st.cd; S.combat = g.t; hitBase(g, keep, u, st.dmg); g.events.push({ e: 'hit', x: u.x, y: u.y, tx: keep.x, ty: keep.y, team: u.team, t: g.t }); }
+      if (u.cd <= 0) { u.cd = st.cd; S.combat = g.t; hitBase(g, keep, u, st.dmg); g.events.push({ e: 'hit', x: u.x, y: u.y, tx: keep.x, ty: keep.y, team: u.team, type: u.type, t: g.t }); }
     } else if (target && dist(u, target) <= reach) {
       if (u.cd <= 0) {
         u.cd = st.cd; S.combat = g.t; u.swing = g.t; u.face = Math.atan2(target.y - u.y, target.x - u.x); hurt(g, target, st.dmg * (0.8 + 0.4 * rnd(g)), u.type, u.team);
-        g.events.push({ e: ranged ? 'shot' : 'hit', x: u.x, y: u.y, tx: target.x, ty: target.y, team: u.team, t: g.t });
+        g.events.push({ e: ranged ? 'shot' : 'hit', x: u.x, y: u.y, tx: target.x, ty: target.y, team: u.team, type: u.type, t: g.t });
       }
     } else {
       const end = target || (wall ? keep : goal), to = dist(u, end) > 3 ? walkTo(g, u, u.type, end) : end, d = dist(u, to);
@@ -681,7 +703,7 @@ function step(g, dt = 0.05) {
     }
     u.vx = mx; u.vy = my;
   }
-  for (const u of g.soldiers) { u.x += u.vx * dt; u.y += u.vy * dt; }
+  for (const u of g.soldiers) { settle(g, u, dt); u.x += u.vx * dt; u.y += u.vy * dt; }
   // Soldiers cannot stand on top of each other
   const L = g.soldiers;
   for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) {
@@ -825,7 +847,7 @@ function botThink(g, b) {
   want.forEach((w, i) => { for (const m of take(w.z, i === want.length - 1 ? 9 : Math.max(1, Math.min(free.length - 1, w.foes + 1)))) send(m, w.z); });
   if (free.length) for (const m of free.splice(0)) send(m, zonesOf(g, me)[m.s.k % Math.max(1, held)] || T.base);
 }
-if (typeof module !== 'undefined') module.exports = { homeSite, TERRAIN, NAV, route, pushOut, HEROES, heroOn, heroFor, heroesOf, wounded, botPick, siteContested, towerStrength, canSee, updateVision, RULES, UNITS, CIVS, TYPES, createGame, step, command, createBot, botThink, popOf, zonesOf, center, spawnPoint, squadCap, popCap };
+if (typeof module !== 'undefined') module.exports = { homeSite, TERRAIN, clearWalk, NAV, route, pushOut, HEROES, heroOn, heroFor, heroesOf, wounded, botPick, siteContested, towerStrength, canSee, updateVision, RULES, UNITS, CIVS, TYPES, createGame, step, command, createBot, botThink, popOf, zonesOf, center, spawnPoint, squadCap, popCap };
 
 </script>
 <script>
@@ -901,8 +923,8 @@ $('setup').addEventListener('click', e => {
   const d = e.target.closest('button')?.dataset; if (!d?.t) return;
   cfg.picks[+d.pick] = d.t; drawSetup();
 });
-const PAGES = ['home', 'profile', 'edit', 'friends', 'shop', 'kingdoms', 'setup', 'chronicle'], ALL = [...PAGES, 'incipit', 'pause', 'result'];
-const DEPTH = { home: 0, profile: 1, friends: 1, shop: 1, setup: 1, edit: 2, kingdoms: 2, chronicle: 2, pause: 2.5, result: 2.5, incipit: 3 }; // how far into the book each page is
+const PAGES = ['options', 'home', 'profile', 'edit', 'friends', 'shop', 'kingdoms', 'setup', 'chronicle'], ALL = [...PAGES, 'incipit', 'pause', 'result'];
+const DEPTH = { home: 0, options: 1, profile: 1, friends: 1, shop: 1, setup: 1, edit: 2, kingdoms: 2, chronicle: 2, pause: 2.5, result: 2.5, incipit: 3 }; // how far into the book each page is
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Turn a whole page around the spine. `top` is the page that moves: the old one going forward, the new one coming back
 let leafing = null;
@@ -936,7 +958,7 @@ function plumb(el = document) {
 }
 const titled = (el, t) => { el.innerHTML = `<span class="cap"><i>${t[0]}</i></span>${esc(t.slice(1))}`; plumb(el); };
 document.fonts?.ready.then(() => plumb()); addEventListener('load', () => plumb());
-function openPage(id) { g = null; $('game').hidden = true; ({ home: drawHome, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, chronicle: drawChronicle, setup: () => { looking = cfg.civ; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
+function openPage(id) { g = null; $('game').hidden = true; sample.n++; tuneFor(); ({ home: drawHome, options: drawOptions, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, chronicle: drawChronicle, setup: () => { looking = cfg.civ; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
 const pageName = () => { const h = location.hash.slice(1); return h === 'army' ? 'setup' : h === 'battle' || PAGES.includes(h) ? h : 'home'; };
 const go = id => { const h = id === 'setup' ? 'army' : id; if (location.hash.slice(1) === h) route_(); else location.hash = h; };
 function route_() {
@@ -952,12 +974,69 @@ $('play').onclick = () => go('setup');
 $('pvp').onclick = () => { $('homeNote').textContent = "Player matches aren't ready yet. Try an AI match."; };
 
 // Your profile and match results, kept on this phone. Rating will only exist for matches between players.
-const KEY = 'arena.profile'; let me = { games: [], friends: [], name: '', coat: null, heroes: {} };
-try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'object') { if (Array.isArray(p.games)) me.games = p.games; if (Array.isArray(p.friends)) me.friends = p.friends.filter(f => f && f.name && f.coat); if (typeof p.name === 'string') me.name = p.name; if (p.coat) me.coat = p.coat; if (p.heroes && typeof p.heroes === 'object') me.heroes = p.heroes; } } catch {}
+const KEY = 'arena.profile'; let me = { games: [], friends: [], name: '', coat: null, heroes: {}, sound: null };
+try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'object') { if (Array.isArray(p.games)) me.games = p.games; if (Array.isArray(p.friends)) me.friends = p.friends.filter(f => f && f.name && f.coat); if (typeof p.name === 'string') me.name = p.name; if (p.coat) me.coat = p.coat; if (p.heroes && typeof p.heroes === 'object') me.heroes = p.heroes; if (p.sound && typeof p.sound === 'object') me.sound = p.sound; } } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
+// Sound. Every sound and tune is our own, made by art/sound. SOUNDS lists the choices for each moment
+const SOUNDS = {
+  spear: ['Spearmen attack', ['Thrust', 'Shield strike', 'Steel point']], knight: ['Knights attack', ['Sword clash', 'Heavy mace', 'Charge']], archer: ['Archers attack', ['Longbow', 'Volley', 'Bow and hit']],
+  count: ['3, 2, 1 countdown', ['War drum', 'Church bell', 'Drum roll']], start: ['Match start', ['War horn', 'War drums', 'Trumpets']], music: ['Main menu music', ['Great hall', 'Quiet garden', 'Market fair', 'By the fire']],
+};
+const LOOP = [50.5263, 70.2439, 76.8, 87.2727]; // seconds before each tune comes round again
+{ const v = me.sound || {}, n = (x, d, lo, hi) => Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; me.sound = { musicVol: n(v.musicVol, 60, 0, 100), fxVol: n(v.fxVol, 80, 0, 100) }; for (const k in SOUNDS) me.sound[k] = Math.round(n(v[k], 0, 0, SOUNDS[k][1].length - 1)); }
+let ac = null, fxOut, musicOut, tuneOn = null, wanted = '', lastHit = {}; const clips = {};
+function clip(name) { return clips[name] ??= fetch(`sounds/${name}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); p?.catch?.(no); })).catch(() => { delete clips[name]; return null; }); }
+const loud = v => (v / 100) ** 1.7;
+function levels() { if (!ac) return; fxOut.gain.setTargetAtTime(loud(me.sound.fxVol), ac.currentTime, 0.03); musicOut.gain.setTargetAtTime(loud(me.sound.musicVol) * 0.9, ac.currentTime, 0.05); }
+function wake() { // phones only allow sound after a touch
+  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { ac = new A(); } catch { return; }
+    const squash = ac.createDynamicsCompressor(); squash.threshold.value = -14; squash.ratio.value = 6; squash.connect(ac.destination); fxOut = ac.createGain(); musicOut = ac.createGain(); fxOut.gain.value = musicOut.gain.value = 0; fxOut.connect(squash); musicOut.connect(ac.destination); levels(); loadPicks(); tuneFor(); }
+  if (ac.state !== 'running' && !document.hidden) ac.resume?.().catch(() => {});
+}
+for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend?.().catch(() => {}) : ac.resume?.().catch(() => {}); });
+const fileFor = (k, i = me.sound[k], v = '') => k + (i + 1) + v;
+function loadPicks() { for (const k of ['spear', 'knight', 'archer']) for (const v of 'abc') clip(fileFor(k, undefined, v)); clip(fileFor('count')); clip(fileFor('start')); }
+async function play(name, { gain = 1, pan = 0, rate = 1, wait = 0 } = {}) {
+  if (!ac || !me.sound.fxVol) return; const asked = ac.currentTime, b = await clip(name); if (!b || ac.currentTime - asked > 0.6 && wait >= 0) return;
+  const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; v.gain.value = gain; s.connect(v); if (ac.createStereoPanner && pan) { const p = ac.createStereoPanner(); p.pan.value = pan; v.connect(p); p.connect(fxOut); } else v.connect(fxOut); s.start(ac.currentTime + Math.max(0, wait)); return s;
+}
+// One blow in battle. A whole squad strikes at once, so only a few are heard, each a little different, quieter when far from the view
+function blow(e) {
+  if (!ac || !me.sound.fxVol || !SOUNDS[e.type || 'archer']) return; const kind = e.type || 'archer', now = performance.now(), q = lastHit[kind] ||= []; while (q.length && now - q[0] > 260) q.shift(); if (q.length >= 3) return;
+  const dx = Math.max(0, Math.abs(e.x - cam.x) - vw / 2), dy = Math.max(0, Math.abs(e.y - cam.y) - vh / 2), far = Math.hypot(dx, dy); if (far > 700) return; q.push(now);
+  play(fileFor(kind, undefined, 'abc'[Math.floor(Math.random() * 3)]), { gain: (e.tower ? 0.3 : 0.62) * (1 - far / 700) ** 1.5 * (0.75 + Math.random() * 0.35), pan: Math.max(-0.8, Math.min(0.8, (e.x - cam.x) / (vw || 1) * 1.3)), rate: 0.93 + Math.random() * 0.14, wait: q.length > 1 ? 0.03 + Math.random() * 0.13 : 0 });
+}
+// Music plays in the menus and fades away as a battle opens
+async function tuneFor() {
+  if (!ac) return; const name = g ? '' : fileFor('music'); if (name === wanted) return; wanted = name; if (name) for (const k in clips) if (k.startsWith('music') && k !== name) delete clips[k]; // one tune in memory at a time
+  if (tuneOn) { const { s, v } = tuneOn; tuneOn = null; v.gain.cancelScheduledValues(ac.currentTime); v.gain.setTargetAtTime(0, ac.currentTime, 0.35); s.stop(ac.currentTime + 2); }
+  if (!name) return; const i = me.sound.music, b = await clip(name); if (!b) { if (wanted === name) wanted = ''; return; } if (wanted !== name) return;
+  const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = 0.12; s.loopEnd = 0.12 + LOOP[i]; v.gain.value = 0; v.gain.setTargetAtTime(1, ac.currentTime, 0.5); s.connect(v); v.connect(musicOut); s.start(0, 0.25); tuneOn = { s, v };
+}
+let heard = null;
+async function sample(k) { heard?.stop?.(); heard = null; const n = ++sample.n, f = fileFor(k, undefined, k === 'count' || k === 'start' ? '' : 'a'); if (k === 'count') { for (let i = 0; i < 3 && n === sample.n; i++) { heard = await play(f, { wait: -1, rate: COUNT_RATE[i] }); await new Promise(r => setTimeout(r, 1000)); } } else heard = await play(f, { gain: k === 'start' ? 1 : 0.9, wait: -1 }); }
+sample.n = 0; const COUNT_RATE = [1, 1.06, 1.12];
+function drawOptions() {
+  const vol = (k, t) => `<div class="vol"><label for="v-${k}"><span>${t}</span><span id="n-${k}"></span></label><button data-vol="${k}" data-d="-10" aria-label="${t} down">&minus;</button><input type="range" id="v-${k}" data-k="${k}" min="0" max="100" step="5"><button data-vol="${k}" data-d="10" aria-label="${t} up">+</button></div>`;
+  $('oBody').innerHTML = `<div class="card"><h2>Volume</h2>${vol('musicVol', 'Music')}${vol('fxVol', 'Battle sounds')}</div><div class="card"><h2>Choose the sounds</h2><p style="margin:0 0 12px">Tap one to hear it. The gold frame marks the one used in the game.</p>${Object.entries(SOUNDS).map(([k, [t, list]]) => `<div class="trio" role="group" aria-label="${t}"><b>${t}</b><div>${list.map((n, i) => `<button data-snd="${k}" data-i="${i}">${n}</button>`).join('')}</div></div>`).join('')}</div>`;
+  markOptions(); if (ac) for (const k of ['spear', 'knight', 'archer', 'count', 'start']) for (let i = 0; i < 3; i++) clip(fileFor(k, i, k === 'count' || k === 'start' ? '' : 'a'));
+}
+function markOptions() {
+  for (const k of ['musicVol', 'fxVol']) { const v = me.sound[k], i = $('v-' + k); i.value = v; i.style.setProperty('--v', v + '%'); $('n-' + k).textContent = v ? v + '%' : 'Off'; }
+  for (const b of $('oBody').querySelectorAll('[data-snd]')) { const on = me.sound[b.dataset.snd] === +b.dataset.i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+}
+function setVol(k, v) { me.sound[k] = Math.max(0, Math.min(100, v)); levels(); markOptions(); save(); }
+$('oBody').addEventListener('input', e => { const k = e.target.dataset?.k; if (k) setVol(k, +e.target.value); });
+$('oBody').addEventListener('change', e => { if (e.target.dataset?.k === 'fxVol') sample('spear'); });
+$('oBody').addEventListener('click', e => {
+  const v = e.target.closest('[data-vol]'), b = e.target.closest('[data-snd]');
+  if (v) { setVol(v.dataset.vol, me.sound[v.dataset.vol] + +v.dataset.d); if (v.dataset.vol === 'fxVol') sample('spear'); }
+  if (b) { const k = b.dataset.snd; me.sound[k] = +b.dataset.i; markOptions(); save(); wake(); if (k === 'music') { if (!me.sound.musicVol) setVol('musicVol', 60); tuneFor(); } else { if (!me.sound.fxVol) setVol('fxVol', 80); sample(k); loadPicks(); } }
+});
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 33'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 34'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
@@ -1175,7 +1254,7 @@ function start() {
 // The battle opens out of the book: a page that names the two sides, which then burns away to the field
 let opening = 0, counting = 0;
 function incipit() {
-  start(); const f = g.teams[1].civ; paused = true;
+  start(); const f = g.teams[1].civ; paused = true; tuneFor(); loadPicks();
   $('iText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere begins the battle</span> between the ${CIVS[cfg.civ].name}, led by ${esc(me.name)} with ${HEROES[cfg.hero].name}, and the ${CIVS[f].name}.`;
   plumb($('iText')); $('iFlags').innerHTML = `<img src="${FLAGS[cfg.civ]}" alt=""><span>against</span><img src="${FLAGS[f]}" alt="">`; $('incipit').classList.remove('burn'); show('incipit');
   clearTimeout(opening); $('count').hidden = true; opening = setTimeout(enterBattle, 3000);
@@ -1187,7 +1266,8 @@ function enterBattle() {
 // Nobody moves until the count is done. It can't be skipped, and the match clock starts after it
 function countdown(n) {
   if (!g || g.over || !paused) return; const c = $('count'); clearTimeout(counting);
-  if (!n) { c.hidden = true; c.innerHTML = ''; paused = false; navigator.vibrate?.(60); return; }
+  if (!n) { c.hidden = true; c.innerHTML = ''; paused = false; navigator.vibrate?.(60); play(fileFor('start')); return; }
+  play(fileFor('count'), { rate: COUNT_RATE[3 - n] });
   c.hidden = false; c.innerHTML = `<b class="${n === 2 ? 'red' : ''}"><i>${n}</i></b>`; plumb(c); counting = setTimeout(() => countdown(n - 1), 1000);
 }
 $('start').onclick = $('again').onclick = incipit;
@@ -1454,19 +1534,16 @@ const oval = (x, y, r, col, w) => { cx.beginPath(); cx.ellipse(x, y, r, r * 0.8,
 // Towers and flags (units/tower.py). The rules keep every tower at the middle of its site; only the drawing makes room for it.
 const FORT = [{ top: 40, foot: 29, men: [[2, 3]] }, { top: 53, foot: 35, men: [[-9, 2], [11, 4]] }, { top: 44, foot: 45, men: [[-14, 4], [14, 4], [0, -9]] }], FLAGROW = { french: 0, english: 1, scottish: 2 };
 let forts = [];
-// Scenery (units/props.webp, made by art/props.cpp). Only for looks: no rule knows it is there. [x, y, w, h, left, top], 3 pixels to a unit
-const PROP = {"tent-french":[0,0,267,208,-125,-116],"tent-english":[269,0,267,208,-125,-116],"tent-scottish":[538,0,267,208,-125,-116],"palisade2":[0,210,346,162,-138,-90],"tent":[348,210,206,161,-95,-91],"palisade":[556,210,345,144,-138,-95],"catapult":[0,374,210,143,-111,-87],"torch":[212,374,141,141,-30,-90],"cart":[355,374,203,123,-63,-71],"volley":[560,374,171,116,-77,-57],"stakes":[733,374,261,115,-113,-68],"volley2":[0,519,162,108,-75,-65],"brazier":[164,519,101,86,-35,-52],"spikes":[267,519,246,84,-114,-39],"barrel":[515,519,127,84,-30,-43],"sword":[644,519,66,72,-24,-38],"fire":[712,519,96,71,-45,-36],"arrowC":[810,519,64,64,-19,-50],"stones":[876,519,99,64,-42,-33],"shield-french":[0,629,78,59,-36,-29],"shield-english":[80,629,78,59,-36,-29],"shield-scottish":[160,629,78,59,-36,-29],"arrowA":[240,629,45,51,-25,-25],"arrowB":[287,629,82,51,-18,-30],"arrowD":[371,629,49,51,-19,-14],"helmet":[422,629,61,47,-27,-23]};
+// Scenery (units/props.webp, made by art/props.cpp). The rules know only the pieces in WORKS and the camp wall. [x, y, w, h, left, top], 3 pixels to a unit
+const PROP = {"tent-french":[0,0,263,185,-102,-110],"tent-english":[265,0,263,185,-102,-110],"tent-scottish":[530,0,263,185,-102,-110],"palisade2":[0,187,346,162,-138,-90],"palisade":[348,187,345,144,-138,-95],"catapult":[695,187,210,143,-111,-87],"torch":[0,351,141,141,-30,-90],"tent":[143,351,170,135,-85,-74],"cart":[315,351,203,123,-63,-71],"volley":[520,351,171,116,-77,-57],"stakes":[693,351,261,115,-113,-68],"volley2":[0,494,162,108,-75,-65],"brazier":[164,494,101,86,-35,-52],"barrel":[267,494,127,84,-30,-43],"sword":[396,494,66,72,-24,-38],"fire":[464,494,96,71,-45,-36],"arrowC":[562,494,64,64,-19,-50],"stones":[628,494,99,64,-42,-33],"shield-french":[729,494,78,59,-36,-29],"shield-english":[809,494,78,59,-36,-29],"shield-scottish":[889,494,78,59,-36,-29],"arrowA":[969,494,45,51,-25,-25],"arrowB":[0,604,82,51,-18,-30],"arrowD":[84,604,49,51,-19,-14],"helmet":[135,604,61,47,-27,-23]};
 function prop(name, x, y, s = 1) { const q = PROP[name], k = s / 3; if (art.props.naturalWidth) cx.drawImage(art.props, q[0], q[1], q[2], q[3], x + q[4] * k, y + q[5] * k, q[2] * k, q[3] * k); }
 const onScreen = (p, m = 90) => Math.abs(p.x - cam.x) < vw / 2 + m && Math.abs(p.y - cam.y) < vh / 2 + m;
-// Each side has the same camp, turned to face the other. n: name, or a kingdom's own piece when it ends in a dash
-const CAMP = [['palisade', 0, 152], ['palisade2', -95, 152], ['palisade', -190, 151], ['palisade', 95, 151], ['palisade2', 190, 152], ['tent-', -292, 118, 1.5], ['tent-', 292, 118, 1.5], ['tent', -392, 122, 1.45], ['tent', 392, 122, 1.45], ['palisade2', -492, 150], ['palisade', -587, 152], ['palisade', 492, 151], ['palisade2', 587, 150], ['stakes', -680, 122, 1.3], ['stakes', 680, 122, 1.3],
-  ['catapult', -505, 84, 1.4], ['cart', 505, 90, 1.3], ['barrel', 345, 82, 1.25], ['barrel', -232, 104, 1.2], ['fire', -338, 62, 1.35, 9], ['fire', 412, 62, 1.35, 9], ['stones', -432, 98, 1.3], ['brazier', -78, -62, 1.3, 17], ['brazier', 78, -62, 1.3, 17], ['torch', -122, 66, 1.3, 38], ['torch', 122, 66, 1.3, 38], ['stakes', -215, -120, 1.25], ['stakes', 215, -120, 1.25]];
+// The camp behind blue's base; red has the same one turned half way round. A name that ends in a dash takes the kingdom's own piece
+const CAMP = [['palisade', 1000, 2358], ['palisade2', 905, 2358], ['palisade', 810, 2358], ['palisade', 1095, 2358], ['palisade2', 1190, 2358], ['tent-', 708, 2344, 1.5], ['tent-', 1292, 2344, 1.5], ['tent', 608, 2346, 1.5], ['tent', 1392, 2346, 1.5], ['palisade2', 508, 2358], ['palisade', 413, 2358], ['palisade', 1492, 2358], ['palisade2', 1587, 2358], ['stakes', 320, 2358, 1.3], ['stakes', 1680, 2358, 1.3],
+  ['catapult', 495, 2314, 1.35], ['cart', 1508, 2320, 1.25], ['barrel', 1345, 2322, 1.25], ['barrel', 768, 2328, 1.2], ['fire', 662, 2294, 1.35, 9], ['fire', 1412, 2294, 1.35, 9], ['brazier', 922, 2168, 1.3, 17], ['brazier', 1078, 2168, 1.3, 17], ['torch', 878, 2296, 1.3, 38], ['torch', 1122, 2296, 1.3, 38]];
 const STAND = [], LYING = [];
-for (const team of [0, 1]) for (const [n, x, y, s = n.startsWith('pal') ? 1.18 : 1.15, lit = 0] of CAMP) STAND.push({ n, team, s, lit, at: { x: 1000 + (team ? -x : x), y: team ? 170 - (y > 140 ? y - 36 : y > 85 ? y - 22 : y) : 2230 + y } });
-for (const z of [300, 1000, 1700].map((x, id) => ({ id, x, y: 1200 }))) for (const [x, y] of [[-78, -66], [78, -66], [-78, 72], [78, 72]]) STAND.push({ n: 'torch', site: z.id, s: 1.25, lit: 38, at: { x: z.x + x, y: z.y + y } });
-for (const [n, x, y, s = 1.25, lit = 0] of [['spikes', 20, 882], ['spikes', 130, 884], ['spikes', 250, 882], ['spikes', 520, 882], ['stakes', 672, 1010, 1.3], ['stakes', 680, 1330, 1.3], ['stakes', 850, 1262, 1.2], ['stakes', 168, 1262, 1.2], ['stakes', 448, 1190, 1.2],
-  ['catapult', 885, 1005, 1.35], ['stones', 822, 1030, 1.2], ['cart', 150, 1440, 1.3], ['barrel', 110, 1490, 1.2], ['tent', 150, 1010, 1.4], ['tent', 130, 1950, 1.45], ['fire', 205, 1985, 1.3, 9], ['cart', 130, 2090, 1.3], ['stakes', 330, 1790, 1.3], ['stakes', 890, 1890, 1.3], ['stakes', 1340, 1985, 1.3], ['stakes', 1560, 1840, 1.3]])
-  STAND.push({ n, s, lit, at: { x, y } }, { n, s, lit, at: { x: 2000 - x, y: 2400 - y + (n === 'spikes' ? -76 : 0) } });
+for (const team of [0, 1]) for (const [n, x, y, s = 1.18, lit = 0] of [...CAMP, ...WORKS]) STAND.push({ n, team, s, lit, at: team ? { x: 2000 - x, y: 2400 - y } : { x, y } });
+for (const z of [300, 1000, 1700].map((x, id) => ({ id, x, y: 1200 }))) for (const [x, y] of [[-78, -69], [78, -69], [-78, 69], [78, 69]]) STAND.push({ n: 'torch', site: z.id, s: 1.25, lit: 38, at: { x: z.x + x, y: z.y + y } });
 const BIG = { volley: 1.45, volley2: 1.45, helmet: 1.25, sword: 1.5, shield: 1.35, arrowA: 1.4, arrowB: 1.4, arrowC: 1.4, arrowD: 1.4 };
 for (const [n, x, y] of [['volley', 880, 1130], ['volley2', 1105, 1320], ['helmet', 895, 1282], ['sword', 1040, 1065], ['shield', 938, 1345], ['shield', 1128, 1105], ['volley', 990, 1370], ['volley2', 840, 1210], ['sword', 1015, 1420], ['shield', 960, 1465], ['volley', 760, 1440], ['arrowB', 830, 1520], ['helmet', 880, 1545], ['volley2', 960, 1560], ['shield', 1090, 1620], ['volley', 1060, 1520], ['sword', 1125, 1560], ['volley', 1180, 1740], ['sword', 870, 1790], ['volley2', 700, 1700], ['shield', 755, 1745], ['volley', 900, 1900], ['volley2', 1090, 1950],
   ['volley', 220, 1130], ['shield', 372, 1300], ['volley2', 330, 1080], ['helmet', 225, 1310], ['sword', 430, 1120], ['volley', 420, 1450], ['shield', 465, 1500], ['volley2', 180, 1590], ['arrowA', 560, 1650], ['volley', 520, 1590], ['shield', 480, 1830], ['sword', 520, 1870], ['volley', 330, 1880], ['volley2', 560, 2010], ['volley2', 1420, 1900], ['shield', 1370, 1880], ['helmet', 1330, 1650], ['arrowC', 1500, 1700], ['volley', 1380, 1610], ['volley', 1640, 1760], ['sword', 1690, 1720], ['volley2', 1720, 2010]])
@@ -1556,7 +1633,7 @@ function drawMap(x0, y0, x1, y1) {
 }
 function drawMini(home) {
   const m = ms * dpr; mx.setTransform(m, 0, 0, m, 0, 0); if (mapSmall) mx.drawImage(mapSmall, 0, 0, F.w, F.h); else { mx.fillStyle = '#76854a'; mx.fillRect(0, 0, F.w, F.h); }
-  for (const o of TERRAIN) { mx.fillStyle = o.kind === 'cliff' ? '#c9c1ad' : '#2f4522'; mx.fillRect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0); }
+  for (const o of TERRAIN) { mx.fillStyle = o.kind === 'cliff' ? '#c9c1ad' : o.kind === 'works' ? '#6b4a2a' : '#2f4522'; mx.fillRect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0); }
   paintFog(mf, mfog.width, mfog.height, ms, 0, 0, 0.55); mx.drawImage(mfog, 0, 0, F.w, F.h);
   for (const z of g.zones) { mx.beginPath(); mx.arc(z.x, z.y, 125, 0, 7); mx.fillStyle = z.owner === null ? '#d8c893' : COL[z.owner]; mx.fill(); if (z.owner === 0 && (z.contested || z.progress < 1)) ring(mx, z, 180, 1, '#ffb03a', 50); }
   for (const T of g.teams) { mx.fillStyle = COL[T.i]; mx.fillRect(T.base.x - 130, T.base.y - 95, 260, 190); const y = T.base.y + (T.i ? -158 : 108); mx.fillStyle = '#14190f'; mx.fillRect(T.base.x - 220, y, 440, 50); mx.fillStyle = T.base.hp > RULES.baseHealth / 2 ? '#6fd05c' : T.base.hp > RULES.baseHealth / 4 ? '#ffb03a' : '#ff5a4a'; mx.fillRect(T.base.x - 210, y + 8, 420 * T.base.hp / RULES.baseHealth, 34); }
@@ -1599,6 +1676,7 @@ function frame(now) {
       }
       else if (e.e === 'hero') { const h = HEROES[g.teams[e.team].hero.id]; const ms = Math.max(3500, h.duration * 1000); if (!e.team) say(`${h.name}! ${h.text}.`, ms); else if (g.soldiers.some(u => u.team && u.seen)) say(`Enemy hero: ${h.name}. ${{ charles: 'Their troops take 50% less damage.', joan: 'Their troops on the field heal 100 health.', edward: 'Their longbowmen hit harder and back up faster.', bruce: 'Their fallen squads return 10 seconds sooner.' }[g.teams[e.team].hero.id]}`, ms); }
       else if (e.e === 'lost' && e.team === 0) say(`You lost the ${g.zones[e.zone].name.toLowerCase()} site.`);
+      if ((e.e === 'shot' || e.e === 'hit') && canSee(g, 0, e)) blow(e);
       if ((e.e === 'shot' || e.e === 'death') && canSee(g, 0, e)) {
         const f = e.tower && forts.find(q => q.at.x === e.x && q.at.y === e.y);
         if (f && f.kind !== undefined) { const S = FORT[f.kind], n = Math.max(1, Math.min(S.men.length, f.men)), [mx, my] = S.men[f.turn = ((f.turn ?? -1) + 1) % n]; f.shot = g.t; f.look = Math.atan2(e.ty - e.y, e.tx - e.x); fx.push({ ...e, x: e.x + mx, y: e.y - S.top + my - 14 }); } // arrows leave from the archers on top

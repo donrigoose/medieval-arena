@@ -13,7 +13,7 @@ double h3(int x,int y,int z){unsigned n=x*374761393u+y*668265263u+z*2147483647u;
 double ns(V p){int x=floor(p.x),y=floor(p.y),z=floor(p.z);double u=p.x-x,v=p.y-y,w=p.z-z;u=u*u*(3-2*u);v=v*v*(3-2*v);w=w*w*(3-2*w);auto L=[](double a,double b,double t){return a+(b-a)*t;};
  return L(L(L(h3(x,y,z),h3(x+1,y,z),u),L(h3(x,y+1,z),h3(x+1,y+1,z),u),v),L(L(h3(x,y,z+1),h3(x+1,y,z+1),u),L(h3(x,y+1,z+1),h3(x+1,y+1,z+1),u),v),w);}
 double fb(V p){return .55*ns(p)+.3*ns(p*2.1)+.15*ns(p*4.3);}
-enum M{WOOD,CUT,IRON,ROPE,STONE,FEATHER,CLOTH,SHIELD,STEEL,HIDE,HAY,GOLD,ASH};
+enum M{WOOD,CUT,IRON,ROPE,STONE,FEATHER,CLOTH,SHIELD,STEEL,HIDE,HAY,GOLD,ASH,LINEN};
 struct Pr{int k;V a,b;double r,s;int m;V c,c2;double q;}; // k0 capped cone, 1 sphere/ellipsoid, 2 box (axis x=b dir), 3 torus
 typedef vector<Pr> S;
 double cone(V p,V a,V b,double ra,double rb){double rba=rb-ra,baba=dot(b-a,b-a),papa=dot(p-a,p-a),paba=dot(p-a,b-a)/baba,x=sqrt(max(0.,papa-paba*paba*baba)),cax=max(0.,x-((paba<.5)?ra:rb)),cay=fabs(paba-.5)-.5,k=rba*rba+baba,f=cl((rba*(x-ra)+paba*baba)/k),cbx=x-ra-f*rba,cby=paba-f,s=(cbx<0&&cay<0)?-1:1;return s*sqrt(min(cax*cax+cay*cay*baba,cbx*cbx+cby*cby*baba));}
@@ -21,13 +21,18 @@ double box(V q,V b){V d(fabs(q.x)-b.x,fabs(q.y)-b.y,fabs(q.z)-b.z);V m(max(d.x,0
 double prim(const Pr&o,V p){if(o.k==0)return cone(p,o.a,o.b,o.r,o.s);
  if(o.k==1){V q=p-o.a;V e(q.x/o.b.x,q.y/o.b.y,q.z/o.b.z);double k0=len(e),k1=len(V(q.x/(o.b.x*o.b.x),q.y/(o.b.y*o.b.y),q.z/(o.b.z*o.b.z)));return k0*(k0-1)/max(1e-6,k1);}
  if(o.k==2){double c=cos(o.r),s=sin(o.r),c2=cos(o.s),s2=sin(o.s);V q=p-o.a;V w(c*q.x+s*q.y,-s*q.x+c*q.y,q.z);V u(c2*w.x+s2*w.z,w.y,-s2*w.x+c2*w.z);return box(u,o.b);}
+ if(o.k==4){double c=cos(o.r),s=sin(o.r);V q=p-o.a;V u(c*q.x+s*q.y,-s*q.x+c*q.y,q.z);double L=sqrt(o.b.x*o.b.x+o.b.z*o.b.z);return max(max((fabs(u.x)*o.b.z+u.z*o.b.x-o.b.x*o.b.z)/L,fabs(u.y)-o.b.y),-u.z);}
  V n=norm(o.b);V q=p-o.a;double h=dot(q,n);double d=len(q-n*h)-o.r;return sqrt(d*d+h*h)-o.s;}
 double field(const S&s,V p,int*id=0){double d=1e9;for(size_t i=0;i<s.size();i++){double e=prim(s[i],p);if(e<d){d=e;if(id)*id=i;}}return d;}
 double hit(const S&s,V o,V d,double mx){double t=0;for(int i=0;i<130;i++){double e=field(s,o+d*t);if(e<.012)return t;t+=e*.92;if(t>mx)break;}return -1;}
 V tex(const Pr&o,V p,V n){double g=fb(p*.9);V c=o.c;
  switch(o.m){case WOOD:{V ax=norm(o.k==0?o.b-o.a:V(cos(o.r),sin(o.r),0));double u=dot(p-o.a,ax);V r=p-o.a-ax*u;double gr=ns(V(r.x*2.4+7*o.a.x,r.y*2.4+o.a.y,u*.17+r.z*1.4)),fi=ns(V(r.x*7,r.y*7+o.a.x,u*.4));c=c*(.55+.62*gr)*(.8+.4*fi);if(gr<.27)c=c*.62;break;}
  case CUT:c=c*(.85+.3*ns(p*3));break;case IRON:c=c*(.65+.6*g);if(fb(p*1.7)>.6)c=c*.7+V(.36,.17,.07)*.3;break;case STEEL:c=c*(.8+.35*g);break;case ROPE:c=c*(.7+.5*fabs(sin((p.x+p.y+p.z)*4)));break;case STONE:c=c*(.65+.6*fb(p*.8));break;
- case CLOTH:{double a=atan2(p.y-o.a.y,p.x-o.a.x);int k=(int)floor((a+M_PI)/(2*M_PI)*o.q+.5);c=(k%2?o.c:o.c2);c=c*(.86+.2*fb(p*.35)+.05*sin(a*o.q*1.));c=c*(.93+.1*ns(p*3.2));break;}
+ case CLOTH:c=c*(.85+.2*ns(p*1.2));break;
+ case LINEN:{ // plain canvas: sewn panels, weather stains, and one coloured border
+  double sag=1;if(o.k==4){double cc=cos(o.r),ss=sin(o.r);V q=p-o.a;double y=-ss*q.x+cc*q.y;double f=fabs(y/7.5-floor(y/7.5)-.5);if(f>.47)sag=.8;if(p.z<2.6&&fabs(y)<o.b.y-.3)c=o.c2;}
+  else{double a=atan2(p.y-o.a.y,p.x-o.a.x)*o.q/(2*M_PI);double f=fabs(a-floor(a)-.5);if(f>.468)sag=.8;V q=p-o.a;double h=p.z-o.a.z,H=o.b.z-o.a.z;if(o.s<o.r*.5){if(h<H*.13)c=o.c2;}else if(h<1.6)c=o.c*.72;}
+  c=c*sag*(.84+.22*fb(p*.28))*(.94+.1*ns(p*3.4));if(fb(p*.17+V(3,9,1))>.6)c=c*V(.93,.9,.84);break;}
  case SHIELD:{V nn=norm(o.b-o.a),x=norm(cross(nn,V(.13,.31,.94))),y=cross(nn,x);V q=p-(o.a+o.b)*.5;double u=dot(q,x),v=dot(q,y),R=max(o.r,o.s);if(o.q==1){if(fabs(u)<R*.2||fabs(v)<R*.2)c=o.c2;}else if(o.q==2){if(fabs(u-v)<R*.27||fabs(u+v)<R*.27)c=o.c2;}else if(o.q==3){if(u*v>0)c=o.c2;}if(u*u+v*v>R*R*.76)c=V(.3,.28,.25);c=c*(.72+.4*fb(p*1.1));if(ns(p*V(1.8,6,1.8))>.8)c=c*.55+V(.42,.28,.15)*.35;break;}
  case HIDE:c=c*(.7+.5*fb(p*.6));break;case HAY:c=c*(.55+.8*ns(V(p.x*3,p.y*3,p.z*9)));break;case ASH:c=c*(.5+.8*fb(p*1.3));break;default:c=c*(.85+.25*g);}return c;}
 S cur;void C(V a,V b,double r,double s,int m,V c){cur.push_back({0,a,b,r,s,m,c,c,0});}void Sp(V a,V e,int m,V c){cur.push_back({1,a,e,0,0,m,c,c,0});}void B(V a,V h,double yaw,double pit,int m,V c){cur.push_back({2,a,h,yaw,pit,m,c,c,0});}void T(V a,V n,double R,double r,int m,V c){cur.push_back({3,a,n,R,r,m,c,c,0});}
@@ -37,9 +42,14 @@ void logp(V a,V b,double r,double tip){V d=norm(b-a);C(a,b-d*tip,r,r*.95,WOOD,LO
 void arrow(V at,V dir,double L=17,V c=FT){dir=norm(dir);V e=at+dir*L;C(at-dir*1,e,.42,.42,WOOD,LOG2*1.15);V s=norm(cross(dir,V(.3,.8,.2))),t=cross(dir,s);for(V w:{s,t,s*-1}){for(int i=0;i<4;i++){V o=e-dir*(.8+i*1.2);C(o,o+w*(1.5-.12*i)-dir*1.0,.36,.2,FEATHER,c);}}}
 void wheel(V c,V ax,double r){T(c,ax,r,1.0,WOOD,LOG);T(c,ax,r+.7,.55,IRON,FE);ax=norm(ax);V u=norm(cross(ax,V(0,0,1))),v=cross(ax,u);for(int i=0;i<8;i++){double a=i*M_PI/4+.2;C(c,c+u*(cos(a)*r)+v*(sin(a)*r),.6,.6,WOOD,LOG2);}C(c-ax*1.8,c+ax*1.8,1.8,1.5,WOOD,DK);}
 void shield(V at,V n,double r,V a,V b,int kind){n=norm(n);cur.push_back({0,at,at+n*1.1,r,r*.93,SHIELD,a,b,(double)kind});Sp(at+n*1.3,V(r*.24,r*.24,r*.24),STEEL,ST);}
-void pav(V o,double r,double wall,double roof,V a,V b,int st){cur.push_back({0,o,o+V(0,0,wall),r*.93,r,CLOTH,a,b,(double)st});cur.push_back({0,o+V(0,0,wall-.4),o+V(0,0,wall+roof),r*1.13,.7,CLOTH,a,b,(double)st});T(o+V(0,0,wall-.3),V(0,0,1),r*1.11,.75,CLOTH,b);
- C(o+V(0,0,wall+roof-1),o+V(0,0,wall+roof+9),.55,.4,WOOD,LOG2);Sp(o+V(0,0,wall+roof+9),V(1.1,1.1,1.1),GOLD,V(.86,.66,.22));for(int i=0;i<10;i++){double q=i*M_PI/5+.3;V e=o+V(cos(q)*r*1.75,sin(q)*r*1.75,0);C(o+V(cos(q)*r*1.1,sin(q)*r*1.1,wall),e,.22,.22,ROPE,RP);C(e-V(0,0,0),e+V(cos(q)*.8,sin(q)*.8,2.6),.5,.4,WOOD,LOG);}
- C(o+V(0,-r*.99,0),o+V(0,-r*.99,wall*.92),r*.3,.4,HIDE,V(.09,.07,.06));}
+void pav(V o,double r,double wall,double roof,V a,V trim,int st){cur.push_back({0,o,o+V(0,0,wall),r*.97,r*.93,LINEN,a,trim,(double)st});cur.push_back({0,o+V(0,0,wall-.6),o+V(0,0,wall+roof),r*1.1,.8,LINEN,a,trim,(double)st});
+ V t=o+V(0,0,wall+roof);C(t-V(0,0,1),t+V(0,0,13),.6,.45,WOOD,LOG2);B(t+V(5.2,0,10.2),V(4.8,.35,2.3),.12,0,CLOTH,trim);
+ for(int i=0;i<10;i++){double q=i*M_PI/5+.3;V e=o+V(cos(q)*r*1.6,sin(q)*r*1.6,0);C(o+V(cos(q)*r*1.08,sin(q)*r*1.08,wall),e,.2,.2,ROPE,RP);C(e,e+V(cos(q)*.8,sin(q)*.8,2.6),.5,.4,WOOD,LOG);}
+ C(o+V(0,-r*.98,0),o+V(0,-r*.95,wall*.9),r*.24,.4,HIDE,V(.09,.07,.06));}
+void ridge(V o,double yaw,double w,double l,double h,V a,V trim){cur.push_back({4,o,V(w,l,h),yaw,0,LINEN,a,trim,0});double c=cos(yaw),q=sin(yaw);auto L=[&](double x,double y,double z){return o+V(c*x-q*y,q*x+c*y,z);};
+ C(L(0,-l-1.5,h+.2),L(0,l+1.5,h+.2),.7,.7,WOOD,LOG2);C(L(0,-l-.6,0),L(0,-l-.6,h+3.5),.7,.6,WOOD,LOG2);
+ C(L(0,-l+.1,0),L(0,-l+.35,h*.8),w*.36,.3,HIDE,V(.09,.07,.06));
+ for(double s:{-1.,1.})for(double y:{-.9,0.,.9}){V e=L(s*w*1.45,l*y,0);C(L(s*w*.8,l*y,h*.2),e,.2,.2,ROPE,RP);C(e,e+V(0,0,2.4),.45,.4,WOOD,LOG);}}
 int main(int ac,char**av){string n=av[1];double x0=atof(av[2]),y0=atof(av[3]),x1=atof(av[4]),y1=atof(av[5]);double px=3;sd=17;
  V blue(.13,.25,.62),gold(.88,.68,.2),red(.68,.11,.1),wh(.9,.87,.79),sky(.32,.62,.86);
  if(n=="palisade"){for(int i=0;i<9;i++){double x=-36+i*9;logp(V(x,R(-.6,.6),-2),V(x+R(-1.2,1.2),R(-1,1),R(37,44)),R(4.2,4.9),8);}for(double z:{13.,27.}){C(V(-41,5,z),V(41,5,z+R(-1,1)),1.7,1.7,WOOD,LOG2);for(int i=0;i<9;i++)T(V(-36+i*9,1.5,z),V(0,0,1),4.9,.6,ROPE,RP);}}
@@ -51,8 +61,8 @@ int main(int ac,char**av){string n=av[1];double x0=atof(av[2]),y0=atof(av[3]),x1
  if(n=="arrowA")arrow(V(0,0,0),V(-.5,-.25,1));if(n=="arrowB")arrow(V(0,0,0),V(.55,-.1,1));if(n=="arrowC")arrow(V(0,0,0),V(.12,.55,.95));if(n=="arrowD")arrow(V(0,0,0),V(-.15,-.65,.9));
  if(n=="volley"){sd=5;for(int i=0;i<8;i++)arrow(V(R(-24,24),R(-17,17),0),V(-.42+R(-.13,.13),-.2+R(-.1,.1),1),R(14,18));}
  if(n=="volley2"){sd=44;for(int i=0;i<6;i++)arrow(V(R(-20,20),R(-14,14),0),V(.45+R(-.13,.13),.25+R(-.1,.1),1),R(14,18));arrow(V(5,-8,.6),V(1,.3,.02),16);}
- V cs[3][2]={{blue,gold},{wh,red},{sky,wh}};int kd[3]={3,1,2};const char*cn[3]={"french","english","scottish"};for(int i=0;i<3;i++){if(n==string("shield-")+cn[i])shield(V(0,0,1.2),V(.22,-.12,1),8.5,cs[i][0],cs[i][1],kd[i]);if(n==string("tent-")+cn[i]){pav(V(0,0,0),21,17,27,cs[i][0],cs[i][1],16);}}
- if(n=="tent"){pav(V(0,0,0),15,12,20,V(.8,.73,.58),V(.72,.64,.49),12);}
+ V cs[3][2]={{blue,gold},{wh,red},{sky,wh}};int kd[3]={3,1,2};const char*cn[3]={"french","english","scottish"};for(int i=0;i<3;i++){if(n==string("shield-")+cn[i])shield(V(0,0,1.2),V(.22,-.12,1),8.5,cs[i][0],cs[i][1],kd[i]);if(n==string("tent-")+cn[i]){V tr[3]={V(.12,.2,.5),V(.55,.09,.09),V(.25,.48,.68)};pav(V(0,0,0),18,13,25,V(.83,.77,.64),tr[i],14);}}
+ if(n=="tent"){ridge(V(0,0,0),.42,12,17,17,V(.77,.7,.56),V(.5,.42,.3));}
  if(n=="sword"){V d=norm(V(-.25,-.2,1));C(V(0,0,-1),d*15,.55,.95,STEEL,ST);C(d*15-V(4,1,-.6),d*15+V(4,1,-.6),.75,.75,GOLD,V(.6,.47,.2));C(d*15,d*20,.75,.7,WOOD,DK);Sp(d*21,V(1.3,1.3,1.3),GOLD,V(.7,.55,.22));}
  if(n=="helmet"){Sp(V(0,0,2),V(4.6,4.3,5.6),STEEL,ST*.85);T(V(0,0,2.3),V(.1,-.2,1),4.9,.8,STEEL,ST*.8);C(V(0,-4.1,5),V(0,-5,-1),.8,.7,STEEL,ST*.7);}
  if(n=="barrel"){for(double x:{0.,14.}){double y=x?-6:0;C(V(x,y,0),V(x,y,7.5),5.2,6.4,WOOD,LOG2);C(V(x,y,7.5),V(x,y,15),6.4,5.2,WOOD,LOG2);for(double z:{2.4,12.6})C(V(x,y,z-.7),V(x,y,z+.7),6.05,6.05,IRON,FE);C(V(x,y,14.5),V(x,y,15.3),4.6,4.6,CUT,PALE*.8);}}
