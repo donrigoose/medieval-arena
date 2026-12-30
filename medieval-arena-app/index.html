@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Vanward</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2618"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Vanward">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3a120a"><link rel="icon" href="book-192.png"><link rel="apple-touch-icon" href="book-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Vanward">
 
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Alegreya:wght@500;700&family=Grenze+Gotisch:wght@600;700&display=swap">
@@ -71,15 +71,15 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 .leaf .init{width:4.7em;height:4.7em;margin-right:.42em}.leaf .rub{font-size:1.42em}
 .leaf .power{clear:both;margin-top:11px;padding-top:9px;border-top:2px solid var(--rub);box-shadow:0 -3px 0 -1px #1f4a9780}.leaf .power .rub{display:block;margin-bottom:3px}
 .leaf button{font:700 17px/1 "Alegreya Sans",sans-serif;background:#1f4a97;color:#fff;border:2px solid #d9a532;width:100%;min-height:48px}.leaf button[aria-pressed=true]{background:#f0c552;color:#2a1a10;border-color:#8a5a14}
-.turn,.strip{position:absolute;top:0;height:100%;transform-style:preserve-3d;transform-origin:0 50%}.turn{left:50%;pointer-events:none}
-.side{position:absolute;inset:0 -.7px 0 0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}.side.b{transform:rotateY(180deg);inset:0 0 0 -.7px}.side .leaf{left:auto;right:auto}.side u,.pages>u{position:absolute;inset:0;background:#1d0d04;opacity:0;pointer-events:none}
+.turn{position:absolute;top:0;left:50%;height:100%;pointer-events:none;perspective:1700px;perspective-origin:0 50%}
+.side{position:absolute;left:0;top:0;height:100%;transform-origin:0 50%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}.side .leaf{left:auto;right:auto}.side u,.pages>u{position:absolute;inset:0;background:#1d0d04;opacity:0;pointer-events:none}
 .pages>u{width:50%}.pages>u.ul{right:auto;background:linear-gradient(270deg,#1d0d04,#1d0d0400)}.pages>u.ur{left:50%;background:linear-gradient(90deg,#1d0d04,#1d0d0400)}
 @media(min-width:560px){.book{font-size:20px}.init{width:112px;height:112px;margin-right:10px}.leaf.l{padding:16px 18px 16px 14px}.leaf.r{padding:16px 14px 16px 18px}.rub{font-size:30px}.abil .rub{font-size:25px}.abil p{font-size:19px}}
 #setup{align-content:start}#start{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 10px #f3efe2,0 34px 0 10px #f3efe2}
 </style>
 <main id="game" hidden>
  <div id="stage"><canvas id="cv" aria-label="Battlefield"></canvas><canvas id="mini" aria-label="Map"></canvas>
-  <button id="clock" aria-label="Pause">0:00</button><div id="msg" aria-live="polite"></div>
+  <div id="timebox"><button id="clock" aria-label="Pause">0:00</button><button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div><div id="count" aria-live="assertive" hidden></div><div id="msg" aria-live="polite"></div>
   <button id="hero"></button>
   <div id="types" role="group" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg><div id="typeRow"></div></div>
  </div>
@@ -173,6 +173,14 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
 @keyframes lift{0%,55%,100%{transform:scale(1)}72%{transform:scale(1.2)}84%{transform:scale(1.06)}}@keyframes liftl{0%,55%,100%{transform:scaleX(-1)}72%{transform:translateX(9px) scale(-1.2,1.2)}84%{transform:translateX(3px) scale(-1.06,1.06)}}
 #kPrev,#kNext{bottom:calc(9px + env(safe-area-inset-bottom,0px))}#kNext{right:11px}#kPrev{left:5px}#kingdoms{padding-bottom:96px}
 .leaf{padding-bottom:0}.leaf.l,.leaf.r{border-bottom:var(--fold,0) solid #0000;background-clip:border-box;background-origin:border-box}
+.off{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#chronicle{display:block;padding:0;left:11px;box-shadow:1.5px 1px 0 #e6d5ab,2.5px 1px 0 #96794a,4px 2px 0 #e6d5ab,5px 2px 0 #96794a,6.5px 3px 0 #e6d5ab,7.5px 3px 0 #96794a,-1.5px 1px 0 #e6d5ab,-2.5px 1px 0 #96794a,-4px 2px 0 #e6d5ab,-5px 2px 0 #96794a,-6.5px 3px 0 #e6d5ab,-7.5px 3px 0 #96794a,0 6px 14px #0008}#chronicle[hidden]{display:none}
+#chronicle .tome{padding:0;margin:0;border-radius:0;background:none;box-shadow:none}#chronicle .pages{box-shadow:none}
+#chronicle .leaf.l{padding:8px 16px 8px 12px;background:linear-gradient(90deg,#8a5a1c2e,#8a5a1c00 26px,#4a2a0c00 78%,#4a2a0c26 92%,#4a2a0c80),url(units/parchment.webp) 0 0/420px,#efe1c0;border-radius:5px 0 0 5px;gap:10px}#chronicle .leaf.r{padding:8px 12px 8px 16px;background:linear-gradient(270deg,#8a5a1c2e,#8a5a1c00 26px,#4a2a0c00 78%,#4a2a0c26 92%,#4a2a0c80),url(units/parchment.webp) 0 0/420px,#efe1c0;border-radius:0 5px 5px 0}#chronicle .leaf.l,#chronicle .leaf.r{border-bottom:var(--fold,0) solid #0000;background-origin:border-box;background-clip:border-box}
+.head{display:flex;align-items:center;gap:4px;height:46px;flex:none;font:700 clamp(17px,4.4vw,31px)/1 var(--black);color:var(--ink);white-space:nowrap}.leaf.r .head{justify-content:flex-end;color:var(--rub);margin-bottom:8px}.leaf .head .back{width:36px;min-height:44px;border:0;background:none;color:inherit;flex:none;margin-left:-6px}
+#chronicle .mini{width:100%;max-height:var(--ph,none);max-width:var(--pw,100%);align-self:center}
+/* On a kingdom's page its heroes are printed straight on the parchment */
+#kBody .book{background:none;box-shadow:none;margin:0;border-top:2px solid var(--rub);padding-top:4px}#kBody .book+.book{margin-top:16px}#kBody .book .pic{padding-left:0}
 .kflag{display:block;width:min(100%,330px);margin:2px auto 10px;aspect-ratio:3/2;object-fit:cover;box-shadow:0 0 0 3px #23160f,0 0 0 8px #d9a532,0 0 0 10px #23160f}.kname{text-align:center;font:700 34px/1.05 var(--black);margin:20px 0 12px!important}
 #kBody .init2{float:left;width:2.6em;height:2.6em;margin:3px 8px 0 0}#kBody .init2 i,.tale2 .cap i{font-style:normal}#kBody .init2 i{font-size:1.9em}
 /* Battle page: opens like a hole burning through the parchment into history */
@@ -181,7 +189,9 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
 #board{position:absolute;inset:0;z-index:4;background:#5a2015 url(units/leather.webp) 0 0/320px}#board.gone{opacity:0;transition:opacity .5s}#shade{position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(90deg,#1d0d04,#1d0d0440 60%,#1d0d0400)}
 /* Battle controls bound in the same leather and gold */
 #bar{background:#4a1a10 url(units/leather.webp) 0 0/260px;box-shadow:0 -2px 0 #d9a532,0 -4px 0 #23160f}#bar button{background:#4b3216;border-color:#a9782a;border-radius:5px;box-shadow:0 0 0 1.5px #23160f}#bar button.on{border-color:#ffe07a;box-shadow:0 0 0 1.5px #23160f,0 0 9px 1px #ffd75e}
-#clock{background:url(units/parchment.webp) 0 0/300px;color:var(--ink);border:2px solid #a9782a;box-shadow:0 0 0 1.5px #23160f;font-family:var(--black);font-size:25px;line-height:1}#mini{border:2.5px solid #d9a532;box-shadow:0 0 0 1.5px #23160f;border-radius:2px}
+#clock{background:url(units/parchment.webp) 0 0/300px;color:var(--ink);border:2px solid #a9782a;box-shadow:0 0 0 1.5px #23160f;font-family:var(--black);font-size:25px;line-height:1}#timebox{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);left:8px;display:flex;gap:7px;z-index:2}#timebox #clock{position:static}#pauseBtn{width:46px;padding:0;background:#1d0d0440;border:2px solid #f3dc9c80;opacity:.75;display:grid;place-items:center}#pauseBtn svg{width:24px;height:24px;stroke:#fff3d6;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 1px 2px #000a)}#pauseBtn:active{opacity:1;background:#1d0d04a0}
+#count{position:absolute;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,#0008,#0002 60%,#0000)}#count b{display:grid;place-items:center;width:min(46vw,38vh,230px);aspect-ratio:1;background:url(units/init-blue.webp) 0 0/100% 100%;filter:drop-shadow(0 8px 16px #000b);font:700 min(38vw,31vh,190px)/1 var(--black);color:#f6cf5a;text-shadow:3px 0 #23160f,-3px 0 #23160f,0 3px #23160f,0 -3px #23160f,2px 2px #23160f,-2px -2px #23160f,2px -2px #23160f,-2px 2px #23160f;animation:strike 1s ease-out both}#count b.red{background-image:url(units/init-red.webp)}@keyframes strike{0%{transform:scale(1.7);opacity:0}22%{transform:scale(1);opacity:1}78%{transform:scale(1);opacity:1}100%{transform:scale(.86);opacity:0}}
+#mini{border:2.5px solid #d9a532;box-shadow:0 0 0 1.5px #23160f;border-radius:2px}
 </style>
 <section id="home">
  <div id="tabs">
@@ -191,7 +201,7 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
  <h1 id="ttl"><span class="cap">V</span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 31</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 32</p></div>
 </section>
 <section id="profile" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Profile</h1></div><div id="pBody"></div>
@@ -225,8 +235,7 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
  <div><h2>Starting squads</h2><div id="picks"></div></div></div>
  <button class="go" id="start">Start battle</button>
 </section>
-<section id="chronicle" class="sheet page" hidden>
- <div class="bar"><button class="back" data-go="setup" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1 id="chTitle"></h1></div><div id="chBody"></div>
+<section id="chronicle" class="sheet page" hidden><h1 class="off" id="chTitle"></h1><div id="chBody"></div>
 </section>
 <section id="incipit" class="sheet over" hidden><p id="iText" class="tale2"></p><div id="iFlags"></div></section>
 <div id="board" hidden></div><div id="shade" hidden></div>
@@ -923,7 +932,7 @@ const go = id => { const h = id === 'setup' ? 'army' : id; if (location.hash.sli
 function route_() {
   const id = pageName();
   if (id === 'battle') { if (!g) go('home'); return; }
-  clearTimeout(opening); if (!me.name && id !== 'edit') return go('edit'); // first time: make a profile
+  clearTimeout(opening); clearTimeout(counting); if (!me.name && id !== 'edit') return go('edit'); // first time: make a profile
   if (g && !g.over) { location.hash = 'battle'; if (!paused) $('clock').click(); return; } // back during a match pauses it
   openPage(id);
 }
@@ -938,7 +947,7 @@ try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'ob
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 31'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 32'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
@@ -980,12 +989,12 @@ function book(k) {
 const tome = { list: [], open: 0, turn: null, glide: 0 };
 function leaf(k, side) {
   const H = HEROES[k], [name, story] = HERO_LORE[k];
-  return side === 'l' ? `<div class="leaf l"><div class="mini" style="--art:url(units/hero-${k}.webp)"><img class="fig" src="units/tall-${k}.webp" alt="Painting of ${H.name}" draggable="false"><img class="arch" src="units/canopy.webp" alt="" draggable="false"></div>${tome.list.length > 1 ? `<button data-hero="${k}" aria-pressed="${cfg.hero === k}">${cfg.hero === k ? 'Chosen' : 'Choose'}</button>` : ''}</div>`
-    : `<div class="leaf r"><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p><div class="power"><b class="rub">Ability</b><p>${H.text}${H.duration ? ` for ${H.duration} seconds` : ''}. ${H.cooldown} second cooldown.</p></div></div>`;
+  return side === 'l' ? `<div class="leaf l"><div class="head"><button class="back" data-go="setup" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><span>${tome.list.length > 1 ? 'Choose your hero' : 'Your hero'}</span></div><div class="mini" style="--art:url(units/hero-${k}.webp)"><img class="fig" src="units/tall-${k}.webp" alt="Painting of ${H.name}" draggable="false"><img class="arch" src="units/canopy.webp" alt="" draggable="false"></div>${tome.list.length > 1 ? `<button data-hero="${k}" aria-pressed="${cfg.hero === k}">${cfg.hero === k ? 'Chosen' : 'Choose'}</button>` : ''}</div>`
+    : `<div class="leaf r"><div class="head"><span>${CIVS[H.civ].name}</span></div><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p><div class="power"><b class="rub">Ability</b><p>${H.text}${H.duration ? ` for ${H.duration} seconds` : ''}. ${H.cooldown} second cooldown.</p></div></div>`;
 }
 function drawChronicle() {
   recallHero(); cancelAnimationFrame(tome.glide); tome.turn = null; tome.list = heroesOf(cfg.civ); tome.open = tome.list.indexOf(cfg.hero);
-  const n = tome.list.length; titled($('chTitle'), n > 1 ? 'Choose your hero' : 'Your hero'); layPages();
+  const n = tome.list.length; $('chTitle').textContent = n > 1 ? 'Choose your hero' : 'Your hero'; layPages();
 }
 // Two leaves lying flat, both as tall as the longest page in the book
 const flat = (l, r) => `${leaf(tome.list[l], 'l')}${leaf(tome.list[r], 'r')}<u class="ul"></u><u class="ur"></u>${l === r && l > 0 ? corner(-1, 'hero') : ''}${l === r && r < tome.list.length - 1 ? corner(1, 'hero') : ''}`;
@@ -995,27 +1004,29 @@ function layPages() {
 }
 function sizePages() {
   const box = $('chBody').querySelector('.pages'), book = box?.parentElement; if (!box?.offsetWidth || tome.turn) return;
-  // The book takes all the height under the title. On a wide screen it stays narrow enough for the paintings to keep their shape
-  book.style.maxWidth = ''; const room = Math.max(430, $('chronicle').clientHeight - $('chBody').offsetTop - 30); book.style.maxWidth = room * 1.22 + 'px';
-  const w = box.offsetWidth / 2, tall = Math.min(room, w * 2.75); book.style.setProperty('--lw', w + 'px'); book.style.setProperty('--fold', tome.list.length > 1 ? '58px' : '0px');
+  // The two leaves are the whole page
+  const room = Math.max(430, $('chronicle').clientHeight), w = box.offsetWidth / 2, tall = room; book.style.setProperty('--lw', w + 'px'); book.style.setProperty('--fold', tome.list.length > 1 ? '58px' : '0px'); $('chronicle').style.overflow = room > $('chronicle').clientHeight ? '' : 'visible';
   const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;inset:0;visibility:hidden'; probe.innerHTML = tome.list.map(k => leaf(k, 'r')).join(''); box.append(probe); for (const b of probe.children) b.style.height = 'auto';
   const longest = f => { book.style.setProperty('--fs', f + 'px'); return Math.max(...[...probe.children].map(b => b.offsetHeight)); };
-  let f = Math.min(28, w / 10.4), need = longest(f); while (need > tall && f > 14.5) need = longest(f -= 0.5); // the largest lettering that fits the page
-  probe.remove(); const high = Math.max(tall, need); box.style.height = high + 'px'; book.style.marginTop = Math.max(0, (room - high) * 0.4) + 'px';
+  let f = Math.min(29, w / 10.4), need = longest(f); while (need > tall && f > 14.5) need = longest(f -= 0.5); // the largest lettering that fits the page
+  probe.remove(); const high = Math.max(tall, need); box.style.height = high + 'px'; const pic = high - (tome.list.length > 1 ? 58 + 58 : 0) - 16 - 46 - 10; // what is left for the painting
+  book.style.setProperty('--pw', pic * 0.655 + 'px'); book.style.setProperty('--ph', w * 2.45 + 'px');
 }
-// Lift the leaf between hero a and hero a + 1. It is cut into strips, each hinged on the one before, so the page can bend
+// Lift the leaf between hero a and hero a + 1. It is cut into strips that follow a curve, so the page can bend
 const STRIPS = 10;
 function lift(a, t) {
   const box = $('chBody').querySelector('.pages'), w = box.offsetWidth / 2, sw = w / STRIPS, page = (k, side, x) => leaf(tome.list[k], side).replace('class="leaf', `style="width:${w}px;left:${x}px" class="leaf`);
-  let html = ''; for (let j = STRIPS - 1; j >= 0; j--) html = `<div class="strip" style="left:${j ? sw : 0}px;width:${sw}px"><div class="side">${page(a, 'r', -j * sw)}<u></u></div><div class="side b">${page(a + 1, 'l', -(w - (j + 1) * sw))}<u></u></div>${html}</div>`;
+  const cut = (k, side, x) => `<div class="side ${side === 'l' ? 'b' : ''}" style="width:${sw + 0.8}px">${page(k, side, x)}<u></u></div>`; let html = '';
+  for (let j = 0; j < STRIPS; j++) html += cut(a, 'r', -j * sw) + cut(a + 1, 'l', -(w - (j + 1) * sw));
   box.innerHTML = flat(a, a + 1) + `<div class="turn" aria-hidden="true" style="width:${w}px">${html}</div>`;
-  tome.turn = { a, t, box, strips: [...box.querySelectorAll('.strip')] }; bend(t);
+  const all = [...box.querySelectorAll('.side')]; tome.turn = { a, t, box, sw, strips: Array.from({ length: STRIPS }, (_, j) => [all[2 * j], all[2 * j + 1]]) }; bend(t);
 }
 function bend(t) {
   const T = tome.turn; T.t = t; const curl = Math.sin(t * Math.PI) * 34; let at = 0;
-  T.strips.forEach((el, j) => {
-    const turn = j ? -2 * curl / (STRIPS - 1) : curl - 180 * t; at += turn; el.style.transform = `rotateY(${turn}deg)`;
-    const up = Math.sin(-at * Math.PI / 180), [f, , b] = [el.children[0].lastChild, 0, el.children[1].lastChild]; f.style.opacity = Math.max(0, up) * 0.34; b.style.opacity = Math.max(0, up) * 0.22;
+  let x = 0, z = 0; // where each strip starts, worked out along the curve from the spine
+  T.strips.forEach(([f, b], j) => {
+    at += j ? -2 * curl / (STRIPS - 1) : curl - 180 * t; const r = at * Math.PI / 180, x2 = x + T.sw * Math.cos(r), z2 = z - T.sw * Math.sin(r), up = Math.max(0, -Math.sin(r)), seen = Math.round(z + z2);
+    f.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${at}deg)`; b.style.transform = `translate3d(${x2}px,0,${z2}px) rotateY(${at + 180}deg)`; f.style.zIndex = b.style.zIndex = seen; f.lastChild.style.opacity = up * 0.34; b.lastChild.style.opacity = up * 0.22; x = x2; z = z2;
   });
   T.box.querySelector(':scope>.ur').style.opacity = t < 1 ? 0.5 * Math.min(1, (1 - t) * 1.6) * Math.min(1, t * 8) : 0; T.box.querySelector(':scope>.ul').style.opacity = 0.42 * Math.max(0, Math.sin(Math.max(0, t - 0.35) / 0.65 * Math.PI));
 }
@@ -1046,7 +1057,7 @@ const letGo = e => {
   glideTo(go === G.dir > 0 ? 1 : 0);
 };
 $('chBody').addEventListener('pointerup', letGo); $('chBody').addEventListener('pointercancel', letGo);
-$('chBody').onclick = e => { const k = e.target.closest('[data-hero]')?.dataset.hero; if (k && performance.now() - dropped > 80) { me.heroes[cfg.civ] = k; save(); go('setup'); return; }
+$('chBody').onclick = e => { if (e.target.closest('.back')) return; const k = e.target.closest('[data-hero]')?.dataset.hero; if (k && performance.now() - dropped > 80) { me.heroes[cfg.civ] = k; save(); go('setup'); return; }
   const side = !k && performance.now() - dropped > 80 && (e.target.closest('.pages>.corner') || e.target.closest('.pages>.leaf')); if (side) turnBy(+side.dataset.turn || (side.classList.contains('r') ? 1 : -1)); }; // tapping a page turns it too
 let shown = 'french';
 function drawKingdoms() {
@@ -1151,22 +1162,27 @@ function start() {
   clearPending(); if (location.hash !== '#battle') location.hash = 'battle'; $('types').hidden = true; $('game').hidden = false; fit(); bar();
 }
 // The battle opens out of the book: a page that names the two sides, which then burns away to the field
-let opening = 0;
+let opening = 0, counting = 0;
 function incipit() {
   start(); const f = g.teams[1].civ; paused = true;
   $('iText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere begins the battle</span> between the ${CIVS[cfg.civ].name}, led by ${esc(me.name)} with ${HEROES[cfg.hero].name}, and the ${CIVS[f].name}.`;
   $('iFlags').innerHTML = `<img src="${FLAGS[cfg.civ]}" alt=""><span>against</span><img src="${FLAGS[f]}" alt="">`; $('incipit').classList.remove('burn'); show('incipit');
-  clearTimeout(opening); opening = setTimeout(enterBattle, calm() ? 1800 : 3300);
+  clearTimeout(opening); $('count').hidden = true; opening = setTimeout(enterBattle, 3000);
 }
 function enterBattle() {
   clearTimeout(opening); const p = $('incipit'); if (p.hidden || p.classList.contains('burn')) return; leafing?.end(); p.classList.add('burn'); $('board').classList.add('gone');
-  opening = setTimeout(() => { p.hidden = true; p.classList.remove('burn'); $('board').hidden = true; }, calm() ? 0 : 1100); paused = false;
+  opening = setTimeout(() => { p.hidden = true; p.classList.remove('burn'); $('board').hidden = true; }, calm() ? 0 : 1100); setTimeout(() => countdown(3), calm() ? 0 : 750);
 }
-$('incipit').onclick = enterBattle;
+// Nobody moves until the count is done. It can't be skipped, and the match clock starts after it
+function countdown(n) {
+  if (!g || g.over || !paused) return; const c = $('count'); clearTimeout(counting);
+  if (!n) { c.hidden = true; c.innerHTML = ''; paused = false; navigator.vibrate?.(60); return; }
+  c.hidden = false; c.innerHTML = `<b class="${n === 2 ? 'red' : ''}">${n}</b>`; counting = setTimeout(() => countdown(n - 1), 1000);
+}
 $('start').onclick = $('again').onclick = incipit;
 $('change').onclick = () => { g = null; go('setup'); };
 $('menu').onclick = $('quit').onclick = () => { g = null; go('home'); };
-$('clock').onclick = () => { if (g && !g.over) { paused = true; show('pause'); } };
+$('clock').onclick = $('pauseBtn').onclick = () => { if (g && !g.over && !paused) { paused = true; show('pause'); } };
 $('resume').onclick = () => { paused = false; show(null); };
 $('speed').onclick = () => { speed = speed === 4 ? 1 : speed * 2; $('speed').textContent = `Test speed: ${speed}x`; };
 document.addEventListener('visibilitychange', () => { if (document.hidden && g && !g.over && !paused) $('clock').click(); });

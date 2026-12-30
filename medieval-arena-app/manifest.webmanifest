@@ -2,7 +2,7 @@
  "id": "./",
  "name": "Vanward",
  "short_name": "Vanward",
- "description": "Combat prototype",
+ "description": "The book of our battles",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
@@ -11,21 +11,21 @@
   "standalone"
  ],
  "orientation": "any",
- "background_color": "#1c2618",
- "theme_color": "#1c2618",
+ "background_color": "#3a120a",
+ "theme_color": "#3a120a",
  "icons": [
   {
-   "src": "icon-192.png",
+   "src": "book-192.png",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "icon-512.png",
+   "src": "book-512.png",
    "sizes": "512x512",
    "type": "image/png"
   },
   {
-   "src": "icon-maskable.png",
+   "src": "book-maskable.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
