@@ -59,7 +59,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px}dt{font-wei
  <p>Archers beat spearmen, spearmen beat knights, knights beat archers.</p>
  <div><h2>Opponent</h2><div class="two" id="bots"></div></div>
  <button class="go" id="start">Start battle</button>
- <p id="ver">Version 6</p>
+ <p id="ver">Version 7</p>
 </section>
 <section id="pause" class="sheet over" hidden>
  <h1>Paused</h1>
@@ -74,19 +74,19 @@ const RULES = {
   field: { w: 2000, h: 2400 },
   startSquads: 3, squadsPerZone: 1, popPerSquad: 10,
   respawn: 20, reinforceAt: 10, soldierRefill: 1.2,
-  // Archers step back from close melee enemies between shots, slower than a run, then stand still to aim
+  // Archer squads step back together from close melee enemies between volleys, slower than a run, then stand still to aim
   kite: { range: 75, speed: 0.6, aim: 0.35 },
   zoneRadius: 95, zoneCapture: 8,
   baseRadius: 105, // Seconds to take a base, and its tower strength, when the attacker owns 0, 1, 2 or 3 sites
   baseCaptureBySites: [50, 50, 35, 20], baseTowerBySites: [1, 1, 0.5, 0], baseEdge: 3,
  
   suddenDeath: 300, suddenRespawn: 26, suddenBaseCapture: 15, timeLimit: 450,
-  zoneTower: { range: 175, dmg: 9.2, cd: 1 },
+  zoneTower: { range: 175, dmg: 8.8, cd: 1 },
   vision: 350, baseVision: 460, // twice the range of a zone tower and a base tower
   baseTower: { range: 230, dmg: 45, cd: 0.6 },
 };
 const UNITS = {
-  archer: { name: 'Archers', pop: 1, hp: 50, armor: 0, speed: 58, range: 175, dmg: 9.2, cd: 1.4, bonus: { spear: 1.6 }, r: 7 },
+  archer: { name: 'Archers', pop: 1, hp: 50, armor: 0, speed: 58, range: 175, dmg: 8.8, cd: 1.4, bonus: { spear: 1.6 }, r: 7 },
   spear: { name: 'Spearmen', pop: 1, hp: 88, armor: 0.1, speed: 60, range: 20, dmg: 9, cd: 1, bonus: { knight: 1.8 }, r: 7 },
   knight: { name: 'Knights', pop: 2, hp: 100, armor: 0.3, speed: 90, range: 22, dmg: 11, cd: 1.1, bonus: { archer: 1.5 }, arrowDefense: 1, r: 10 },
 };
@@ -158,12 +158,51 @@ function slot(type, i, n, face) {
   const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols);
   return { x: ((i % cols) - (inRow - 1) / 2) * gap, y: row * gap * face };
 }
+// An archer squad fights as one block: one shared target at a time, one volley together, stepping back in formation.
+function archerBlock(g, s, c, dt) {
+  const st = g.teams[s.team].stats.archer, face = s.team ? -1 : 1;
+  if (running(s.order)) { s.block = null; return; }
+  const men = members(g, s), mean = { x: 0, y: 0 };
+  men.forEach((u, i) => { const p = slot('archer', i, men.length, face); mean.x += p.x / men.length; mean.y += p.y / men.length; });
+  const b = s.block ||= { x: c.x - mean.x, y: c.y - mean.y, prey: null, cd: rnd(g) * st.cd };
+  // The block never runs ahead of its own soldiers
+  const gap = Math.hypot(b.x + mean.x - c.x, b.y + mean.y - c.y);
+  if (gap > 25) { b.x += (c.x - mean.x - b.x) * (1 - 25 / gap); b.y += (c.y - mean.y - b.y) * (1 - 25 / gap); }
+  b.cd -= dt;
+  const focus = s.order.kind === 'attack' ? s.order.target : null, reach = v => dist(c, v) <= st.range + UNITS[v.type].r;
+  if (b.prey && (b.prey.dead || !reach(b.prey) || (focus !== null && b.prey.k !== focus))) b.prey = null;
+  const pick = () => {
+    let best = null, bd = 1e9;
+    for (const v of g.soldiers) if (v.team !== s.team && !v.dead && reach(v) && (focus === null || v.k === focus)) { const d = dist(c, v); if (d < bd) { bd = d; best = v; } }
+    return best;
+  };
+  b.prey ||= pick();
+  let mx = 0, my = 0;
+  if (b.prey) {
+    if (b.cd <= 0) {
+      b.cd = st.cd; s.combat = g.t;
+      for (const u of men) {
+        if (!b.prey || b.prey.dead) b.prey = pick(); // spare arrows go to the next target, none are wasted
+        if (!b.prey) break;
+        hurt(g, b.prey, st.dmg * (0.8 + 0.4 * rnd(g)), 'archer', s.team);
+        g.events.push({ e: 'shot', x: u.x, y: u.y, tx: b.prey.x, ty: b.prey.y, team: s.team, t: g.t });
+      }
+    } else if (b.cd > RULES.kite.aim) {
+      for (const v of g.soldiers) if (v.team !== s.team && !v.dead && v.type !== 'archer' && men.some(u => dist(u, v) < RULES.kite.range)) { const d = dist(c, v) || 1; mx += (c.x - v.x) / d; my += (c.y - v.y) / d; }
+      const a = Math.hypot(mx, my); if (a > 0.01) { mx *= st.speed * RULES.kite.speed / a; my *= st.speed * RULES.kite.speed / a; } else mx = my = 0;
+    }
+  } else {
+    const to = s.order, d = Math.hypot(to.x - b.x, to.y - b.y);
+    if (d > 2) { const v = Math.min(st.speed, d / dt); mx = (to.x - b.x) / d * v; my = (to.y - b.y) / d * v; }
+  }
+  b.x = Math.max(45, Math.min(RULES.field.w - 45, b.x + mx * dt)); b.y = Math.max(30, Math.min(RULES.field.h - 30, b.y + my * dt));
+}
 function addSoldier(g, s, p, off) {
   const st = g.teams[s.team].stats[s.type];
   g.soldiers.push({ id: g.nextId++, team: s.team, k: s.k, type: s.type, x: p.x + off.x, y: p.y + off.y, hp: st.hp, cd: rnd(g) * st.cd, hit: -99 });
 }
 function spawnSquad(g, s) {
-  s.type = s.next; s.state = 'alive'; s.timer = 0; s.refill = 0; s.combat = -99;
+  s.type = s.next; s.state = 'alive'; s.timer = 0; s.refill = 0; s.combat = -99; s.block = null;
   const p = spawnPoint(g, s.team), face = s.team ? -1 : 1, n = squadSize(s.type);
   const spread = p === g.teams[s.team].base ? (s.k % 3 - 1) * 105 : (s.k - 2.5) * 22;
   const c = { x: Math.max(60, Math.min(RULES.field.w - 60, p.x + spread)), y: p.y - face * 30 };
@@ -218,18 +257,23 @@ function step(g, dt = 0.05) {
   g.t += dt;
   // Orders and squad centres
   const cs = g.teams.map(T => T.squads.map(s => s.state === 'alive' ? center(g, s) : null));
-  for (const T of g.teams) for (const s of T.squads) if (s.state === 'alive' && (running(s.order) || s.order.kind === 'advance') && dist(cs[T.i][s.k], s.order) < 45) s.order = { kind: 'hold', x: s.order.x, y: s.order.y };
+  for (const T of g.teams) for (const s of T.squads) if (s.state === 'alive' && (running(s.order) || s.order.kind === 'advance') && cs[T.i][s.k] && dist(cs[T.i][s.k], s.order) < 45) s.order = { kind: 'hold', x: s.order.x, y: s.order.y };
   if (g.t >= g.lookAt) updateVision(g);
   // An attacked squad that slips into the fog is lost: go to where it was last seen
   for (const T of g.teams) for (const s of T.squads) if (s.state === 'alive' && s.order.kind === 'attack') {
     const p = seenCenter(g, g.teams[1 - T.i].squads[s.order.target]);
     if (p) { s.order.x = p.x; s.order.y = p.y; } else s.order = { kind: 'advance', x: s.order.x, y: s.order.y };
   }
+  for (const T of g.teams) for (const s of T.squads) if (s.state === 'alive' && s.type === 'archer' && cs[T.i][s.k]) archerBlock(g, s, cs[T.i][s.k], dt);
   const idx = {};
   for (const u of g.soldiers) {
     const S = g.teams[u.team].squads[u.k], st = g.teams[u.team].stats[u.type], c = cs[u.team][u.k], face = u.team ? -1 : 1;
     const key = u.team * 10 + u.k, i = idx[key] = (idx[key] ?? -1) + 1;
     u.cd -= dt;
+    if (S.block) { // archers just keep their place in the block
+      const p = slot(u.type, i, c.n, face), dx = S.block.x + p.x - u.x, dy = S.block.y + p.y - u.y, d = Math.hypot(dx, dy), v = d > 1.5 ? Math.min(st.speed, d / dt) / d : 0;
+      u.vx = dx * v; u.vy = dy * v; continue;
+    }
     const o = S.order; let goal, focus = null;
     if (o.kind === 'attack') {
       const tc = cs[1 - u.team][o.target];
@@ -259,10 +303,6 @@ function step(g, dt = 0.05) {
       if (u.cd <= 0) {
         u.cd = st.cd; S.combat = g.t; hurt(g, target, st.dmg * (0.8 + 0.4 * rnd(g)), u.type, u.team);
         g.events.push({ e: ranged ? 'shot' : 'hit', x: u.x, y: u.y, tx: target.x, ty: target.y, team: u.team, t: g.t });
-      } else if (ranged && u.cd > RULES.kite.aim) {
-        let ax = 0, ay = 0;
-        for (const v of g.soldiers) if (v.team !== u.team && !v.dead && v.type !== 'archer') { const d = dist(u, v); if (d < RULES.kite.range && d > 0) { ax += (u.x - v.x) / d; ay += (u.y - v.y) / d; } }
-        const a = Math.hypot(ax, ay); if (a > 0.01) { mx = ax / a * st.speed * RULES.kite.speed; my = ay / a * st.speed * RULES.kite.speed; }
       }
     } else {
       const to = target || goal, d = dist(u, to);
