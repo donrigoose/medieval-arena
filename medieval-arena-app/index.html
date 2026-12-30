@@ -43,8 +43,13 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 .swipe button[aria-pressed=true]{opacity:1;background:none;box-shadow:0 0 0 4px var(--gold)}.swipe img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
 .civname{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;margin-top:4px}.civname b{font-size:21px;line-height:1.1}.civname button{padding:0;min-height:46px;display:grid;place-items:center}.civname button:disabled{opacity:.25}.civname svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .dots{display:flex;gap:7px;justify-content:center;margin-top:5px}.dots i{width:8px;height:8px;border-radius:50%;background:#0003}.dots i.on{background:var(--ink)}
+@media(min-width:560px){.swipe{padding:8px 29%}}
 @media(max-height:520px){.swipe{padding:8px 32%}}
 #sBody{display:grid;gap:14px;position:relative}#sSoon{display:none;position:absolute;inset:14px 0 auto;text-align:center}#sBody.soon>div{visibility:hidden}#sBody.soon #sSoon{display:block}.soonText{font-size:24px;font-weight:800;text-align:center}#start:disabled{opacity:.35}
+#heroes{position:relative}#heroes #heroNow{grid-template-columns:56px 1fr 24px;padding:6px 12px 6px 6px}#heroNow .chev{width:24px;height:24px}#heroNow:disabled{color:inherit;opacity:1}#heroNow[aria-expanded=true] .chev{transform:rotate(180deg)}
+.face{display:grid;place-items:center;border-radius:6px;color:#fff;background:linear-gradient(#0000,#0006) var(--k)}#heroNow .face{width:56px;height:56px}
+#heroMenu{position:absolute;z-index:4;left:-6px;right:-6px;top:calc(100% + 6px);display:flex;gap:8px;overflow-x:auto;padding:8px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 8px 26px #0007;scroll-margin:10px;scrollbar-width:none}
+#heroes #heroMenu button{flex:1 0 calc(50% - 4px);display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:6px 6px 10px}#heroes #heroMenu button[aria-pressed=true]{background:#fffdf5;color:var(--ink);border-color:var(--gold);box-shadow:0 0 0 2.5px var(--gold)}#heroMenu .face{height:116px}#heroes #heroMenu .face svg{width:68px;height:68px}#heroMenu span{padding:0 4px}#setup{align-content:start}#start{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 10px #f3efe2,0 34px 0 10px #f3efe2}
 </style>
 <main id="game" hidden>
  <div id="stage"><canvas id="cv" aria-label="Battlefield"></canvas><canvas id="mini" aria-label="Map"></canvas>
@@ -105,7 +110,7 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
   <button data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg>Shop</button>
   <button data-go="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.500-6.500s6.500 2.500 6.500 6.500M16 5a3.200 3.200 0 0 1 0 6.200M18 14c2.200.8 3.500 3 3.500 6"/></svg>Friends</button>
   <button data-go="profile" id="meTab"></button></div><h1>Vanward</h1></div>
- <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 23</p></div>
+ <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 24</p></div>
 </section>
 <section id="profile" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Profile</h1></div><div id="pBody"></div>
@@ -141,7 +146,7 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
 </section>
 <section id="pause" class="sheet over" hidden>
  <h1>Paused</h1>
- <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>Round button</dt><dd>Use your hero's ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone. Both stop arrows</dd><dt>Drag, pinch</dt><dd>Scroll, zoom</dd></dl>
+ <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>Round button</dt><dd>Use your hero's ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone. Both stop arrows</dd><dt>Drag</dt><dd>Scroll the map</dd></dl>
  <button class="go" id="resume">Resume</button><div class="two"><button id="speed">Test speed: 1x</button><button id="quit">Quit match</button></div>
 </section>
 <section id="result" class="sheet over" hidden><h1 id="rTitle"></h1><p id="rText"></p><p id="rStats"></p><button class="go" id="again">Play again</button><div class="two"><button id="change">Change army</button><button id="menu">Main menu</button></div></section>
@@ -177,9 +182,11 @@ const CIVS = {
 // Heroes are not units. Each is one ability on a cooldown that is counted from the moment it is used.
 const HEROES = {
   charles: { name: 'King Charles VII', civ: 'french', duration: 6, cooldown: 90, damageTaken: 0.5, text: 'All your troops take 50% less damage' },
+  joan: { name: 'Joan of Arc', civ: 'french', duration: 0, cooldown: 90, heal: 100, text: 'All your troops on the field heal 100 health' },
   edward: { name: 'Edward I', civ: 'english', duration: 8, cooldown: 40, archerDamage: 2, kiteSpeed: 1, text: 'Longbowmen do +2 damage and step back at full speed' },
   bruce: { name: 'Robert the Bruce', civ: 'scottish', duration: 0, cooldown: 75, rally: 10, text: 'All respawning squads return 10 seconds sooner' },
 };
+const heroesOf = civ => Object.keys(HEROES).filter(h => HEROES[h].civ === civ);
 const heroFor = civ => Object.keys(HEROES).find(h => HEROES[h].civ === civ);
 const heroOn = (g, team) => { const h = g.teams[team].hero; return h && g.t < h.until ? HEROES[h.id] : null; };
 // Terrain. Cliffs stop everyone. Woods are thin shortcuts through a cliff that stop mounted troops only. Both block arrows.
@@ -363,13 +370,18 @@ function refuge(g, team, from) {
   const safe = zonesOf(g, team).filter(z => !g.soldiers.some(u => u.team !== team && dist(u, z) < RULES.zoneRadius + 60));
   return [...safe, g.teams[team].base].sort((a, b) => dist(a, from) - dist(b, from))[0];
 }
+const wounded = (g, team) => g.soldiers.filter(u => u.team === team && !u.dead && u.hp < g.teams[team].stats[u.type].hp - 0.01);
 // Every player or bot action goes through here. Returns false when the action is not allowed.
 function command(g, team, c) {
   const s = g.teams[team].squads[c.squad];
   if (g.over) return false;
   if (c.type === 'hero') {
     const h = g.teams[team].hero; if (!h || g.t < h.readyAt) return false;
-    const rally = HEROES[h.id].rally;
+    const { rally, heal } = HEROES[h.id];
+    if (heal) { // works at once on everyone standing, never above full health, and is never wasted when nobody is hurt
+      const hurtOnes = wounded(g, team); if (!hurtOnes.length) return false;
+      for (const u of hurtOnes) { u.hp = Math.min(g.teams[team].stats[u.type].hp, u.hp + heal); u.healed = g.t; }
+    }
     if (rally) { // works at once on every squad that is waiting, and is never wasted when none are
       const back = g.teams[team].squads.filter(q => q.state === 'respawning'); if (!back.length) return false;
       for (const q of back) q.timer -= rally;
@@ -542,6 +554,11 @@ function botHero(g, me) {
   const h = g.teams[me].hero; if (!h || g.t < h.readyAt) return;
   const rally = HEROES[h.id].rally;
   if (rally) { const saved = g.teams[me].squads.reduce((n, s) => n + (s.state === 'respawning' ? Math.min(rally, s.timer) : 0), 0); if (saved >= rally * 1.5 || (saved >= rally * 0.8 && g.t > h.readyAt + 12)) command(g, me, { type: 'hero' }); return; }
+  const heal = HEROES[h.id].heal;
+  if (heal) { // counts how many whole men's worth of health would come back
+    const back = wounded(g, me).reduce((n, u) => { const max = g.teams[me].stats[u.type].hp; return n + Math.min(heal, max - u.hp) / max * UNITS[u.type].pop; }, 0);
+    if (back >= 7 || (back >= 4.5 && g.t > h.readyAt + 15)) command(g, me, { type: 'hero' }); return;
+  }
   const fighting = g.teams[me].squads.filter(s => s.state === 'alive' && g.t - s.combat < 1.2), pop = t => fighting.filter(s => !t || s.type === t).reduce((n, s) => n + members(g, s).length * UNITS[s.type].pop, 0);
   if (h.id === 'edward' ? pop('archer') >= 7 : pop() >= Math.min(16, popOf(g, me) * 0.6) && pop() >= 7) command(g, me, { type: 'hero' });
 }
@@ -610,7 +627,7 @@ function botThink(g, b) {
   want.forEach((w, i) => { for (const m of take(w.z, i === want.length - 1 ? 9 : Math.max(1, Math.min(free.length - 1, w.foes + 1)))) send(m, w.z); });
   if (free.length) for (const m of free.splice(0)) send(m, zonesOf(g, me)[m.s.k % Math.max(1, held)] || T.base);
 }
-if (typeof module !== 'undefined') module.exports = { homeSite, TERRAIN, NAV, route, pushOut, HEROES, heroOn, heroFor, botPick, siteContested, towerStrength, canSee, updateVision, RULES, UNITS, CIVS, TYPES, createGame, step, command, createBot, botThink, popOf, zonesOf, center, spawnPoint, squadCap, popCap };
+if (typeof module !== 'undefined') module.exports = { homeSite, TERRAIN, NAV, route, pushOut, HEROES, heroOn, heroFor, heroesOf, wounded, botPick, siteContested, towerStrength, canSee, updateVision, RULES, UNITS, CIVS, TYPES, createGame, step, command, createBot, botThink, popOf, zonesOf, center, spawnPoint, squadCap, popCap };
 
 </script>
 <script>
@@ -626,18 +643,19 @@ const FLAGS = {
 };
 const HERO_ICON = {
   charles: '<path d="M20 4 34 9v10c0 9-6 14-14 18C12 33 6 28 6 19V9z"/><path d="M13 23v-9l4 4 3-6 3 6 4-4v9z"/>',
+  joan: '<path d="M9 4v32"/><path d="M9 6h25l-6 8 6 8H9"/><path d="M18 9.500v9M13.500 14h9"/>',
   bruce: '<path d="M33 20a13 13 0 1 1-4-9.400"/><path d="M30 4v7.500h-7.500"/><path d="M20 12.500v8l5.500 3.500"/>',
   edward: '<path d="M11 4c14 6 14 26 0 32"/><path d="M11 4v32"/><path d="M5 20h29M28 14l6 6-6 6"/>',
 };
-const HERO_COL = { charles: '#bfe3ff', edward: '#ffb03a', bruce: '#ffd75e' };
+const HERO_COL = { charles: '#bfe3ff', edward: '#ffb03a', bruce: '#ffd75e', joan: '#fff3c4' };
 const heroText = h => h.duration ? `${h.text} for ${h.duration}s. ${h.cooldown}s cooldown.` : `${h.text}. ${h.cooldown}s cooldown.`;
 const cfg = { civ: 'french', bot: 'normal', hero: 'charles', picks: ['spear', 'knight', 'archer', 'spear', 'knight', 'archer'] };
 let g = null, bot = null, sel = [0], paused = false, speed = 1, acc = 0, last = 0, fx = [], pings = [], note = null, alarm = 0, told = false, towerNews = false, editing = null, shownOver = false;
-let cam = { x: 0, y: 0 }, scale = 1, zoom = 1, vw = 0, vh = 0, hints = [];
+let cam = { x: 0, y: 0 }, scale = 1, vw = 0, vh = 0, hints = [];
 const press = (el, on) => el.setAttribute('aria-pressed', on);
 const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 const say = (t, ms = 4000) => { note = { t, until: performance.now() + ms }; };
-// The page itself never zooms. Pinching only works on the battlefield, which handles it on its own
+// Nothing in the game zooms: not the page, and not the battlefield, which has one fixed scale (see fit)
 for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
 document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
 document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
@@ -671,22 +689,24 @@ function drawSwipe(id, now, pick) {
 function centerSwipe() { for (const id of ['civs', 'kFlags']) { const el = $(id), row = el.firstElementChild; if (!row || el.closest('section').hidden) continue; row.scrollLeft += offCenter(row, row.children[HOME + WHEEL.indexOf(el.dataset.now)]); } }
 let turning = 0; addEventListener('resize', () => { cancelAnimationFrame(turning); turning = requestAnimationFrame(centerSwipe); });
 
+let heroMenu = false; // the hero row opens a menu, so the page keeps its height however many heroes a kingdom has
 let looking = cfg.civ; // the kingdom in the middle of the wheel. cfg.civ only ever holds one that can be played
 function drawSetup() {
-  drawSwipe('civs', looking, k => { looking = k; if (CIVS[k]) cfg.civ = k; drawSetup(); });
+  drawSwipe('civs', looking, k => { looking = k; heroMenu = false; if (CIVS[k]) cfg.civ = k; drawSetup(); });
   const soon = !CIVS[looking]; $('sBody').classList.toggle('soon', soon); $('start').disabled = soon; if (soon) return;
   $('bonus').textContent = CIVS[cfg.civ].note;
-  const mine = Object.keys(HEROES).filter(h => HEROES[h].civ === cfg.civ); if (!mine.includes(cfg.hero)) cfg.hero = mine[0];
-  $('heroes').innerHTML = mine.map(k => { const h = HEROES[k]; return `<button data-hero="${k}" aria-pressed="${cfg.hero === k}"><svg viewBox="0 0 40 40" aria-hidden="true">${HERO_ICON[k]}</svg><span><b>${h.name}</b><small>${heroText(h)}</small></span></button>`; }).join('');
+  const mine = heroesOf(cfg.civ); cfg.hero = mine.includes(me.heroes[cfg.civ]) ? me.heroes[cfg.civ] : mine[0]; // each kingdom remembers its own hero
+  const more = mine.length > 1, H = HEROES[cfg.hero], face = k => `<i class="face" style="--k:${KINGDOM[cfg.civ]}"><svg viewBox="0 0 40 40" aria-hidden="true">${HERO_ICON[k]}</svg></i>`, words = h => `<span><b>${h.name}</b><small>${heroText(h)}</small></span>`; // .face is the space for each hero's portrait
+  $('heroes').innerHTML = `<button id="heroNow" ${more ? `aria-expanded="${heroMenu}"` : 'disabled'}>${face(cfg.hero)}${words(H)}${more ? '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>' : ''}</button>${more && heroMenu ? `<div id="heroMenu">${mine.map(k => `<button data-hero="${k}" aria-pressed="${cfg.hero === k}">${face(k)}${words(HEROES[k])}</button>`).join('')}</div>` : ''}`;
   $('picks').innerHTML = [0, 1, 2].map(i => `<div class="three"><b>${i + 1}</b>${TYPES.map(t => `<button data-pick="${i}" data-t="${t}" aria-pressed="${cfg.picks[i] === t}" style="padding:4px 2px">${unitName(cfg.civ, t)}</button>`).join('')}</div>`).join('');
 }
 $('setup').addEventListener('click', e => {
-  const d = e.target.closest('button')?.dataset; if (!d) return;
-  if (d.hero) cfg.hero = d.hero; else if (d.t) cfg.picks[+d.pick] = d.t; else return;
-  drawSetup();
+  const b = e.target.closest('button'), d = b?.dataset || {}, was = heroMenu; heroMenu = b?.id === 'heroNow' && !was;
+  if (d.hero) { me.heroes[cfg.civ] = d.hero; save(); } else if (d.t && !was) cfg.picks[+d.pick] = d.t; else if (heroMenu === was) return;
+  drawSetup(); if (heroMenu) $('heroMenu').scrollIntoView({ block: 'nearest' });
 });
 const PAGES = ['home', 'profile', 'edit', 'friends', 'shop', 'kingdoms', 'setup'], show = id => { for (const s of [...PAGES, 'pause', 'result']) $(s).hidden = s !== id; };
-function openPage(id) { g = null; $('game').hidden = true; ({ home: drawHome, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, setup: () => { looking = cfg.civ; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
+function openPage(id) { g = null; $('game').hidden = true; ({ home: drawHome, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, setup: () => { looking = cfg.civ; heroMenu = false; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
 const pageName = () => { const h = location.hash.slice(1); return h === 'army' ? 'setup' : h === 'battle' || PAGES.includes(h) ? h : 'home'; };
 const go = id => { const h = id === 'setup' ? 'army' : id; if (location.hash.slice(1) === h) route_(); else location.hash = h; };
 function route_() {
@@ -702,16 +722,22 @@ $('play').onclick = () => go('setup');
 $('pvp').onclick = () => { $('homeNote').textContent = "Player matches aren't ready yet. Try an AI match."; };
 
 // Your profile and match results, kept on this phone. Rating will only exist for matches between players.
-const KEY = 'arena.profile'; let me = { games: [], friends: [], name: '', coat: null };
-try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'object') { if (Array.isArray(p.games)) me.games = p.games; if (Array.isArray(p.friends)) me.friends = p.friends.filter(f => f && f.name && f.coat); if (typeof p.name === 'string') me.name = p.name; if (p.coat) me.coat = p.coat; } } catch {}
+const KEY = 'arena.profile'; let me = { games: [], friends: [], name: '', coat: null, heroes: {} };
+try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'object') { if (Array.isArray(p.games)) me.games = p.games; if (Array.isArray(p.friends)) me.friends = p.friends.filter(f => f && f.name && f.coat); if (typeof p.name === 'string') me.name = p.name; if (p.coat) me.coat = p.coat; if (p.heroes && typeof p.heroes === 'object') me.heroes = p.heroes; } } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 23'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 24'; }
 const LORE = {
-  french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', hero: 'King of France from 1422 to 1461. He drove the English out of nearly all of France and created a standing army of mounted Gendarmes.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
-  scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', hero: 'King of Scotland from 1306 to 1329. At Bannockburn in 1314, his spearmen defeated a larger English army and its knights.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
-  english: { about: 'England fought under the red cross of Saint George, and its longbowmen were feared across Europe.', hero: 'King of England from 1272 to 1307. At Falkirk in 1298, his massed longbowmen broke the Scottish spear formations.', knight: 'Armored riders who hunt down archers.', archer: 'Their tall bows shoot farther and hit harder than ordinary ones.', spear: 'Shield and spear. The answer to a cavalry charge.' },
+  french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
+  scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
+  english: { about: 'England fought under the red cross of Saint George, and its longbowmen were feared across Europe.', knight: 'Armored riders who hunt down archers.', archer: 'Their tall bows shoot farther and hit harder than ordinary ones.', spear: 'Shield and spear. The answer to a cavalry charge.' },
+};
+const HERO_LORE = {
+  charles: 'King of France from 1422 to 1461. He drove the English out of nearly all of France and created a standing army of mounted Gendarmes.',
+  joan: 'A farmer\'s daughter who led French troops while still in her teens. In 1429 she helped break the siege of Orléans, and Charles VII was crowned that summer.',
+  edward: 'King of England from 1272 to 1307. At Falkirk in 1298, his massed longbowmen broke the Scottish spear formations.',
+  bruce: 'King of Scotland from 1306 to 1329. At Bannockburn in 1314, his spearmen defeated a larger English army and its knights.',
 };
 let shown = 'french';
 function drawKingdoms() {
@@ -719,9 +745,9 @@ function drawKingdoms() {
   if (!CIVS[shown]) { $('kBody').innerHTML = '<p class="soonText" style="margin-top:14px">Coming soon</p>'; return; }
   const c = CIVS[shown], L = LORE[shown], S = Object.fromEntries(TYPES.map(t => [t, statsFor(shown, t)])), name = t => unitName(shown, t), top = { hp: 110, dmg: 12, speed: 100, range: 185 };
   const bar = (n, v, m) => `<span>${n}</span><u style="--w:${Math.min(100, v / m * 100)}%;--c:${KINGDOM[shown]}"></u>`, beats = { archer: 'spear', spear: 'knight', knight: 'archer' };
-  const h = heroFor(shown), H = HEROES[h];
+  const list = heroesOf(shown);
   $('kBody').innerHTML = `<p style="margin:0 0 12px">${L.about}</p><div class="card"><h2>Kingdom bonus</h2><p>${c.note}</p></div>
-   <h2 style="margin-top:18px">Hero</h2><div class="card" style="display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start"><svg viewBox="0 0 40 40" style="width:52px;fill:none;stroke:${KINGDOM[shown]};stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round" aria-hidden="true">${HERO_ICON[h]}</svg><div><b style="font-size:19px">${H.name}</b><p style="margin:2px 0 6px">${L.hero}</p><p><b>Ability:</b> ${H.text}${H.duration ? ` for ${H.duration} seconds` : ''}. ${H.cooldown} second cooldown.</p></div></div>
+   <h2 style="margin-top:18px">Hero${list.length > 1 ? 'es' : ''}</h2>${list.map((h, i) => { const H = HEROES[h]; return `<div class="card" style="${i ? 'margin-top:10px;' : ''}display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start"><svg viewBox="0 0 40 40" style="width:52px;fill:none;stroke:${KINGDOM[shown]};stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round" aria-hidden="true">${HERO_ICON[h]}</svg><div><b style="font-size:19px">${H.name}</b><p style="margin:2px 0 6px">${HERO_LORE[h]}</p><p><b>Ability:</b> ${H.text}${H.duration ? ` for ${H.duration} seconds` : ''}. ${H.cooldown} second cooldown.</p></div></div>`; }).join('')}
    <h2 style="margin-top:18px">Troops</h2>` + TYPES.map((t, i) => `<div class="card unit"><i style="background-image:url(units/${shown}-cards.webp);background-position:${i * 50}% 0"></i><div><b>${name(t)}</b><p>${L[t]}</p><p>Strong against ${UNITS[beats[t]].name.toLowerCase()}, weak against ${UNITS[COUNTER[t]].name.toLowerCase()}. ${squadSize(t)} in a squad.</p><div class="st">${bar('Health', S[t].hp, top.hp)}${bar('Damage', S[t].dmg, top.dmg)}${bar('Speed', S[t].speed, top.speed)}${bar('Range', S[t].range, top.range)}</div></div></div>`).join('');
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -798,20 +824,19 @@ $('fCopy').onclick = () => copy(codeOf(me), 'Your code was copied.');
 $('fShare').onclick = async () => { const t = `Play Vanward with me: https://donrigoose.github.io/medieval-arena/medieval-arena-app/\nMy player code: ${codeOf(me)}`; try { await navigator.share({ text: t }); } catch (e) { if (e?.name !== 'AbortError') copy(t, 'Your invite was copied. Paste it into a message.'); } };
 
 // Shop: what you own, and what is planned. Nothing can be bought yet.
-const SOON = [['Kingdom of Denmark', '<path fill="#b3202c" d="M0 0H90V60H0Z"/><path fill="#eee" d="M28 0H40V60H28ZM0 24H90V36H0Z"/>'], ['Crown of Aragon', '<path fill="#e0ad2c" d="M0 0H90V60H0Z"/><path fill="#b3202c" d="M10 0H20V60H10ZM30 0H40V60H30ZM50 0H60V60H50ZM70 0H80V60H70Z"/>']];
-const SOON_HEROES = [['Joan of Arc', 'french'], ['Charlemagne', 'french'], ['William the Conqueror', 'english'], ['Henry V', 'english']];
+const SOON_HEROES = [['Charlemagne', 'french'], ['William the Conqueror', 'english'], ['Henry V', 'english']];
 function drawShop() {
   const helm = '<svg class="hr" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 18C9 9 14 5 20 5s11 4 11 13v13l-7 4h-8l-7-4zM9 19h22M20 5v30M13 25h3M24 25h3"/></svg>';
-  $('shBody').innerHTML = `<h2>Kingdoms</h2>${Object.keys(CIVS).map(k => `<button class="item" data-civ="${k}"><img src="${FLAGS[k]}" alt="" draggable="false"><span><b>${CIVS[k].name}</b><small>See its troops and hero</small></span><span class="tag">Owned</span></button>`).join('')}${Object.keys(COMING).map(k => `<button class="item" data-civ="${k}"><img src="${FLAGS[k]}" alt="" draggable="false"><b>${COMING[k]}</b><span class="tag">Coming soon</span></button>`).join('')}${SOON.map(([n, s]) => `<div class="card item later"><svg viewBox="0 0 90 60" aria-hidden="true">${s}</svg><b>${n}</b><span class="tag">Coming later</span></div>`).join('')}
+  $('shBody').innerHTML = `<h2>Kingdoms</h2>${Object.keys(CIVS).map(k => `<button class="item" data-civ="${k}"><img src="${FLAGS[k]}" alt="" draggable="false"><span><b>${CIVS[k].name}</b><small>See its troops and hero</small></span><span class="tag">Owned</span></button>`).join('')}${Object.keys(COMING).map(k => `<button class="item" data-civ="${k}"><img src="${FLAGS[k]}" alt="" draggable="false"><b>${COMING[k]}</b><span class="tag">Coming soon</span></button>`).join('')}
    <h2 style="margin-top:20px">Heroes</h2>${Object.entries(HEROES).map(([k, h]) => `<button class="item" data-civ="${h.civ}"><svg class="hr" viewBox="0 0 40 40" aria-hidden="true">${HERO_ICON[k]}</svg><span><b>${h.name}</b><small>${CIVS[h.civ].name}</small></span><span class="tag">Owned</span></button>`).join('')}${SOON_HEROES.map(([n, c]) => `<div class="card item later">${helm}<span><b>${n}</b><small>${CIVS[c].name}</small></span><span class="tag">Coming later</span></div>`).join('')}`;
 }
 $('shBody').onclick = e => { const b = e.target.closest('[data-civ]'); if (b) { shown = b.dataset.civ; go('kingdoms'); } };
 function start() {
-  const others = Object.keys(CIVS).filter(k => k !== cfg.civ), foe = others[Math.floor(Math.random() * others.length)], rp = () => botPick(foe, Math.random());
-  g = createGame({ civs: [cfg.civ, foe], heroes: [cfg.hero, heroFor(foe)], picks: [cfg.picks, [0, 1, 2, 3, 4, 5].map(rp)], seed: Math.floor(Math.random() * 1e9) });
+  const others = Object.keys(CIVS).filter(k => k !== cfg.civ), foe = others[Math.floor(Math.random() * others.length)], foeHeroes = heroesOf(foe), foeHero = foeHeroes[Math.floor(Math.random() * foeHeroes.length)], rp = () => botPick(foe, Math.random());
+  g = createGame({ civs: [cfg.civ, foe], heroes: [cfg.hero, foeHero], picks: [cfg.picks, [0, 1, 2, 3, 4, 5].map(rp)], seed: Math.floor(Math.random() * 1e9) });
   COL[0] = KINGDOM[cfg.civ]; COL[1] = KINGDOM[foe]; $('game').style.setProperty('--you', COL[0]); barKey = '';
   bot = createBot(1, cfg.bot, Math.floor(Math.random() * 1e9));
-  sel = [0]; forts = []; paused = false; acc = 0; fx = []; pings = []; shownOver = false; editing = null; alarm = 0; told = towerNews = false; cam = { x: F.w / 2, y: F.h - 420 }; zoom = 1;
+  sel = [0]; forts = []; paused = false; acc = 0; fx = []; pings = []; shownOver = false; editing = null; alarm = 0; told = towerNews = false; cam = { x: F.w / 2, y: F.h - 420 };
   hints = [[0, 'Tap to attack. Double-tap to move without fighting.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.'], [21, 'The round button is your hero. It lights up when ready.'], [28, `The left site is easiest for you to defend. The right is the enemy's.`], [36, `Archers and spearmen can cut through the woods. ${unitName(cfg.civ, 'knight')} can't.`]];
   $('hero').innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">${HERO_ICON[g.teams[0].hero.id]}</svg><b></b>`; $('hero').style.setProperty('--hd', g.teams[0].hero.id === 'edward' ? '#b56a00' : '#2a6fd6'); $('hero').style.setProperty('--hc', HERO_COL[g.teams[0].hero.id]);
   clearPending(); show(null); if (location.hash !== '#battle') location.hash = 'battle'; $('types').hidden = true; $('game').hidden = false; fit(); bar();
@@ -851,6 +876,7 @@ function heroButton() {
 $('hero').onclick = () => {
   if (!g || g.over || paused) return; closeTypes(); const h = g.teams[0].hero, spec = HEROES[h.id];
   if (spec.rally && g.t >= h.readyAt && !g.teams[0].squads.some(s => s.state === 'respawning')) return say('Save it for when squads are waiting to respawn.');
+  if (spec.heal && g.t >= h.readyAt && !wounded(g, 0).length) return say('Save it for when your troops are hurt.');
   if (command(g, 0, { type: 'hero' })) { navigator.vibrate?.(35); heroButton(); }
   else if (g.t >= h.until) say(`${spec.name} is ready in ${Math.ceil(h.readyAt - g.t)}s. ${spec.text}.`);
 };
@@ -894,7 +920,7 @@ const endSwipe = e => {
 };
 $('bar').addEventListener('pointerup', endSwipe); $('bar').addEventListener('pointercancel', endSwipe);
 
-// Field: tap run, hold fight, double-tap own site for respawn, drag scroll, pinch zoom
+// Field: tap run, hold fight, double-tap own site for respawn, drag scroll
 const cv = $('cv'), cx = cv.getContext('2d');
 const toField = (x, y) => { const r = cv.getBoundingClientRect(); return { x: cam.x + (x - r.left - r.width / 2) / scale, y: cam.y + (y - r.top - r.height / 2) / scale }; };
 function siteAt(p) {
@@ -939,10 +965,10 @@ function holdAt(x, y) {
   navigator.vibrate?.(25); told = false;
   say(spawnPoint(g, 0) === (site.id < 0 ? g.teams[0].base : site) ? `Squads now respawn at ${name}.` : 'This site is contested. Squads respawn at your base until it is clear.');
 }
-const fingers = new Map(); let dragged = false, gap = 0, hold = 0;
+const fingers = new Map(); let dragged = false, hold = 0;
 cv.addEventListener('pointerdown', e => {
   if (!fingers.size) dragged = false;
-  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }); gap = 0; clearTimeout(hold);
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }); clearTimeout(hold);
   try { cv.setPointerCapture(e.pointerId); } catch {}
   if (fingers.size > 1) dragged = true;
   if (again(e.clientX, e.clientY)) clearTimeout(first.timer); else flush();
@@ -953,12 +979,10 @@ cv.addEventListener('pointermove', e => {
   if (Math.hypot(e.clientX - f.sx, e.clientY - f.sy) > 10) { if (!dragged) flush(); dragged = true; clearTimeout(hold); }
   if (!dragged) return;
   cam.x -= (e.clientX - f.x) / scale / fingers.size; cam.y -= (e.clientY - f.y) / scale / fingers.size; f.x = e.clientX; f.y = e.clientY;
-  if (fingers.size === 2) { const [a, b] = [...fingers.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (gap) setZoom(zoom * d / gap); gap = d; }
   clampCam();
 });
-cv.addEventListener('pointerup', e => { clearTimeout(hold); const had = fingers.delete(e.pointerId); gap = 0; if (had && !dragged && !fingers.size) tap(e.clientX, e.clientY); });
-cv.addEventListener('pointercancel', e => { flush(); clearTimeout(hold); fingers.delete(e.pointerId); gap = 0; });
-cv.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY / 500)); }, { passive: false }); // stands in for pinch when testing on a computer
+cv.addEventListener('pointerup', e => { clearTimeout(hold); const had = fingers.delete(e.pointerId); if (had && !dragged && !fingers.size) tap(e.clientX, e.clientY); });
+cv.addEventListener('pointercancel', e => { flush(); clearTimeout(hold); fingers.delete(e.pointerId); });
 const mini = $('mini'), mx = mini.getContext('2d');
 const lookMini = e => { const r = mini.getBoundingClientRect(); cam = { x: (e.clientX - r.left) / r.width * F.w, y: (e.clientY - r.top) / r.height * F.h }; clampCam(); };
 mini.addEventListener('pointerdown', e => { try { mini.setPointerCapture(e.pointerId); } catch {} lookMini(e); });
@@ -971,11 +995,10 @@ function clampCam() {
   const lim = (v, half, max) => half * 2 >= max + 160 ? max / 2 : Math.max(half - 80, Math.min(max - half + 80, v));
   cam.x = lim(cam.x, vw / 2, F.w); cam.y = lim(cam.y, vh / 2, F.h);
 }
-function setZoom(z) { zoom = Math.max(0.6, Math.min(1.8, z)); fit(); }
 function fit() {
   const r = $('stage').getBoundingClientRect(); if (!r.width) return; dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.2e6 / (r.width * r.height)));
   // Every screen shape sees the same amount of field: a slim phone, an open Fold, or sideways
-  scale = zoom * Math.sqrt(r.width * r.height / 936000); vw = r.width / scale; vh = r.height / scale;
+  scale = Math.sqrt(r.width * r.height / 936000); vw = r.width / scale; vh = r.height / scale;
   const size = (c, w, h) => { w = Math.round(w); h = Math.round(h); if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; };
   MW = Math.min(r.width, r.height) > 560 ? 140 : r.height < 420 ? 76 : 92; ms = MW / F.w; $('app').style.setProperty('--mini', MW + 'px');
   cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; size(cv, r.width * dpr, r.height * dpr); size(fog, r.width / 3, r.height / 3);
@@ -1093,6 +1116,7 @@ function drawTroops(dt, ahead) {
   for (const { u, x, y } of vis) { // rings on the ground first
     const r = u.type === 'knight' ? 18 : 10; if (!u.team && sel.includes(u.k)) oval(x, y, r, '#ffd75e', 2.2);
     const h = g.teams[u.team].hero; if (h && g.t < h.until && (h.id === 'charles' || u.type === 'archer')) oval(x, y, r + 3, HERO_COL[h.id], 2.5);
+    if (g.t - (u.healed ?? -9) < 1.4) oval(x, y, r + 3, '#7dff9a', 2.5);
   }
   for (const { u, x, y } of vis) {
     while (later.length && later[0].at.y <= y) drawFort(later.shift());
@@ -1101,6 +1125,12 @@ function drawTroops(dt, ahead) {
   }
   later.forEach(drawFort);
   for (const { u, x, y } of vis) { const max = g.teams[u.team].stats[u.type].hp; if (u.hp < max) { const t = y - TALL[u.type]; cx.fillStyle = '#14190fcc'; cx.fillRect(x - 7, t, 14, 2.6); cx.fillStyle = u.team ? '#ff9a86' : '#b7f06a'; cx.fillRect(x - 7, t, 14 * Math.max(0, u.hp / max), 2.6); } }
+  cx.lineCap = 'round'; for (const { u, x, y } of vis) { // a green cross rises from everyone who was just healed
+    const q = (g.t - (u.healed ?? -9)) / 1.4; if (q >= 1) continue; const top = y - 34 - q * 16;
+    cx.globalAlpha = Math.min(1, 2.5 * (1 - q)); cx.beginPath(); cx.moveTo(x - 5, top); cx.lineTo(x + 5, top); cx.moveTo(x, top - 5); cx.lineTo(x, top + 5);
+    cx.strokeStyle = '#123d1c'; cx.lineWidth = 6; cx.stroke(); cx.strokeStyle = '#7dff9a'; cx.lineWidth = 3.4; cx.stroke();
+  }
+  cx.globalAlpha = 1;
 }
 function drawMap(x0, y0, x1, y1) {
   x0 = Math.max(x0, -EDGE); y0 = Math.max(y0, -EDGE); x1 = Math.min(x1, F.w + EDGE); y1 = Math.min(y1, F.h + EDGE); if (x1 <= x0 || y1 <= y0) return;
@@ -1149,7 +1179,7 @@ function frame(now) {
         const n = zonesOf(g, 0).length, early = g.t < RULES.baseTowerSafeUntil;
         say(e.team ? `The enemy captured the ${g.zones[e.zone].name.toLowerCase()} site.` : n >= 2 && early ? `${n === 3 ? 'All' : 'Two'} sites held. The enemy base tower weakens at ${mmss(RULES.baseTowerSafeUntil)}.` : n === 3 ? 'All sites held. The enemy base tower is down. Attack!' : n === 2 ? 'Two sites held. The enemy base tower is at half strength.' : 'Site captured. Hold your finger on it to respawn there.');
       }
-      else if (e.e === 'hero') { const h = HEROES[g.teams[e.team].hero.id]; const ms = Math.max(3500, h.duration * 1000); if (!e.team) say(`${h.name}! ${h.text}.`, ms); else if (g.soldiers.some(u => u.team && u.seen)) say(`Enemy hero: ${h.name}. ${{ charles: 'Their troops take 50% less damage.', edward: 'Their longbowmen hit harder and back up faster.', bruce: 'Their fallen squads return 10 seconds sooner.' }[g.teams[e.team].hero.id]}`, ms); }
+      else if (e.e === 'hero') { const h = HEROES[g.teams[e.team].hero.id]; const ms = Math.max(3500, h.duration * 1000); if (!e.team) say(`${h.name}! ${h.text}.`, ms); else if (g.soldiers.some(u => u.team && u.seen)) say(`Enemy hero: ${h.name}. ${{ charles: 'Their troops take 50% less damage.', joan: 'Their troops on the field heal 100 health.', edward: 'Their longbowmen hit harder and back up faster.', bruce: 'Their fallen squads return 10 seconds sooner.' }[g.teams[e.team].hero.id]}`, ms); }
       else if (e.e === 'lost' && e.team === 0) say(`You lost the ${g.zones[e.zone].name.toLowerCase()} site.`);
       if ((e.e === 'shot' || e.e === 'death') && canSee(g, 0, e)) {
         const f = e.tower && forts.find(q => q.at.x === e.x && q.at.y === e.y);
