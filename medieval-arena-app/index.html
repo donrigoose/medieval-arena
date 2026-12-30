@@ -66,11 +66,11 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px}dt{font-wei
  <p id="triangle"></p>
  <div><h2>Opponent</h2><div class="two" id="bots"></div></div>
  <button class="go" id="start">Start battle</button>
- <p id="ver">Version 10</p>
+ <p id="ver">Version 11</p>
 </section>
 <section id="pause" class="sheet over" hidden>
  <h1>Paused</h1>
- <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>Round button</dt><dd>Use your hero's ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Drag, pinch</dt><dd>Scroll, zoom</dd></dl>
+ <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>Round button</dt><dd>Use your hero's ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods stop knights. Cliffs stop everyone, and arrows</dd><dt>Drag, pinch</dt><dd>Scroll, zoom</dd></dl>
  <button class="go" id="resume">Resume</button><div class="two"><button id="speed">Test speed: 1x</button><button id="quit">Quit match</button></div>
 </section>
 <section id="result" class="sheet over" hidden><h1 id="rTitle"></h1><p id="rText"></p><p id="rStats"></p><button class="go" id="again">Play again</button><button id="change">Change army</button></section>
@@ -88,6 +88,7 @@ const RULES = {
   baseCaptureBySites: [50, 50, 35, 20], baseTowerBySites: [1, 1, 0.5, 0], baseTowerSafeUntil: 150, baseEdge: 3,
  
   suddenDeath: 300, suddenRespawn: 26, suddenBaseCapture: 15, timeLimit: 450,
+  strongholdTower: { range: 175, dmg: 20, cd: 1 }, // the left site is easier to defend
   zoneTower: { range: 175, dmg: 8.8, cd: 1 },
   vision: 350, baseVision: 460, // twice the range of a zone tower and a base tower
   baseTower: { range: 230, dmg: 45, cd: 0.6 },
@@ -98,7 +99,7 @@ const UNITS = {
   knight: { name: 'Knights', pop: 2, hp: 100, armor: 0.3, speed: 90, range: 22, dmg: 11, cd: 1.1, bonus: { archer: 1.5 }, arrowDefense: 1, r: 10 },
 };
 const CIVS = {
-  french: { name: 'Kingdom of France', note: 'Gendarmes: +5% health, +5% speed', mods: { knight: { hp: 1.05, speed: 1.05 } }, names: { knight: 'Gendarmes' } },
+  french: { name: 'Kingdom of France', note: 'Gendarmes: +10% health, +5% speed', mods: { knight: { hp: 1.1, speed: 1.05 } }, names: { knight: 'Gendarmes' } },
   english: { name: 'Kingdom of England', note: 'Longbowmen: +5% range, +5% damage', mods: { archer: { range: 1.05, dmg: 1.05 } }, names: { archer: 'Longbowmen' } },
 };
 // Heroes are not units. Each is one ability on a cooldown that is counted from the moment it is used.
@@ -108,6 +109,53 @@ const HEROES = {
 };
 const heroFor = civ => Object.keys(HEROES).find(h => HEROES[h].civ === civ);
 const heroOn = (g, team) => { const h = g.teams[team].hero; return h && g.t < h.until ? HEROES[h.id] : null; };
+// Terrain. Cliffs stop everyone and block arrows. Woods stop mounted troops only.
+const TERRAIN = [
+  { kind: 'cliff', x0: 560, y0: 920, x1: 620, y1: 1480 },
+  { kind: 'woods', x0: -200, y0: 870, x1: 430, y1: 960 },
+  { kind: 'woods', x0: -200, y0: 1440, x1: 430, y1: 1530 },
+];
+const stops = (type, o) => o.kind === 'cliff' || type === 'knight';
+// Does the straight line a-b cross rectangle o, grown by m?
+function crosses(a, b, o, m) {
+  let t0 = 0, t1 = 1; const dx = b.x - a.x, dy = b.y - a.y;
+  for (const [p, q] of [[-dx, a.x - o.x0 + m], [dx, o.x1 + m - a.x], [-dy, a.y - o.y0 + m], [dy, o.y1 + m - a.y]]) {
+    if (p === 0) { if (q <= 0) return false; } else { const t = q / p; if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; } }
+  }
+  return t1 - t0 > 1e-9;
+}
+const clearWalk = (type, a, b) => !TERRAIN.some(o => stops(type, o) && crosses(a, b, o, 5));
+const clearShot = (a, b) => !TERRAIN.some(o => o.kind === 'cliff' && crosses(a, b, o, 0));
+// Move a point out of anything its troop type cannot stand on
+function pushOut(p, type, m) {
+  for (const o of TERRAIN) if (stops(type, o) && p.x > o.x0 - m && p.x < o.x1 + m && p.y > o.y0 - m && p.y < o.y1 + m) {
+    const L = p.x - o.x0 + m, R = o.x1 + m - p.x, U = p.y - o.y0 + m, D = o.y1 + m - p.y, k = Math.min(L, R, U, D);
+    if (k === L) p.x -= L; else if (k === R) p.x += R; else if (k === U) p.y -= U; else p.y += D;
+  }
+  return p;
+}
+// Corner points around obstacles, with shortest distances between them, worked out once per kind of troop
+const NAV = {};
+function navFor(type) {
+  const key = type === 'knight' ? 'mounted' : 'foot'; if (NAV[key]) return NAV[key];
+  const { w, h } = RULES.field, pts = TERRAIN.filter(o => stops(type, o)).flatMap(o => [[o.x0 - 16, o.y0 - 16], [o.x1 + 16, o.y0 - 16], [o.x0 - 16, o.y1 + 16], [o.x1 + 16, o.y1 + 16]].map(([x, y]) => ({ x, y })))
+    .filter(p => p.x > 10 && p.y > 10 && p.x < w - 10 && p.y < h - 10 && !TERRAIN.some(o => stops(type, o) && p.x > o.x0 - 8 && p.x < o.x1 + 8 && p.y > o.y0 - 8 && p.y < o.y1 + 8));
+  const D = pts.map(a => pts.map(b => a === b ? 0 : clearWalk(type, a, b) ? dist(a, b) : 1e9));
+  for (let k = 0; k < pts.length; k++) for (let i = 0; i < pts.length; i++) for (let j = 0; j < pts.length; j++) D[i][j] = Math.min(D[i][j], D[i][k] + D[k][j]);
+  return NAV[key] = { pts, D };
+}
+// Next point to walk to, and the length of the whole walk
+function route(type, a, goal) {
+  const b = pushOut({ x: goal.x, y: goal.y }, type, 12); if (clearWalk(type, a, b)) return { x: b.x, y: b.y, len: dist(a, b) };
+  const { pts, D } = navFor(type), ends = pts.map(p => clearWalk(type, p, b) ? dist(p, b) : 1e9); let best = null, len = 1e9;
+  pts.forEach((p, i) => { const d = dist(a, p); if (d < 8 || !clearWalk(type, a, p)) return; for (let j = 0; j < pts.length; j++) { const n = d + D[i][j] + ends[j]; if (n < len) { len = n; best = p; } } });
+  return best ? { x: best.x, y: best.y, len } : { x: b.x, y: b.y, len: dist(a, b) };
+}
+function walkTo(g, u, type, goal) {
+  if (u.nav && g.t < u.nav.until && dist(u.nav.goal, goal) < 12 && !u.nav.direct && dist(u, u.nav) > 8) return u.nav;
+  const p = route(type, u, goal), direct = Math.hypot(p.x - goal.x, p.y - goal.y) < 0.5;
+  u.nav = { x: p.x, y: p.y, goal: { x: goal.x, y: goal.y }, direct, until: g.t + 0.4 }; return u.nav;
+}
 const TYPES = ['archer', 'spear', 'knight'];
 const COUNTER = { archer: 'knight', spear: 'archer', knight: 'spear' }; // what beats the key
 const unitName = (civ, t) => CIVS[civ].names?.[t] || UNITS[t].name;
@@ -186,7 +234,7 @@ function archerBlock(g, s, c, dt) {
   const gap = Math.hypot(b.x + mean.x - c.x, b.y + mean.y - c.y);
   if (gap > 25) { b.x += (c.x - mean.x - b.x) * (1 - 25 / gap); b.y += (c.y - mean.y - b.y) * (1 - 25 / gap); }
   b.cd -= dt;
-  const focus = s.order.kind === 'attack' ? s.order.target : null, reach = v => dist(c, v) <= st.range + UNITS[v.type].r;
+  const focus = s.order.kind === 'attack' ? s.order.target : null, reach = v => dist(c, v) <= st.range + UNITS[v.type].r && clearShot(c, v);
   if (b.prey && (b.prey.dead || !reach(b.prey) || (focus !== null && b.prey.k !== focus))) b.prey = null;
   const pick = () => {
     let best = null, bd = 1e9;
@@ -209,10 +257,10 @@ function archerBlock(g, s, c, dt) {
       const a = Math.hypot(mx, my); if (a > 0.01) { mx *= st.speed * kite / a; my *= st.speed * kite / a; } else mx = my = 0;
     }
   } else {
-    const to = s.order, d = Math.hypot(to.x - b.x, to.y - b.y);
+    const far = Math.hypot(s.order.x - b.x, s.order.y - b.y), to = far > 2 ? walkTo(g, b, 'archer', s.order) : s.order, d = Math.hypot(to.x - b.x, to.y - b.y);
     if (d > 2) { const v = Math.min(st.speed, d / dt); mx = (to.x - b.x) / d * v; my = (to.y - b.y) / d * v; }
   }
-  b.x = Math.max(45, Math.min(RULES.field.w - 45, b.x + mx * dt)); b.y = Math.max(30, Math.min(RULES.field.h - 30, b.y + my * dt));
+  b.x = Math.max(45, Math.min(RULES.field.w - 45, b.x + mx * dt)); b.y = Math.max(30, Math.min(RULES.field.h - 30, b.y + my * dt)); pushOut(b, 'archer', 14);
 }
 function addSoldier(g, s, p, off) {
   const st = g.teams[s.team].stats[s.type];
@@ -250,7 +298,7 @@ function command(g, team, c) {
   if (c.type === 'next') { if (!UNITS[c.unit]) return false; s.next = c.unit; return true; }
   if (s.state !== 'alive') return false;
   const clamp = (v, m) => Math.max(25, Math.min(m - 25, v));
-  if (c.type === 'move' || c.type === 'advance') s.order = { kind: c.type, x: clamp(c.x, RULES.field.w), y: clamp(c.y, RULES.field.h) };
+  if (c.type === 'move' || c.type === 'advance') s.order = { kind: c.type, ...pushOut({ x: clamp(c.x, RULES.field.w), y: clamp(c.y, RULES.field.h) }, s.type, 14) };
   else if (c.type === 'attack') { const p = seenCenter(g, g.teams[1 - team].squads[c.target]); if (!p) return false; s.order = { kind: 'attack', target: c.target, x: p.x, y: p.y }; }
   else if (c.type === 'retreat') { const p = refuge(g, team, center(g, s)); s.order = { kind: 'retreat', x: p.x, y: p.y }; }
   else return false;
@@ -293,7 +341,7 @@ function step(g, dt = 0.05) {
     const key = u.team * 10 + u.k, i = idx[key] = (idx[key] ?? -1) + 1;
     u.cd -= dt;
     if (S.block) { // archers just keep their place in the block
-      const p = slot(u.type, i, c.n, face), dx = S.block.x + p.x - u.x, dy = S.block.y + p.y - u.y, d = Math.hypot(dx, dy), v = d > 1.5 ? Math.min(st.speed, d / dt) / d : 0;
+      const p = slot(u.type, i, c.n, face), at = walkTo(g, u, u.type, { x: S.block.x + p.x, y: S.block.y + p.y }), dx = at.x - u.x, dy = at.y - u.y, d = Math.hypot(dx, dy), v = d > 1.5 ? Math.min(st.speed, d / dt) / d : 0;
       u.vx = dx * v; u.vy = dy * v; continue;
     }
     const o = S.order; let goal, focus = null;
@@ -314,6 +362,7 @@ function step(g, dt = 0.05) {
         if (focus === null && d > st.range + UNITS[v.type].r && dist(v, S.order) > 190 && dist(u, S.order) < 190) continue;
         if (focus !== null && v.k !== focus && d > st.range + 12) continue;
         if (focus === null && d > see) continue;
+        if (focus === null && !clearShot(u, v)) continue; // do not chase someone across a cliff
         const score = d - (v.k === focus ? 400 : 0);
         if (score < bd) { bd = score; target = v; }
       }
@@ -327,7 +376,7 @@ function step(g, dt = 0.05) {
         g.events.push({ e: ranged ? 'shot' : 'hit', x: u.x, y: u.y, tx: target.x, ty: target.y, team: u.team, t: g.t });
       }
     } else {
-      const to = target || goal, d = dist(u, to);
+      const end = target || goal, to = dist(u, end) > 3 ? walkTo(g, u, u.type, end) : end, d = dist(u, to);
       if (d > 3) { const v = Math.min(st.speed, d / dt); mx = (to.x - u.x) / d * v; my = (to.y - u.y) / d * v; }
     }
     u.vx = mx; u.vy = my;
@@ -342,9 +391,9 @@ function step(g, dt = 0.05) {
     if (d < 0.01) { dx = rnd(g) - 0.5; dy = rnd(g) - 0.5; d = Math.hypot(dx, dy) || 1; }
     const f = (min - d) * 0.25 / d; p.x -= dx * f; p.y -= dy * f; q.x += dx * f; q.y += dy * f;
   }
-  for (const u of L) { u.x = Math.max(8, Math.min(RULES.field.w - 8, u.x)); u.y = Math.max(8, Math.min(RULES.field.h - 8, u.y)); }
+  for (const u of L) { pushOut(u, u.type, UNITS[u.type].r); u.x = Math.max(8, Math.min(RULES.field.w - 8, u.x)); u.y = Math.max(8, Math.min(RULES.field.h - 8, u.y)); }
   // Towers
-  for (const z of g.zones) if (z.owner !== null) tower(g, z, z.owner, RULES.zoneTower, dt);
+  for (const z of g.zones) if (z.owner !== null) tower(g, z, z.owner, z.id === 0 ? RULES.strongholdTower : RULES.zoneTower, dt);
   if (!isSudden(g)) for (const T of g.teams) tower(g, T.base, T.i, { ...RULES.baseTower, dmg: RULES.baseTower.dmg * towerStrength(g, T.i) }, dt);
   g.soldiers = g.soldiers.filter(u => !u.dead);
   // Zones: an enemy zone must be cleared to neutral first, then captured
@@ -435,7 +484,9 @@ function botThink(g, b) {
     else if (b.retreat && frac < 0.8 && calm && safeGround(g, me, m.c) && !isSudden(g)) continue;
     else free.push(m);
   }
-  const take = (p, n) => free.sort((a, c) => dist(a.c, p) - dist(c.c, p)).splice(0, n);
+  // Knights are a poor choice for the wooded left site, so the bot prefers to send others there
+  const walk = (m, p) => route(m.s.type, m.c, p).len + (m.s.type === 'knight' && p.id === 0 ? 450 : 0);
+  const take = (p, n) => free.map(m => [walk(m, p), m]).sort((a, c) => a[0] - c[0]).slice(0, n).map(([, m]) => { free.splice(free.indexOf(m), 1); return m; });
   const send = (m, p) => {
     const o = m.s.order;
     if ((o.kind !== 'advance' && o.kind !== 'hold') || dist(o, p) > 60) command(g, me, { type: 'advance', squad: m.s.k, x: p.x + (rnd(b.r) - 0.5) * 50, y: p.y + (rnd(b.r) - 0.5) * 50 });
@@ -468,12 +519,12 @@ function botThink(g, b) {
     return;
   }
   const want = g.zones.filter(z => z.owner !== me || z.contested || foes.some(f => dist(f.c, z) < 330))
-    .map(z => ({ z, foes: foes.filter(f => dist(f.c, z) < 330).length, d: Math.min(...free.map(m => dist(m.c, z)), 9e3) }))
+    .map(z => ({ z, foes: foes.filter(f => dist(f.c, z) < 330).length, d: Math.min(...free.map(m => walk(m, z)), 9e3) }))
     .sort((a, c) => a.foes * 300 + a.d - c.foes * 300 - c.d);
   want.forEach((w, i) => { for (const m of take(w.z, i === want.length - 1 ? 9 : Math.max(1, Math.min(free.length - 1, w.foes + 1)))) send(m, w.z); });
   if (free.length) for (const m of free.splice(0)) send(m, zonesOf(g, me)[m.s.k % Math.max(1, held)] || T.base);
 }
-if (typeof module !== 'undefined') module.exports = { HEROES, heroOn, heroFor, botPick, siteContested, towerStrength, canSee, updateVision, RULES, UNITS, CIVS, TYPES, createGame, step, command, createBot, botThink, popOf, zonesOf, center, spawnPoint, squadCap, popCap };
+if (typeof module !== 'undefined') module.exports = { TERRAIN, NAV, route, pushOut, HEROES, heroOn, heroFor, botPick, siteContested, towerStrength, canSee, updateVision, RULES, UNITS, CIVS, TYPES, createGame, step, command, createBot, botThink, popOf, zonesOf, center, spawnPoint, squadCap, popCap };
 
 </script>
 <script>
@@ -512,7 +563,7 @@ function start() {
   g = createGame({ civs: [cfg.civ, foe], picks: [cfg.picks, [0, 1, 2, 3, 4, 5].map(rp)], seed: Math.floor(Math.random() * 1e9) });
   bot = createBot(1, cfg.bot, Math.floor(Math.random() * 1e9));
   sel = [0]; paused = false; acc = 0; fx = []; pings = []; shownOver = false; editing = null; alarm = 0; told = towerNews = false; cam = { x: F.w / 2, y: F.h - 420 }; zoom = 1;
-  hints = [[0, 'Tap to attack. Double-tap to move without fighting.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.'], [21, 'The round button is your hero. It lights up when ready.']];
+  hints = [[0, 'Tap to attack. Double-tap to move without fighting.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.'], [21, 'The round button is your hero. It lights up when ready.'], [28, `The left site has a stronger tower. ${unitName(cfg.civ, 'knight')} can't go through the woods.`]];
   $('hero').innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">${HERO_ICON[g.teams[0].hero.id]}</svg><b></b>`; $('hero').style.setProperty('--hd', g.teams[0].hero.id === 'edward' ? '#b56a00' : '#2a6fd6'); $('hero').style.setProperty('--hc', HERO_COL[g.teams[0].hero.id]);
   clearPending(); show(null); $('types').hidden = true; $('game').hidden = false; fit(); bar();
 }
@@ -704,11 +755,12 @@ function draw(now) {
   const world = () => cx.setTransform(k, 0, 0, k, cv.width / 2 - cam.x * k, cv.height / 2 - cam.y * k); world();
   cx.fillStyle = '#6f8f4e'; cx.fillRect(0, 0, F.w, F.h); cx.fillStyle = '#7a9a57'; for (let i = 0; i < 24; i += 2) cx.fillRect(0, i * 100, F.w, 100);
   cx.strokeStyle = '#a9a26c'; cx.lineWidth = 34; cx.lineCap = 'round'; for (const T of g.teams) for (const z of g.zones) { cx.beginPath(); cx.moveTo(T.base.x, T.base.y); cx.lineTo(z.x, z.y); cx.stroke(); } cx.lineCap = 'butt';
+  drawScenery();
   cx.fillStyle = '#c4b283'; for (const T of g.teams) { cx.beginPath(); cx.arc(T.base.x, T.base.y, RULES.baseRadius, 0, 7); cx.fill(); }
-  for (const z of g.zones) { cx.fillStyle = z.owner === null ? '#c4b283' : z.owner ? '#cf9a85' : '#9db3cf'; cx.beginPath(); cx.arc(z.x, z.y, RULES.zoneRadius, 0, 7); cx.fill(); if (z.taker !== null && (z.owner !== null || canSee(g, 0, z))) ring(cx, z, RULES.zoneRadius, canSee(g, 0, z) ? z.progress : 1, COL[z.taker]); if (z.owner !== null) towerAt(z, COL[z.owner], 17); }
+  for (const z of g.zones) { cx.fillStyle = z.owner === null ? '#c4b283' : z.owner ? '#cf9a85' : '#9db3cf'; cx.beginPath(); cx.arc(z.x, z.y, RULES.zoneRadius, 0, 7); cx.fill(); if (z.taker !== null && (z.owner !== null || canSee(g, 0, z))) ring(cx, z, RULES.zoneRadius, canSee(g, 0, z) ? z.progress : 1, COL[z.taker]); if (z.owner !== null) towerAt(z, COL[z.owner], z.id === 0 ? 22 : 17); }
   for (const T of g.teams) { towerAt(T.base, towerStrength(g, T.i) === 0 ? '#777' : COL[T.i], 24); ring(cx, T.base, RULES.baseRadius, T.base.progress, COL[1 - T.i]); }
   for (const q of sel) { const s = g.teams[0].squads[q], c = s.state === 'alive' && center(g, s), o = s.order; if (!c) continue;
-    if (dist(o, c) > 40) { cx.beginPath(); cx.moveTo(c.x, c.y); cx.lineTo(o.x, o.y); cx.strokeStyle = o.kind === 'move' ? '#ffffffb0' : '#ff9d8f'; cx.lineWidth = 4; cx.setLineDash([5, 11]); cx.stroke(); cx.setLineDash([]); } }
+    if (dist(o, c) > 40) { cx.beginPath(); cx.moveTo(c.x, c.y); let at = c; for (let i = 0; i < 6; i++) { const p = route(s.type, at, o); cx.lineTo(p.x, p.y); if (Math.abs(p.len - dist(at, p)) < 1) break; at = p; } cx.strokeStyle = o.kind === 'move' ? '#ffffffb0' : '#ff9d8f'; cx.lineWidth = 4; cx.setLineDash([5, 11]); cx.stroke(); cx.setLineDash([]); } }
   for (const u of g.soldiers) {
     if (u.team && !u.seen) continue;
     const on = u.team === 0 && sel.includes(u.k), r = UNITS[u.type].r + 1.5; cx.beginPath();
@@ -735,8 +787,31 @@ function draw(now) {
   pings = pings.filter(p => now - p.t < 500); for (const p of pings) { cx.beginPath(); cx.arc(p.x, p.y, 12 + (now - p.t) / 12, 0, 7); cx.lineWidth = 5; cx.strokeStyle = p.foe ? '#ff8f80' : '#fff'; cx.stroke(); }
   drawMini(home);
 }
+// Scenery. Trees and cliffs match the terrain rules; tufts, flowers and stones are only decoration.
+const roll = (() => { let n = 77; return () => (n = (n * 1664525 + 1013904223) >>> 0) / 4294967296; })();
+const TREES = TERRAIN.filter(o => o.kind === 'woods').flatMap(o => { const out = []; for (let x = Math.max(o.x0, -10) + 12; x < o.x1 - 6; x += 36) for (let y = o.y0 + 16; y < o.y1; y += 30) out.push({ x: x + roll() * 16 - 8, y: y + roll() * 12 - 6, r: 17 + roll() * 7, c: roll() }); return out.sort((a, b) => a.y - b.y); });
+const onRoad = p => [230, 2170].some(by => [300, 1000, 1700].some(zx => { const ax = 1000, ay = by === 230 ? 170 : 2230, dx = zx - ax, dy = 1200 - ay, t = Math.max(0, Math.min(1, ((p.x - ax) * dx + (p.y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(p.x - ax - dx * t, p.y - ay - dy * t) < 38; }));
+const BITS = Array.from({ length: 420 }, () => ({ x: roll() * F.w, y: roll() * F.h, k: roll(), s: 0.8 + roll() * 0.6 })).filter(p => !onRoad(p) && ![[300, 1200], [1000, 1200], [1700, 1200], [1000, 170], [1000, 2230]].some(([x, y]) => Math.hypot(p.x - x, p.y - y) < 125) && !TERRAIN.some(o => p.x > o.x0 - 25 && p.x < o.x1 + 25 && p.y > o.y0 - 25 && p.y < o.y1 + 40));
+const EDGE = Array.from({ length: 60 }, () => roll());
+function drawScenery() {
+  const see = (p, m) => Math.abs(p.x - cam.x) < vw / 2 + m && Math.abs(p.y - cam.y) < vh / 2 + m;
+  for (const p of BITS) { if (!see(p, 20)) continue; const q = p.s;
+    if (p.k < 0.66) { cx.strokeStyle = '#57743c'; cx.lineWidth = 2.5; cx.beginPath(); for (const d of [-5, 0, 5]) { cx.moveTo(p.x + d * 0.5 * q, p.y); cx.lineTo(p.x + d * 1.3 * q, p.y - 10 * q); } cx.stroke(); }
+    else if (p.k < 0.86) { for (const [a, b] of [[0, 0], [8, 4], [-6, 6]]) { cx.fillStyle = p.k < 0.76 ? '#f2e6a0' : '#e9ecf2'; cx.beginPath(); cx.arc(p.x + a * q, p.y + b * q, 2.6, 0, 7); cx.fill(); } }
+    else { cx.fillStyle = '#5d6b48'; cx.beginPath(); cx.ellipse(p.x + 3, p.y + 4, 11 * q, 6 * q, 0, 0, 7); cx.fill(); cx.fillStyle = '#a7a797'; cx.beginPath(); cx.ellipse(p.x, p.y, 10 * q, 7 * q, 0, 0, 7); cx.fill(); cx.fillStyle = '#c4c4b4'; cx.beginPath(); cx.ellipse(p.x - 2, p.y - 2, 6 * q, 3.5 * q, 0, 0, 7); cx.fill(); } }
+  for (const o of TERRAIN) if (o.kind === 'woods') { cx.fillStyle = '#4f6d38'; cx.beginPath(); cx.roundRect(o.x0, o.y0 - 4, o.x1 - o.x0 + 4, o.y1 - o.y0 + 8, 26); cx.fill(); }
+  for (const t of TREES) if (see(t, 40)) { cx.fillStyle = '#2b3d1f88'; cx.beginPath(); cx.arc(t.x + 6, t.y + 7, t.r, 0, 7); cx.fill(); cx.fillStyle = t.c < 0.5 ? '#355427' : '#3d5f2c'; cx.beginPath(); cx.arc(t.x, t.y, t.r, 0, 7); cx.fill(); cx.fillStyle = t.c < 0.5 ? '#4a7035' : '#547c3c'; cx.beginPath(); cx.arc(t.x - t.r * 0.25, t.y - t.r * 0.3, t.r * 0.58, 0, 7); cx.fill(); }
+  for (const o of TERRAIN) if (o.kind === 'cliff') {
+    const H = o.y1 - o.y0, n = 14, side = (x, k, off) => Array.from({ length: n + 1 }, (_, i) => [x + (EDGE[i + k] - 0.5) * 12, o.y0 + H * i / n + off]), L = side(o.x0, 0, 0), R = side(o.x1, 20, 0).reverse();
+    const path = (dx, dy) => { cx.beginPath(); [...L, ...R].forEach(([x, y], i) => i ? cx.lineTo(x + dx, y + dy) : cx.moveTo(x + dx, y + dy)); cx.closePath(); };
+    cx.fillStyle = '#1f2b1866'; path(16, 20); cx.fill(); cx.fillStyle = '#6d6758'; path(0, 12); cx.fill(); cx.fillStyle = '#a39b86'; path(0, 0); cx.fill(); cx.lineWidth = 3; cx.strokeStyle = '#5a5548'; cx.stroke();
+    cx.strokeStyle = '#7d7665'; cx.lineWidth = 2.5; cx.beginPath(); for (let i = 1; i < n; i++) { const y = o.y0 + H * i / n, e = EDGE[i + 40]; cx.moveTo(o.x0 + 8 + e * 10, y); cx.lineTo(o.x0 + 26 + e * 8, y + 12 - e * 20); cx.lineTo(o.x1 - 8 - e * 12, y + 4); } cx.stroke();
+    cx.fillStyle = '#beb6a0'; for (let i = 0; i < n; i++) { cx.beginPath(); cx.ellipse(o.x0 + 18 + EDGE[i + 10] * 24, o.y0 + 18 + H * i / n, 8, 5, 0, 0, 7); cx.fill(); }
+  }
+}
 function drawMini(home) {
   const m = ms * dpr; mx.setTransform(m, 0, 0, m, 0, 0); mx.fillStyle = '#7a9a57'; mx.fillRect(0, 0, F.w, F.h);
+  for (const o of TERRAIN) { mx.fillStyle = o.kind === 'cliff' ? '#8d8573' : '#3a5829'; mx.fillRect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0); }
   paintFog(mf, mfog.width, mfog.height, ms, 0, 0, 0.55); mx.drawImage(mfog, 0, 0, F.w, F.h);
   for (const z of g.zones) { mx.beginPath(); mx.arc(z.x, z.y, 125, 0, 7); mx.fillStyle = z.owner === null ? '#d8c893' : COL[z.owner]; mx.fill(); if (z.owner === 0 && (z.contested || z.progress < 1)) ring(mx, z, 180, 1, '#ff5a48', 50); }
   for (const T of g.teams) { mx.fillStyle = COL[T.i]; mx.fillRect(T.base.x - 130, T.base.y - 95, 260, 190); }
