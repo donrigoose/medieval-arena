@@ -53,9 +53,22 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 .book+.book{margin-top:18px}.book .pic{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;padding:10px 9px 0 10px;box-sizing:border-box}.tale{padding:10px 11px 0 13px}.tale p{margin:0}
 .init{float:left;width:76px;height:76px;margin:0 8px 3px 0}.rub{color:var(--rub);font:700 23px/1 "Grenze Gotisch",Alegreya,serif;letter-spacing:.01em}
 .abil{grid-column:1/-1;margin:10px 11px 11px;padding-top:9px;border-top:2px solid var(--rub);box-shadow:0 -3px 0 -1px #1f4a9780;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
-.abil .rub{font-size:21px}.abil p{font-size:17px;grid-column:1}.abil button{grid-area:1/2/span 2;font:700 16px/1 "Alegreya Sans",sans-serif;background:#1f4a97;color:#fff;border:2px solid #d9a532;min-width:92px}.abil button[aria-pressed=true]{background:#f0c552;color:#2a1a10;border-color:#8a5a14}
-#chronicle{align-content:start}
-@media(min-width:560px){.book{font-size:20px}.init{width:112px;height:112px;margin-right:10px}.rub{font-size:30px}.abil .rub{font-size:25px}.abil p{font-size:19px}}
+.abil .rub{font-size:21px}.abil p{font-size:17px;grid-column:1}
+#chronicle{align-content:start;grid-template-columns:minmax(0,640px);gap:12px}#chronicle *{touch-action:pan-y}
+/* Choosing a hero: an open book. Left leaf painting, right leaf story and ability. See turnTo() for the turning page */
+.tome{position:relative;margin:0 -8px;padding:7px 9px 9px;border-radius:8px;background:linear-gradient(90deg,#4a1d12,#7c3420 6%,#6a2a1a 48%,#35130b 50%,#6a2a1a 52%,#7c3420 94%,#4a1d12);box-shadow:inset 0 0 0 1.5px #d9a53299,0 8px 18px #0006}
+.pages{position:relative;perspective:1700px;box-shadow:-2px 1px 0 #e9d9b2,-3px 2px 0 #a98a55,-5px 3px 0 #e9d9b2,-6px 4px 0 #a98a55,2px 1px 0 #e9d9b2,3px 2px 0 #a98a55,5px 3px 0 #e9d9b2,6px 4px 0 #a98a55}
+.leaf{--rub:#a3241c;position:absolute;top:0;width:50%;height:100%;overflow:hidden;color:#2a1a10;font:500 clamp(14.5px,4.15vw,16px)/1.24 Alegreya,"Alegreya Sans",Georgia,serif}.leaf p{margin:0}
+.leaf.l{left:0;padding:11px 12px 11px 9px;background:linear-gradient(90deg,#6b451f00 72%,#6b451f5c),radial-gradient(130% 90% at 70% 45%,#f4e8cb 45%,#dcc497 90%,#c9aa74);display:flex;flex-direction:column;gap:14px}.leaf.r{left:50%;padding:11px 9px 11px 12px;background:linear-gradient(270deg,#6b451f00 72%,#6b451f5c),radial-gradient(130% 90% at 30% 45%,#f4e8cb 45%,#dcc497 90%,#c9aa74)}
+.leaf .pic{display:block;width:100%;aspect-ratio:2/3;object-fit:cover}.leaf .init{width:72px;height:72px;margin-right:7px}
+.leaf .power{clear:both;margin-top:11px;padding-top:9px;border-top:2px solid var(--rub);box-shadow:0 -3px 0 -1px #1f4a9780}.leaf .power .rub{display:block;margin-bottom:3px}
+.leaf button{font:700 17px/1 "Alegreya Sans",sans-serif;background:#1f4a97;color:#fff;border:2px solid #d9a532;width:100%;min-height:48px}.leaf button[aria-pressed=true]{background:#f0c552;color:#2a1a10;border-color:#8a5a14}
+.turn,.strip{position:absolute;top:0;height:100%;transform-style:preserve-3d;transform-origin:0 50%}.turn{left:50%;pointer-events:none}
+.side{position:absolute;inset:0 -.7px 0 0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}.side.b{transform:rotateY(180deg);inset:0 0 0 -.7px}.side .leaf{left:auto;right:auto}.side u,.pages>u{position:absolute;inset:0;background:#1d0d04;opacity:0;pointer-events:none}
+.pages>u{width:50%}.pages>u.ul{right:auto;background:linear-gradient(270deg,#1d0d04,#1d0d0400)}.pages>u.ur{left:50%;background:linear-gradient(90deg,#1d0d04,#1d0d0400)}
+#chNav .dots{margin:0;align-self:center}
+@media(max-width:559px){#chBody{margin-top:max(0px,calc(50vh - 340px))}}
+@media(min-width:560px){.book{font-size:20px}.init,.leaf .init{width:112px;height:112px;margin-right:10px}.leaf{font-size:20px}.leaf.l{padding:16px 18px 16px 14px}.leaf.r{padding:16px 14px 16px 18px}.rub{font-size:30px}.abil .rub{font-size:25px}.abil p{font-size:19px}}
 #setup{align-content:start}#start{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 10px #f3efe2,0 34px 0 10px #f3efe2}
 </style>
 <main id="game" hidden>
@@ -117,7 +130,7 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
   <button data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg>Shop</button>
   <button data-go="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.500-6.500s6.500 2.500 6.500 6.500M16 5a3.200 3.200 0 0 1 0 6.200M18 14c2.200.8 3.500 3 3.500 6"/></svg>Friends</button>
   <button data-go="profile" id="meTab"></button></div><h1>Vanward</h1></div>
- <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 25</p></div>
+ <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 26</p></div>
 </section>
 <section id="profile" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Profile</h1></div><div id="pBody"></div>
@@ -152,7 +165,7 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
  <button class="go" id="start">Start battle</button>
 </section>
 <section id="chronicle" class="sheet page" hidden>
- <div class="bar"><button class="back" data-go="setup" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1 id="chTitle"></h1></div><div id="chBody"></div>
+ <div class="bar"><button class="back" data-go="setup" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1 id="chTitle"></h1></div><div id="chBody"></div><div class="civname" id="chNav"><button data-by="-1" aria-label="Previous hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div class="dots"></div><button data-by="1" aria-label="Next hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div>
 </section>
 <section id="pause" class="sheet over" hidden>
  <h1>Paused</h1>
@@ -735,7 +748,7 @@ try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'ob
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 25'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 26'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
@@ -749,16 +762,81 @@ const HERO_LORE = {
   bruce: ['Robert the Bruce', ' lost his first battles as king and went into hiding. At Bannockburn in 1314 he felled a charging knight with one blow of his axe, and his spearmen beat a larger English army.'],
 };
 const face = k => `<i class="face" style="background-image:url(units/hero-${k}.webp)"></i>`;
-function book(k, foot = '') {
+function book(k) {
   const H = HEROES[k], [name, story] = HERO_LORE[k];
-  return `<article class="book"><img class="pic" src="units/hero-${k}.webp" alt="Painting of ${H.name}" draggable="false"><div class="tale"><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p></div><div class="abil"><b class="rub">Ability</b><p>${H.text}${H.duration ? ` for ${H.duration} seconds` : ''}. ${H.cooldown} second cooldown.</p>${foot}</div></article>`;
+  return `<article class="book"><img class="pic" src="units/hero-${k}.webp" alt="Painting of ${H.name}" draggable="false"><div class="tale"><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p></div><div class="abil"><b class="rub">Ability</b><p>${H.text}${H.duration ? ` for ${H.duration} seconds` : ''}. ${H.cooldown} second cooldown.</p></div></article>`;
+}
+// The hero book. `open` is the hero whose two leaves lie flat. While a page turns, `turning` holds the leaf between
+// two neighbours: t runs from 0 (flat on the right) to 1 (flat on the left). A finger moves t directly, then it glides home.
+const tome = { list: [], open: 0, turn: null, glide: 0 };
+function leaf(k, side) {
+  const H = HEROES[k], [name, story] = HERO_LORE[k];
+  return side === 'l' ? `<div class="leaf l"><img class="pic" src="units/hero-${k}.webp" alt="Painting of ${H.name}" draggable="false">${tome.list.length > 1 ? `<button data-hero="${k}" aria-pressed="${cfg.hero === k}">${cfg.hero === k ? 'Chosen' : 'Choose'}</button>` : ''}</div>`
+    : `<div class="leaf r"><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p><div class="power"><b class="rub">Ability</b><p>${H.text}${H.duration ? ` for ${H.duration} seconds` : ''}. ${H.cooldown} second cooldown.</p></div></div>`;
 }
 function drawChronicle() {
-  recallHero();
-  const list = heroesOf(cfg.civ), many = list.length > 1; $('chTitle').textContent = many ? 'Choose your hero' : 'Your hero';
-  $('chBody').innerHTML = list.map(k => book(k, many ? `<button data-hero="${k}" aria-pressed="${cfg.hero === k}">${cfg.hero === k ? 'Chosen' : 'Choose'}</button>` : '')).join('');
+  recallHero(); cancelAnimationFrame(tome.glide); tome.turn = null; tome.list = heroesOf(cfg.civ); tome.open = tome.list.indexOf(cfg.hero);
+  const n = tome.list.length; $('chTitle').textContent = n > 1 ? 'Choose your hero' : 'Your hero'; $('chNav').hidden = n < 2;
+  $('chNav').querySelector('.dots').innerHTML = tome.list.map(() => '<i></i>').join(''); layPages();
 }
-$('chBody').onclick = e => { const k = e.target.closest('[data-hero]')?.dataset.hero; if (k) { me.heroes[cfg.civ] = k; save(); go('setup'); } };
+// Two leaves lying flat, both as tall as the longest page in the book
+const flat = (l, r) => `${leaf(tome.list[l], 'l')}${leaf(tome.list[r], 'r')}<u class="ul"></u><u class="ur"></u>`;
+function layPages() {
+  $('chBody').innerHTML = `<div class="tome"><div class="pages">${flat(tome.open, tome.open)}</div></div>`; markPage(tome.open);
+  requestAnimationFrame(sizePages);
+}
+function sizePages() {
+  const box = $('chBody').querySelector('.pages'); if (!box?.offsetWidth || tome.turn) return;
+  const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;inset:0;visibility:hidden'; probe.innerHTML = tome.list.map(k => leaf(k, 'l') + leaf(k, 'r')).join(''); box.append(probe);
+  let tall = 0; for (const b of probe.children) { b.style.height = 'auto'; tall = Math.max(tall, b.offsetHeight); } probe.remove(); box.style.height = tall + 'px';
+}
+addEventListener('resize', () => { if (!$('chronicle').hidden) { cancelAnimationFrame(tome.glide); tome.turn = null; layPages(); } }); document.fonts?.ready.then(() => { if (!$('chronicle').hidden) sizePages(); });
+function markPage(i) { const n = $('chNav'); [...n.querySelectorAll('.dots i')].forEach((d, j) => d.classList.toggle('on', j === i)); n.querySelector('[data-by="-1"]').disabled = i === 0; n.querySelector('[data-by="1"]').disabled = i === tome.list.length - 1; }
+// Lift the leaf between hero a and hero a + 1. It is cut into strips, each hinged on the one before, so the page can bend
+const STRIPS = 10;
+function lift(a, t) {
+  const box = $('chBody').querySelector('.pages'), w = box.offsetWidth / 2, sw = w / STRIPS, page = (k, side, x) => leaf(tome.list[k], side).replace('class="leaf', `style="width:${w}px;left:${x}px" class="leaf`);
+  let html = ''; for (let j = STRIPS - 1; j >= 0; j--) html = `<div class="strip" style="left:${j ? sw : 0}px;width:${sw}px"><div class="side">${page(a, 'r', -j * sw)}<u></u></div><div class="side b">${page(a + 1, 'l', -(w - (j + 1) * sw))}<u></u></div>${html}</div>`;
+  box.innerHTML = flat(a, a + 1) + `<div class="turn" aria-hidden="true" style="width:${w}px">${html}</div>`;
+  tome.turn = { a, t, box, strips: [...box.querySelectorAll('.strip')] }; bend(t);
+}
+function bend(t) {
+  const T = tome.turn; T.t = t; const curl = Math.sin(t * Math.PI) * 34; let at = 0;
+  T.strips.forEach((el, j) => {
+    const turn = j ? -2 * curl / (STRIPS - 1) : curl - 180 * t; at += turn; el.style.transform = `rotateY(${turn}deg)`;
+    const up = Math.sin(-at * Math.PI / 180), [f, , b] = [el.children[0].lastChild, 0, el.children[1].lastChild]; f.style.opacity = Math.max(0, up) * 0.34; b.style.opacity = Math.max(0, up) * 0.22;
+  });
+  T.box.querySelector(':scope>.ur').style.opacity = t < 1 ? 0.5 * Math.min(1, (1 - t) * 1.6) * Math.min(1, t * 8) : 0; T.box.querySelector(':scope>.ul').style.opacity = 0.42 * Math.max(0, Math.sin(Math.max(0, t - 0.35) / 0.65 * Math.PI));
+}
+function glideTo(end) {
+  const T = tome.turn, from = T.t, t0 = performance.now(), ms = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 260 + 560 * Math.abs(end - from); cancelAnimationFrame(tome.glide); markPage(T.a + end);
+  const tick = now => {
+    if (tome.turn !== T) return; const q = Math.min(1, Math.max(0, (now - t0) / ms)), e = from === 0 || from === 1 ? (q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) ** 2) : 1 - (1 - q) ** 2;
+    bend(from + (end - from) * e); if (q < 1) tome.glide = requestAnimationFrame(tick); else land(end);
+  }; tome.glide = requestAnimationFrame(tick); T.end = end;
+}
+function land(end) { const T = tome.turn; cancelAnimationFrame(tome.glide); tome.open = T.a + end; tome.turn = null; T.box.innerHTML = flat(tome.open, tome.open); markPage(tome.open); }
+function turnBy(d) { if (tome.turn) land(tome.turn.end ?? Math.round(tome.turn.t)); const to = tome.open + d; if (to < 0 || to >= tome.list.length) return; lift(Math.min(tome.open, to), d > 0 ? 0 : 1); glideTo(d > 0 ? 1 : 0); }
+$('chNav').onclick = e => { const b = e.target.closest('button'); if (b) turnBy(+b.dataset.by); };
+let grab = null, dropped = 0;
+$('chBody').addEventListener('pointerdown', e => { if (e.isPrimary && !grab) grab = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, v: 0, lx: e.clientX, lt: e.timeStamp }; });
+$('chBody').addEventListener('pointermove', e => {
+  const G = grab; if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x;
+  if (!G.on) {
+    if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - G.y)) return;
+    if (tome.turn) land(tome.turn.end ?? Math.round(tome.turn.t)); G.dir = dx < 0 ? 1 : -1; const to = tome.open + G.dir; if (to < 0 || to >= tome.list.length) { grab = null; return; }
+    G.on = true; G.x = e.clientX; G.w = $('chBody').offsetWidth * 0.78; try { $('chBody').setPointerCapture(e.pointerId); } catch {} lift(Math.min(tome.open, to), G.dir > 0 ? 0 : 1); return;
+  }
+  if (e.timeStamp > G.lt) { G.v = 0.6 * G.v + 0.4 * (e.clientX - G.lx) / (e.timeStamp - G.lt); G.lx = e.clientX; G.lt = e.timeStamp; }
+  if (tome.turn) bend(Math.max(0, Math.min(1, (G.dir > 0 ? 0 : 1) - dx / G.w)));
+});
+const letGo = e => {
+  const G = grab; if (!G || e.pointerId !== G.id) return; grab = null; if (!G.on || !tome.turn) return; dropped = performance.now();
+  const t = tome.turn.t, moved = G.dir > 0 ? t : 1 - t, flick = -G.v * G.dir > 0.35, back = -G.v * G.dir < -0.35, go = e.type !== 'pointercancel' && !back && (moved > 0.35 || flick);
+  glideTo(go === G.dir > 0 ? 1 : 0);
+};
+$('chBody').addEventListener('pointerup', letGo); $('chBody').addEventListener('pointercancel', letGo);
+$('chBody').onclick = e => { const k = e.target.closest('[data-hero]')?.dataset.hero; if (k && !tome.turn && performance.now() - dropped > 80) { me.heroes[cfg.civ] = k; save(); go('setup'); } };
 let shown = 'french';
 function drawKingdoms() {
   drawSwipe('kFlags', shown, k => { shown = k; drawKingdoms(); });
