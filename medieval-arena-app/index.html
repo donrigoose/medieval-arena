@@ -802,6 +802,7 @@ MAP.src = 'battlefield.webp';
 // Soldiers: sprite sheets rendered in 3D (units/r.c). 16 directions down, 8 poses across: stand, 4 walking, 3 fighting.
 const SHEET = { archer: 88, spear: 116, knight: 148, banner: 120 }, PX = 2, SIZE = 1.28, FLAG_SIZE = 1.75, art = {}, TALL = { archer: 26, spear: 26, knight: 42 };
 for (const c in CIVS) for (const k in SHEET) { const im = new Image(); im.src = `units/${c}-${k}.webp`; im.decode?.().catch(() => {}); art[c + k] = im; }
+for (const c in CIVS) { const im = new Image(); im.src = `units/${c}-portraits.webp`; art[c + 'portraits'] = im; } // so the squad buttons are ready, also offline
 const still = team => team ? Math.PI / 2 : -Math.PI / 2, turn = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
 function pose(u, dt) {
   const moving = Math.hypot(u.vx || 0, u.vy || 0), since = g.t - (u.swing ?? -9), S = g.teams[u.team].squads[u.k]; u.look ??= still(u.team); u.step ??= u.id * 0.37;
