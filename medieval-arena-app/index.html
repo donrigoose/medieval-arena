@@ -104,7 +104,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px}dt{font-wei
 <style>
 h1,.title{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700}h1{font-size:36px}
 .bar{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center}.back{padding:0;width:44px;background:none;border-color:transparent}.back svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
-#home{position:absolute;inset:0;overflow:hidden;color:#fff;background:#1f2a18 url(units/title.webp) 50% 50%/cover;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+#home{position:absolute;inset:0;overflow:hidden;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
 #home>div{width:100%;display:grid;justify-items:center;padding:calc(26px + env(safe-area-inset-top,0px)) 20px 60px;background:linear-gradient(#10160ee8 0,#10160ec4 62%,#10160e00)}
 #home>div+div{padding:70px 20px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(#10160e00,#10160ecc 34%,#10160ef2)}
 #home h1{font-size:clamp(46px,13.5vw,68px);line-height:.95;text-align:center;text-shadow:0 2px 12px #000a}
@@ -131,12 +131,67 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
 #hist{list-style:none;margin:0;padding:0}#hist li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}#hist img{width:39px;height:26px;border-radius:3px;display:block;box-shadow:0 0 0 1px #0003}#hist small{display:block;font-size:14px;color:var(--mute)}
 
 </style>
+<style>
+/* The whole app is one book: a leather cover, and every screen is a parchment page in it. Only the battlefield is outside the book */
+@property --hole{syntax:"<percentage>";inherits:false;initial-value:-12%}
+:root{--panel:#efe1c0;--ink:#2a1a10;--mute:#6b5336;--line:#b3935a;--rub:#a3241c;--serif:Alegreya,"Alegreya Sans",Georgia,serif;--black:"Grenze Gotisch",Alegreya,serif}
+#app{background:#5a2015 url(units/leather.webp) 0 0/320px}#game{background:var(--deep)}
+.sheet,#home{inset:calc(6px + env(safe-area-inset-top,0px)) 11px calc(9px + env(safe-area-inset-bottom,0px)) 5px;border-radius:2px 5px 5px 2px;color:var(--ink);font-family:var(--serif);font-size:17px;
+ background:linear-gradient(90deg,#4a2a0c8c,#4a2a0c38 9px,#4a2a0c14 26px,#4a2a0c00 60px,#4a2a0c00 calc(100% - 26px),#8a5a1c2e),url(units/parchment.webp) 0 0/420px,#efe1c0;
+ box-shadow:1.5px 1px 0 #e6d5ab,2.5px 1px 0 #96794a,4px 2px 0 #e6d5ab,5px 2px 0 #96794a,6.5px 3px 0 #e6d5ab,7.5px 3px 0 #96794a,0 6px 14px #0008;transform-origin:0 50%}
+.sheet{padding:16px 18px 18px 22px;scrollbar-width:none}.sheet::-webkit-scrollbar{display:none}
+h1{color:var(--ink)}.sheet h1{font-size:clamp(29px,8.4vw,40px)}#result h1{font-size:clamp(50px,14vw,74px);color:var(--rub);text-align:center}#kingdoms,#kingdoms *{touch-action:pan-y}@media(min-width:620px){.sheet{grid-template-columns:minmax(0,540px)}}.leaf button{font-family:var(--black);font-size:23px}.sheet h2{font-family:var(--black);font-weight:700;font-size:22px;line-height:1.1;color:var(--rub)}
+.cap{display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin-right:.09em;vertical-align:-.04em;background:url(units/init-blue.webp) 0 0/100% 100%;color:#f6cf5a;font-family:var(--black);line-height:1;text-shadow:1.5px 0 #23160f,-1.5px 0 #23160f,0 1.5px #23160f,0 -1.5px #23160f,1.2px 1.2px #23160f,-1.2px -1.2px #23160f,1.2px -1.2px #23160f,-1.2px 1.2px #23160f}
+.bar::after{content:"";grid-column:1/-1;height:17px;background:url(units/vinebar.webp) 0 50%/255px 17px repeat-x}#chronicle .bar::after{display:none}
+.tale2{font-size:clamp(20px,5.4vw,25px);line-height:1.32}.tale2 .cap{float:left;width:3.5em;height:3.5em;font-size:1.25em;margin:4px 10px 2px 0}.tale2 .cap i{font:700 2.5em/1 var(--black)}.tale2 .rub{font-size:1.4em}
+button{border-color:#8d6c37;background:#fbf2d8;border-radius:5px}button[aria-pressed=true]{background:#7e261b;border-color:#4e130c;color:#fff3d6}
+button.go,#play{background:#1f4a97;color:#fff6dc;border:2.5px solid #d9a532;box-shadow:0 0 0 1.5px #23160f;font-family:var(--black);font-size:27px;font-weight:700;border-radius:4px}
+.card{background:#fff8e280;border:1.5px solid #a98850;border-radius:3px;box-shadow:inset 0 0 0 3px #efe1c0,inset 0 0 0 4px #a9885066}input{background:#fffaeb;font-family:var(--serif);border-color:#8d6c37}
+#start,#eSave{box-shadow:0 0 0 1.5px #23160f,0 0 0 10px #f0e2c4,0 34px 0 10px #f0e2c4}
+#eTop{--pt:16px;margin:-8px -18px 0 -22px;padding:10px 18px 12px 22px;background:linear-gradient(90deg,#4a2a0c8c,#4a2a0c38 9px,#4a2a0c00 60px),url(units/parchment.webp) 0 0/420px}
+.opts button[aria-pressed=true]{background:#f0c552;color:var(--ink);border-color:#4e130c}.nums b{font-family:var(--black);font-size:29px}.tag{font-family:"Alegreya Sans",sans-serif}
+dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15px}
+/* Title page */
+#home{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;justify-items:center;gap:0;padding:0 18px 12px 22px;overflow:hidden}
+#home>div,#home>div+div{padding:0;background:none}#home>#tabs{display:flex;justify-self:end;width:auto;margin:0 -6px 0 0;gap:5px;align-self:start;z-index:1}
+#home #tabs button{min-width:62px;min-height:82px;padding:10px 5px 20px;border:0;border-radius:0;font:700 14px/1.05 var(--serif);color:#fff3d6;align-content:start;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 13px),0 100%);background:linear-gradient(90deg,#0004,#fff2 25%,#0000 60%,#0003),#8f2419}#home #tabs button:nth-child(2){background:linear-gradient(90deg,#0004,#fff2 25%,#0000 60%,#0003),#2c6a45}#home #tabs #meTab{background:linear-gradient(90deg,#0004,#fff2 25%,#0000 60%,#0003),#1f4a97}
+#home h1{font-size:clamp(46px,14vw,84px);line-height:1;color:var(--ink);text-shadow:none;margin-top:2px;white-space:nowrap}#home p{opacity:1}#home .sub{margin:8px 0 10px;font-size:18px;font-style:italic;color:var(--rub)}
+#plate{position:relative;width:100%;height:100%;min-height:0;max-width:760px;overflow:hidden;border:clamp(18px,4.2vw,30px) solid;border-image:url(units/hero-charles.webp) 62 stretch}#plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 82%;display:block}
+#foot{display:grid;justify-items:center;margin-top:14px;width:100%}#home #play{font-size:33px;min-height:68px}#pvp{background:#fbf2d8;border:1.5px solid #8d6c37;font:700 20px/1.1 var(--serif)}#home #homeNote{margin-top:8px;font-size:15px;color:var(--mute)}
+@media(min-width:620px){#nav{grid-template-columns:1fr 1fr;width:min(640px,100%)}}
+@media(max-height:560px){#home{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:20px}#plate{grid-area:1/1/5/2;margin:12px 0;height:calc(100% - 12px)}#home>#tabs{grid-column:2}#home h1,#home .sub,#foot{grid-column:2}#home h1{font-size:44px}#foot{align-self:end}#nav{grid-template-columns:1fr;width:100%}#home #play{min-height:50px;font-size:27px}#pvp{min-height:46px}#home .sub{margin:4px 0}#foot{margin-top:4px}}
+#setup .bar::after{display:none}#setup{gap:11px}#setup .swipe{padding:6px 25%}@media(min-width:560px){#setup .swipe{padding:6px 32%}}
+/* Closed cover */
+#cover{position:absolute;inset:0;z-index:30;cursor:pointer;transform-origin:0 50%;display:grid;color:#efc65a;text-align:center;border:clamp(72px,21vw,130px) solid;border-image:url(units/cover-frame.webp) 128 stretch;background:linear-gradient(90deg,#0009,#0000 5%,#fff1 7%,#0004 9%,#0000 14%),url(units/leather.webp) 0 0/360px;background-origin:border-box;background-clip:border-box;box-shadow:10px 0 26px #000c}
+#cover>div{display:grid;align-content:center;justify-items:center;gap:10px;margin:0 -30px;min-height:0}#cover h1{color:#f3cf62;font-size:clamp(48px,14.5vw,104px);line-height:1;text-shadow:0 2px 0 #3a0f08,0 -1px 0 #fff0b0,0 4px 10px #0009}#cover img{width:min(56vw,300px,38vh);filter:drop-shadow(0 5px 9px #0009)}#cover p{margin:0;font:italic 700 21px/1.2 var(--serif)}#cover small{margin-top:12px;font:700 17px/1 var(--serif);color:#fff0c8;animation:glow 2.4s ease-in-out infinite}
+#cover>.corner{display:none}@keyframes glow{50%{opacity:.45}}
+#cover.opening{pointer-events:none;transition:transform 1.25s cubic-bezier(.45,.02,.35,1);transform:perspective(1900px) rotateY(-112deg)}
+@media(max-height:560px){#cover{border-width:70px}#cover>div{grid-template-columns:auto auto;column-gap:26px;margin:0}#cover img{grid-area:1/1/4/2;width:38vh}}
+/* A corner that lifts means this page can be turned */
+.corner{position:absolute;z-index:6;bottom:0;width:86px;height:86px;min-height:0;padding:0;border:0;border-radius:0;background:var(--curl) 0 0/100% 100% no-repeat;cursor:pointer}
+.corner.cr{right:0;transform-origin:100% 100%;animation:lift 4.5s ease-in-out infinite}.corner.cl{left:0;transform-origin:0 100%;transform:scaleX(-1);transform-origin:50% 100%;animation:liftl 4.5s ease-in-out infinite}
+@keyframes lift{0%,55%,100%{transform:scale(1)}72%{transform:scale(1.2)}84%{transform:scale(1.06)}}@keyframes liftl{0%,55%,100%{transform:scaleX(-1)}72%{transform:translateX(9px) scale(-1.2,1.2)}84%{transform:translateX(3px) scale(-1.06,1.06)}}
+#kPrev,#kNext{bottom:calc(9px + env(safe-area-inset-bottom,0px))}#kNext{right:11px}#kPrev{left:5px}#kingdoms{padding-bottom:96px}
+.leaf{padding-bottom:0}.leaf.l,.leaf.r{border-bottom:var(--fold,0) solid #0000;background-clip:border-box;background-origin:border-box}
+.kflag{display:block;width:min(100%,330px);margin:2px auto 10px;aspect-ratio:3/2;object-fit:cover;box-shadow:0 0 0 3px #23160f,0 0 0 8px #d9a532,0 0 0 10px #23160f}.kname{text-align:center;font:700 34px/1.05 var(--black);margin:20px 0 12px!important}
+#kBody .init2{float:left;width:2.6em;height:2.6em;margin:3px 8px 0 0}#kBody .init2 i,.tale2 .cap i{font-style:normal}#kBody .init2 i{font-size:1.9em}
+/* Battle page: opens like a hole burning through the parchment into history */
+#incipit{align-content:center;gap:24px;z-index:8}#incipit.burn{pointer-events:none;-webkit-mask:radial-gradient(circle at 50% 52%,#0000 var(--hole),#000 calc(var(--hole) + 9%));mask:radial-gradient(circle at 50% 52%,#0000 var(--hole),#000 calc(var(--hole) + 9%));animation:burn 1.1s ease-in forwards}@keyframes burn{to{--hole:110%}}
+#iFlags{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;text-align:center;font:700 30px/1 var(--black);color:var(--rub)}#iFlags img{width:100%;aspect-ratio:3/2;object-fit:cover;box-shadow:0 0 0 2px #23160f,0 0 0 6px #d9a532,0 0 0 8px #23160f}
+#board{position:absolute;inset:0;z-index:4;background:#5a2015 url(units/leather.webp) 0 0/320px}#board.gone{opacity:0;transition:opacity .5s}#shade{position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(90deg,#1d0d04,#1d0d0440 60%,#1d0d0400)}
+/* Battle controls bound in the same leather and gold */
+#bar{background:#4a1a10 url(units/leather.webp) 0 0/260px;box-shadow:0 -2px 0 #d9a532,0 -4px 0 #23160f}#bar button{background:#4b3216;border-color:#a9782a;border-radius:5px;box-shadow:0 0 0 1.5px #23160f}#bar button.on{border-color:#ffe07a;box-shadow:0 0 0 1.5px #23160f,0 0 9px 1px #ffd75e}
+#clock{background:url(units/parchment.webp) 0 0/300px;color:var(--ink);border:2px solid #a9782a;box-shadow:0 0 0 1.5px #23160f;font-family:var(--black);font-size:25px;line-height:1}#mini{border:2.5px solid #d9a532;box-shadow:0 0 0 1.5px #23160f;border-radius:2px}
+</style>
 <section id="home">
- <div><div id="tabs">
+ <div id="tabs">
   <button data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg>Shop</button>
   <button data-go="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.500-6.500s6.500 2.500 6.500 6.500M16 5a3.200 3.200 0 0 1 0 6.200M18 14c2.200.8 3.500 3 3.500 6"/></svg>Friends</button>
-  <button data-go="profile" id="meTab"></button></div><h1>Vanward</h1></div>
- <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 30</p></div>
+  <button data-go="profile" id="meTab"></button></div>
+ <h1 id="ttl"><span class="cap">V</span>anward</h1>
+ <p class="sub">Here begins the book of our battles</p>
+ <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 31</p></div>
 </section>
 <section id="profile" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Profile</h1></div><div id="pBody"></div>
@@ -159,7 +214,7 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
 </section>
 <section id="kingdoms" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="shop" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Kingdoms</h1></div>
- <div id="kFlags"></div><div id="kBody"></div>
+ <div id="kBody"></div>
 </section>
 <section id="setup" class="sheet" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Choose your army</h1></div>
@@ -173,12 +228,16 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
 <section id="chronicle" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="setup" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1 id="chTitle"></h1></div><div id="chBody"></div>
 </section>
+<section id="incipit" class="sheet over" hidden><p id="iText" class="tale2"></p><div id="iFlags"></div></section>
+<div id="board" hidden></div><div id="shade" hidden></div>
+<button class="corner cl" id="kPrev" hidden aria-label="Previous kingdom"></button><button class="corner cr" id="kNext" hidden aria-label="Next kingdom"></button>
+<div id="cover" role="button" tabindex="0" aria-label="Open the book"><div><h1>Vanward</h1><img src="units/cover-medal.webp" alt="" draggable="false"><p>The book of our battles</p><small>Tap to open</small></div><span class="corner cr"></span></div>
 <section id="pause" class="sheet over" hidden>
  <h1>Paused</h1>
  <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>To win</dt><dd>Destroy the enemy base. Troops sent there attack it once no enemy is close, and its health never comes back</dd><dt>Hero card</dt><dd>Tap when it is face up to use the ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>All</dt><dd>Everyone marches in formation at the slowest squad's speed, and breaks ranks to fight</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone. Both stop arrows</dd><dt>Drag</dt><dd>Scroll the map</dd></dl>
  <button class="go" id="resume">Resume</button><div class="two"><button id="speed">Test speed: 1x</button><button id="quit">Quit match</button></div>
 </section>
-<section id="result" class="sheet over" hidden><h1 id="rTitle"></h1><p id="rText"></p><p id="rStats"></p><button class="go" id="again">Play again</button><div class="two"><button id="change">Change army</button><button id="menu">Main menu</button></div></section>
+<section id="result" class="sheet over" hidden><h1 id="rTitle"></h1><p id="rText" class="tale2"></p><p id="rStats"></p><button class="go" id="again">Play again</button><div class="two"><button id="change">Change army</button><button id="menu">Main menu</button></div></section>
 </div>
 <script>
 // Combat rules. No drawing and no page access in this file, so a server can run it later.
@@ -815,7 +874,7 @@ function drawSwipe(id, now, pick) {
   el.dataset.now = now; for (const b of row.children) press(b, b.dataset.k === now); el.querySelector('.civname b').textContent = civName(now); [...el.querySelectorAll('.dots i')].forEach((d, i) => d.classList.toggle('on', WHEEL[i] === now));
 }
 // Bring the chosen kingdom to the middle when its page opens or the screen changes shape
-function centerSwipe() { for (const id of ['civs', 'kFlags']) { const el = $(id), row = el.firstElementChild; if (!row || el.closest('section').hidden) continue; row.scrollLeft += offCenter(row, row.children[HOME + WHEEL.indexOf(el.dataset.now)]); } }
+function centerSwipe() { for (const id of ['civs']) { const el = $(id), row = el.firstElementChild; if (!row || el.closest('section').hidden) continue; row.scrollLeft += offCenter(row, row.children[HOME + WHEEL.indexOf(el.dataset.now)]); } }
 let turning = 0; addEventListener('resize', () => { cancelAnimationFrame(turning); turning = requestAnimationFrame(centerSwipe); });
 
 const recallHero = () => { const mine = heroesOf(cfg.civ); cfg.hero = mine.includes(me.heroes[cfg.civ]) ? me.heroes[cfg.civ] : mine[0]; }; // each kingdom remembers its own hero
@@ -832,14 +891,39 @@ $('setup').addEventListener('click', e => {
   const d = e.target.closest('button')?.dataset; if (!d?.t) return;
   cfg.picks[+d.pick] = d.t; drawSetup();
 });
-const PAGES = ['home', 'profile', 'edit', 'friends', 'shop', 'kingdoms', 'setup', 'chronicle'], show = id => { for (const s of [...PAGES, 'pause', 'result']) $(s).hidden = s !== id; };
+const PAGES = ['home', 'profile', 'edit', 'friends', 'shop', 'kingdoms', 'setup', 'chronicle'], ALL = [...PAGES, 'incipit', 'pause', 'result'];
+const DEPTH = { home: 0, profile: 1, friends: 1, shop: 1, setup: 1, edit: 2, kingdoms: 2, chronicle: 2, pause: 2.5, result: 2.5, incipit: 3 }; // how far into the book each page is
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Turn a whole page around the spine. `top` is the page that moves: the old one going forward, the new one coming back
+let leafing = null;
+function leafOver(top, dir, done) {
+  leafing?.end(); const shade = $('shade'); top.style.zIndex = 7; top.inert = true; shade.hidden = false; let raf = 0, t = 0;
+  const L = leafing = {
+    set(v) { t = v; const q = dir > 0 ? v : 1 - v, a = q * 104; top.style.transform = `perspective(1500px) rotateY(${-a}deg) skewY(${-2.6 * Math.sin(q * Math.PI)}deg)`; top.style.filter = `brightness(${1 - 0.42 * q})`; shade.style.opacity = 0.5 * (1 - q) * Math.min(1, q * 6); },
+    end(ok = true) { cancelAnimationFrame(raf); if (leafing === L) leafing = null; top.style.transform = top.style.filter = top.style.zIndex = ''; top.inert = false; shade.hidden = true; done?.(ok); },
+    glide(to = 1, ms = 620) { const from = t, t0 = performance.now(), len = Math.max(120, ms * Math.abs(to - from)); const f = now => { const q = Math.min(1, Math.max(0, (now - t0) / len)); L.set(from + (to - from) * (from ? 1 - (1 - q) ** 2 : q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) ** 2)); if (q < 1) raf = requestAnimationFrame(f); else L.end(to === 1); }; raf = requestAnimationFrame(f); },
+  };
+  L.set(0); return L;
+}
+function show(id) {
+  leafing?.end(); const cur = ALL.find(s => !$(s).hidden); for (const s of ALL) $(s).hidden = s !== id; corners(); $('board').hidden = !id; $('board').classList.remove('gone');
+  if (!id || cur === id || calm() || id === 'pause' || (!cur && id !== 'result')) return;
+  const dir = cur ? (DEPTH[id] >= DEPTH[cur] ? 1 : -1) : -1, old = cur && $(cur); if (old) old.hidden = false;
+  const L = leafOver(dir > 0 ? old : $(id), dir, () => { if (old) old.hidden = true; corners(); }); L.glide(); corners();
+}
+// The curled corner is one drawing, used wherever a page can be turned
+document.documentElement.style.setProperty('--curl', `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="u" gradientUnits="userSpaceOnUse" x1="61" y1="61" x2="100" y2="100"><stop offset="0" stop-color="#3a1f08" stop-opacity=".78"/><stop offset=".45" stop-color="#3a1f08" stop-opacity=".28"/><stop offset="1" stop-color="#3a1f08" stop-opacity=".05"/></linearGradient><linearGradient id="f" gradientUnits="userSpaceOnUse" x1="34" y1="34" x2="61" y2="61"><stop offset="0" stop-color="#fff6dc"/><stop offset=".42" stop-color="#e9d6a8"/><stop offset=".72" stop-color="#fdf1d0"/><stop offset="1" stop-color="#b8965a"/></linearGradient><filter id="b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs><path d="M100 22L22 100H100Z" fill="#e8d6ab"/><path d="M100 22L22 100H100Z" fill="url(#u)"/><path d="M100 18C74 20 48 24 29 31C24 52 19 76 17 100L30 100L100 30Z" fill="#1d0d04" opacity=".62" filter="url(#b)"/><path d="M100 22C78 23 54 27 36 36C28 55 23 78 22 100Z" fill="url(#f)" stroke="#7d5c2a" stroke-width="1.300" stroke-linejoin="round"/></svg>')}")`);
+const corner = (d, what) => `<button class="corner ${d > 0 ? 'cr' : 'cl'}" data-turn="${d}" aria-label="${d > 0 ? 'Next' : 'Previous'} ${what}"></button>`;
+function corners() { const on = !$('kingdoms').hidden && !leafing; $('kPrev').hidden = $('kNext').hidden = !on; }
+// Page titles open with a painted letter
+const titled = (el, t) => { el.innerHTML = `<span class="cap">${t[0]}</span>${esc(t.slice(1))}`; };
 function openPage(id) { g = null; $('game').hidden = true; ({ home: drawHome, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, chronicle: drawChronicle, setup: () => { looking = cfg.civ; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
 const pageName = () => { const h = location.hash.slice(1); return h === 'army' ? 'setup' : h === 'battle' || PAGES.includes(h) ? h : 'home'; };
 const go = id => { const h = id === 'setup' ? 'army' : id; if (location.hash.slice(1) === h) route_(); else location.hash = h; };
 function route_() {
   const id = pageName();
   if (id === 'battle') { if (!g) go('home'); return; }
-  if (!me.name && id !== 'edit') return go('edit'); // first time: make a profile
+  clearTimeout(opening); if (!me.name && id !== 'edit') return go('edit'); // first time: make a profile
   if (g && !g.over) { location.hash = 'battle'; if (!paused) $('clock').click(); return; } // back during a match pauses it
   openPage(id);
 }
@@ -854,13 +938,32 @@ try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'ob
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 30'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 31'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
   english: { about: 'England fought under the red cross of Saint George, and its longbowmen were feared across Europe.', knight: 'Armored riders who hunt down archers.', archer: 'Their tall bows shoot farther and hit harder than ordinary ones.', spear: 'Shield and spear. The answer to a cavalry charge.' },
 };
 // Each story opens with the hero's name, whose first letter is the painted initial. Paintings: units/hero-*.webp and units/init-*.webp
+// Turning to the next kingdom: a copy of the page being left keeps the old picture while the real page moves on underneath
+function turnKingdom(d) {
+  leafing?.end(); const page = $('kingdoms'), old = page.cloneNode(true), was = shown, at = page.scrollTop, n = WHEEL.length; old.removeAttribute('id'); for (const e of old.querySelectorAll('[id]')) e.removeAttribute('id'); old.style.paddingBottom = '96px';
+  page.before(old); old.scrollTop = at; shown = WHEEL[(WHEEL.indexOf(shown) + d + n) % n]; drawKingdoms(); page.scrollTop = 0;
+  const L = leafOver(d > 0 ? old : page, d, ok => { old.remove(); if (!ok) { shown = was; drawKingdoms(); page.scrollTop = at; } corners(); }); corners(); return L;
+}
+$('kPrev').onclick = () => turnKingdom(-1).glide(1, calm() ? 1 : 620); $('kNext').onclick = () => turnKingdom(1).glide(1, calm() ? 1 : 620);
+{
+  let G = null; const page = $('kingdoms');
+  page.addEventListener('pointerdown', e => { if (e.isPrimary) G = { id: e.pointerId, x: e.clientX, y: e.clientY, L: null }; });
+  addEventListener('pointermove', e => {
+    if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x;
+    if (!G.L) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - G.y) * 1.2) return; G.dir = dx < 0 ? 1 : -1; G.x = e.clientX; G.lx = e.clientX; G.lt = e.timeStamp; G.v = 0; try { $('app').setPointerCapture(e.pointerId); } catch {} G.L = turnKingdom(G.dir); return; }
+    if (e.timeStamp > G.lt) { G.v = 0.6 * G.v + 0.4 * (e.clientX - G.lx) / (e.timeStamp - G.lt); G.lx = e.clientX; G.lt = e.timeStamp; }
+    G.t = Math.max(0, Math.min(1, -dx * G.dir / (innerWidth * 0.75))); if (leafing === G.L) G.L.set(G.t);
+  });
+  const up = e => { const q = G; if (!q || e.pointerId !== q.id) return; G = null; if (!q.L || leafing !== q.L) return; const flick = -q.v * q.dir; q.L.glide(e.type === 'pointerup' && flick > -0.35 && ((q.t || 0) > 0.33 || flick > 0.35) ? 1 : 0); };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+}
 const HERO_LORE = {
   charles: ['Charles VII', ' was mocked as a prince without a crown. Joan of Arc saw him crowned at Reims in 1429, and by 1453 he had driven the English from nearly all of France.'],
   joan: ['Joan of Arc', ', a farmer\'s daughter, said saints had told her to save France. Still in her teens, she helped break the siege of Orléans in 1429. Two years later she was burned at the stake.'],
@@ -882,10 +985,10 @@ function leaf(k, side) {
 }
 function drawChronicle() {
   recallHero(); cancelAnimationFrame(tome.glide); tome.turn = null; tome.list = heroesOf(cfg.civ); tome.open = tome.list.indexOf(cfg.hero);
-  const n = tome.list.length; $('chTitle').textContent = n > 1 ? 'Choose your hero' : 'Your hero'; layPages(); cancelAnimationFrame(tome.hint); if (n > 1) tome.hint = requestAnimationFrame(() => peek());
+  const n = tome.list.length; titled($('chTitle'), n > 1 ? 'Choose your hero' : 'Your hero'); layPages();
 }
 // Two leaves lying flat, both as tall as the longest page in the book
-const flat = (l, r) => `${leaf(tome.list[l], 'l')}${leaf(tome.list[r], 'r')}<u class="ul"></u><u class="ur"></u>`;
+const flat = (l, r) => `${leaf(tome.list[l], 'l')}${leaf(tome.list[r], 'r')}<u class="ul"></u><u class="ur"></u>${l === r && l > 0 ? corner(-1, 'hero') : ''}${l === r && r < tome.list.length - 1 ? corner(1, 'hero') : ''}`;
 function layPages() {
   $('chBody').innerHTML = `<div class="tome"><div class="pages">${flat(tome.open, tome.open)}</div></div>`;
   requestAnimationFrame(sizePages);
@@ -894,23 +997,12 @@ function sizePages() {
   const box = $('chBody').querySelector('.pages'), book = box?.parentElement; if (!box?.offsetWidth || tome.turn) return;
   // The book takes all the height under the title. On a wide screen it stays narrow enough for the paintings to keep their shape
   book.style.maxWidth = ''; const room = Math.max(430, $('chronicle').clientHeight - $('chBody').offsetTop - 30); book.style.maxWidth = room * 1.22 + 'px';
-  const w = box.offsetWidth / 2, tall = Math.min(room, w * 2.75); book.style.setProperty('--lw', w + 'px');
+  const w = box.offsetWidth / 2, tall = Math.min(room, w * 2.75); book.style.setProperty('--lw', w + 'px'); book.style.setProperty('--fold', tome.list.length > 1 ? '58px' : '0px');
   const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;inset:0;visibility:hidden'; probe.innerHTML = tome.list.map(k => leaf(k, 'r')).join(''); box.append(probe); for (const b of probe.children) b.style.height = 'auto';
   const longest = f => { book.style.setProperty('--fs', f + 'px'); return Math.max(...[...probe.children].map(b => b.offsetHeight)); };
   let f = Math.min(28, w / 10.4), need = longest(f); while (need > tall && f > 14.5) need = longest(f -= 0.5); // the largest lettering that fits the page
   probe.remove(); const high = Math.max(tall, need); box.style.height = high + 'px'; book.style.marginTop = Math.max(0, (room - high) * 0.4) + 'px';
 }
-// With no arrows on screen, the page lifts a little when the book opens to show that it turns
-function peek() {
-  if ($('chronicle').hidden || tome.turn || grab || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  const last = tome.open === tome.list.length - 1, from = last ? 1 : 0; let t0 = 0, T = null;
-  const tick = now => {
-    t0 ||= now + 450; if (now < t0) { if (!grab && !tome.turn && !$('chronicle').hidden) tome.glide = requestAnimationFrame(tick); return; }
-    if (!T) { lift(tome.open - (last ? 1 : 0), from); T = tome.turn; T.end = from; } if (tome.turn !== T) return;
-    const q = Math.min(1, (now - t0) / 950), up = 0.15 * Math.sin(q * Math.PI) ** 2; bend(last ? 1 - up : up); if (q < 1) tome.glide = requestAnimationFrame(tick); else land(from);
-  }; tome.glide = requestAnimationFrame(tick);
-}
-addEventListener('resize', () => { if (!$('chronicle').hidden) { cancelAnimationFrame(tome.glide); tome.turn = null; layPages(); } }); document.fonts?.ready.then(() => { if (!$('chronicle').hidden) sizePages(); });
 // Lift the leaf between hero a and hero a + 1. It is cut into strips, each hinged on the one before, so the page can bend
 const STRIPS = 10;
 function lift(a, t) {
@@ -955,15 +1047,15 @@ const letGo = e => {
 };
 $('chBody').addEventListener('pointerup', letGo); $('chBody').addEventListener('pointercancel', letGo);
 $('chBody').onclick = e => { const k = e.target.closest('[data-hero]')?.dataset.hero; if (k && performance.now() - dropped > 80) { me.heroes[cfg.civ] = k; save(); go('setup'); return; }
-  const side = !k && performance.now() - dropped > 80 && e.target.closest('.pages>.leaf'); if (side) turnBy(side.classList.contains('r') ? 1 : -1); }; // tapping a page turns it too
+  const side = !k && performance.now() - dropped > 80 && (e.target.closest('.pages>.corner') || e.target.closest('.pages>.leaf')); if (side) turnBy(+side.dataset.turn || (side.classList.contains('r') ? 1 : -1)); }; // tapping a page turns it too
 let shown = 'french';
 function drawKingdoms() {
-  drawSwipe('kFlags', shown, k => { shown = k; drawKingdoms(); });
-  if (!CIVS[shown]) { $('kBody').innerHTML = '<p class="soonText" style="margin-top:14px">Coming soon</p>'; return; }
+  const plate = `<img class="kflag" src="${FLAGS[shown]}" alt="" draggable="false"><p class="kname">${civName(shown)}</p>`;
+  if (!CIVS[shown]) { $('kBody').innerHTML = plate + '<p class="soonText" style="margin-top:14px">Coming soon</p>'; return; }
   const c = CIVS[shown], L = LORE[shown], S = Object.fromEntries(TYPES.map(t => [t, statsFor(shown, t)])), name = t => unitName(shown, t), top = { hp: 110, dmg: 12, speed: 100, range: 185 };
   const bar = (n, v, m) => `<span>${n}</span><u style="--w:${Math.min(100, v / m * 100)}%;--c:${KINGDOM[shown]}"></u>`, beats = { archer: 'spear', spear: 'knight', knight: 'archer' };
   const list = heroesOf(shown);
-  $('kBody').innerHTML = `<p style="margin:0 0 12px">${L.about}</p><div class="card"><h2>Kingdom bonus</h2><p>${c.note}</p></div>
+  $('kBody').innerHTML = plate + `<p style="margin:0 0 12px;font-size:19px"><span class="cap init2"><i>${L.about[0]}</i></span>${L.about.slice(1)}</p><div class="card"><h2>Kingdom bonus</h2><p>${c.note}</p></div>
    <h2 style="margin:18px 0 8px">Hero${list.length > 1 ? 'es' : ''}</h2>${list.map(k => book(k)).join('')}
    <h2 style="margin-top:18px">Troops</h2>` + TYPES.map((t, i) => `<div class="card unit"><i style="background-image:url(units/${shown}-cards.webp);background-position:${i * 50}% 0"></i><div><b>${name(t)}</b><p>${L[t]}</p><p>Strong against ${UNITS[beats[t]].name.toLowerCase()}, weak against ${UNITS[COUNTER[t]].name.toLowerCase()}. ${squadSize(t)} in a squad.</p><div class="st">${bar('Health', S[t].hp, top.hp)}${bar('Damage', S[t].dmg, top.dmg)}${bar('Speed', S[t].speed, top.speed)}${bar('Range', S[t].range, top.range)}</div></div></div>`).join('');
 }
@@ -1056,9 +1148,22 @@ function start() {
   sel = [0]; forts = []; paused = false; acc = 0; fx = []; pings = []; shownOver = false; editing = null; alarm = 0; told = towerNews = false; cam = { x: F.w / 2, y: F.h - 420 };
   hints = [[0, 'Tap to attack. Double-tap to move without fighting.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.'], [21, 'The card is your hero. It turns face up when the ability is ready.'], [28, `The left site is easiest for you to defend. The right is the enemy's.`], [36, `Archers and spearmen can cut through the woods. ${unitName(cfg.civ, 'knight')} can't.`]];
   { const id = g.teams[0].hero.id; $('hero').className = 'wait'; $('hero').innerHTML = `<span class="card"><span class="fc up" style="background-image:url(units/hero-${id}.webp)"><b></b></span><span class="fc bk" style="background-image:url(units/back-${cfg.civ}.webp)"><b></b></span></span>`; $('hero').style.setProperty('--hc', HERO_COL[id]); }
-  clearPending(); show(null); if (location.hash !== '#battle') location.hash = 'battle'; $('types').hidden = true; $('game').hidden = false; fit(); bar();
+  clearPending(); if (location.hash !== '#battle') location.hash = 'battle'; $('types').hidden = true; $('game').hidden = false; fit(); bar();
 }
-$('start').onclick = $('again').onclick = start;
+// The battle opens out of the book: a page that names the two sides, which then burns away to the field
+let opening = 0;
+function incipit() {
+  start(); const f = g.teams[1].civ; paused = true;
+  $('iText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere begins the battle</span> between the ${CIVS[cfg.civ].name}, led by ${esc(me.name)} with ${HEROES[cfg.hero].name}, and the ${CIVS[f].name}.`;
+  $('iFlags').innerHTML = `<img src="${FLAGS[cfg.civ]}" alt=""><span>against</span><img src="${FLAGS[f]}" alt="">`; $('incipit').classList.remove('burn'); show('incipit');
+  clearTimeout(opening); opening = setTimeout(enterBattle, calm() ? 1800 : 3300);
+}
+function enterBattle() {
+  clearTimeout(opening); const p = $('incipit'); if (p.hidden || p.classList.contains('burn')) return; leafing?.end(); p.classList.add('burn'); $('board').classList.add('gone');
+  opening = setTimeout(() => { p.hidden = true; p.classList.remove('burn'); $('board').hidden = true; }, calm() ? 0 : 1100); paused = false;
+}
+$('incipit').onclick = enterBattle;
+$('start').onclick = $('again').onclick = incipit;
 $('change').onclick = () => { g = null; go('setup'); };
 $('menu').onclick = $('quit').onclick = () => { g = null; go('home'); };
 $('clock').onclick = () => { if (g && !g.over) { paused = true; show('pause'); } };
@@ -1292,7 +1397,7 @@ MAP.src = 'battlefield.webp';
 const SHEET = { archer: 96, spear: 140, knight: 148 }, PX = 2, SIZE = { archer: 1.42, spear: 1.42, knight: 1.32 }, art = {}, TALL = { archer: 29, spear: 29, knight: 43 };
 for (const c in CIVS) for (const k in SHEET) { const im = new Image(); im.src = `units/${c}-${k}.webp`; im.decode?.().catch(() => {}); art[c + k] = im; }
 for (const c in CIVS) { const im = new Image(); im.src = `units/${c}-cards.webp`; art[c + 'cards'] = im; }
-for (const f of ['icons', 'title', 'towers', 'flags', 'canopy', ...Object.keys(CIVS).map(c => 'back-' + c)]) { const im = new Image(); im.src = `units/${f}.webp`; art[f] = im; } // loaded up front, so menus work offline
+for (const f of ['icons', 'battle', 'cover-frame', 'cover-medal', 'vinebar', 'parchment', 'leather', 'init-blue', 'towers', 'flags', 'canopy', ...Object.keys(CIVS).map(c => 'back-' + c)]) { const im = new Image(); im.src = `units/${f}.webp`; art[f] = im; } // loaded up front, so menus work offline
 for (const k in HEROES) for (const f of ['hero', 'init', 'tall']) { const im = new Image(); im.src = `units/${f}-${k}.webp`; art[f + '-' + k] = im; }
 for (const k in COMING) { const im = new Image(); im.src = FLAGS[k]; art[k + 'flag'] = im; }
 const still = team => team ? Math.PI / 2 : -Math.PI / 2, turn = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
@@ -1393,10 +1498,11 @@ function status() {
 }
 function finish() {
   shownOver = true; closeTypes(); const { winner: w, reason, t } = g.over;
-  $('rTitle').textContent = w === 0 ? 'Victory' : w === 1 ? 'Defeat' : 'Draw';
-  $('rText').textContent = { base: w ? 'The enemy destroyed your base.' : 'You destroyed the enemy base.', health: `Time ran out with sites even. ${w ? 'The enemy\'s' : 'Your'} base had more health left.`, zones: `Time ran out. ${w ? 'The enemy' : 'You'} held more sites.`, army: `Time ran out. ${w ? 'The enemy' : 'You'} had the larger army left.`, draw: 'Time ran out with sites and armies even.' }[reason];
+  $('rTitle').textContent = w === 0 ? 'Victory' : w === 1 ? 'Defeat' : 'Draw'; const min = Math.floor(t / 60), sec = Math.floor(t % 60), long = [min && plural(min, 'minute'), sec && plural(sec, 'second')].filter(Boolean).join(' and ');
+  const how = { base: w ? 'the enemy destroyed our base' : 'we destroyed the enemy base', health: `time ran out with the sites even, and ${w ? 'the enemy base' : 'our base'} had more health left`, zones: `time ran out, and ${w ? 'the enemy' : 'we'} held more sites`, army: `time ran out, and ${w ? 'the enemy' : 'our side'} had the larger army left`, draw: 'time ran out with sites and armies even' }[reason];
+  $('rText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere ends the battle</span> of ${esc(me.name)} and the ${CIVS[cfg.civ].name} against the ${CIVS[g.teams[1].civ].name}. After ${long}, ${how}.`;
   me.games.push({ t: Date.now(), mode: 'ai', civ: cfg.civ, r: w === 0 ? 1 : w === 1 ? 0 : 0.5, len: Math.round(t), kills: g.teams[0].killed, lost: g.teams[0].lost }); if (me.games.length > 500) me.games.shift(); save();
-  $('rStats').textContent = `Match length ${mmss(t)}. You defeated ${g.teams[0].killed} soldiers and lost ${g.teams[0].lost}.`; show('result');
+  $('rStats').textContent = `We defeated ${plural(g.teams[0].killed, 'soldier')} and lost ${g.teams[0].lost}.`; show('result');
 }
 let tickAt = 0, frameDt = 0;
 function frame(now) {
@@ -1420,6 +1526,11 @@ function frame(now) {
   }
   draw(now); if (now > tickAt) { tickAt = now + 150; bar(); heroButton(); status(); }
   if (g.over && !shownOver) finish();
+}
+for (const h of document.querySelectorAll('.bar h1,#eNew,#pause h1')) if (h.textContent) titled(h, h.textContent);
+{
+  const c = $('cover'), open = () => { if (c.classList.contains('opening')) return; c.classList.add('opening'); setTimeout(() => { c.remove(); }, calm() ? 0 : 1300); }; let x = null;
+  c.onclick = open; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') open(); }; c.addEventListener('pointerdown', e => { x = e.clientX; }); c.addEventListener('pointermove', e => { if (x !== null && x - e.clientX > 40) open(); });
 }
 route_(); requestAnimationFrame(frame);
 }
