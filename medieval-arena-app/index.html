@@ -136,7 +136,7 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
   <button data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg>Shop</button>
   <button data-go="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.500-6.500s6.500 2.500 6.500 6.500M16 5a3.200 3.200 0 0 1 0 6.200M18 14c2.200.8 3.500 3 3.500 6"/></svg>Friends</button>
   <button data-go="profile" id="meTab"></button></div><h1>Vanward</h1></div>
- <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 29</p></div>
+ <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 30</p></div>
 </section>
 <section id="profile" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Profile</h1></div><div id="pBody"></div>
@@ -854,7 +854,7 @@ try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'ob
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 29'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 30'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
@@ -1246,6 +1246,7 @@ function ring(c, p, r, prog, col, w = 10) { c.beginPath(); c.arc(p.x, p.y, r, -M
 function towerAt(p, col, s) { cx.fillStyle = '#0003'; cx.fillRect(p.x - s + 6, p.y - s + 6, s * 2, s * 2); cx.fillStyle = '#d8d2c0'; cx.fillRect(p.x - s, p.y - s, s * 2, s * 2); cx.fillStyle = col; cx.fillRect(p.x - s + 6, p.y - s + 6, s * 2 - 12, s * 2 - 12); }
 function flag(c, p, s) { c.fillStyle = '#14190f'; c.fillRect(p.x - s * 0.08, p.y - s * 1.5, s * 0.16, s * 1.5); c.beginPath(); c.moveTo(p.x + s * 0.08, p.y - s * 1.5); c.lineTo(p.x + s * 1.1, p.y - s * 1.15); c.lineTo(p.x + s * 0.08, p.y - s * 0.8); c.closePath(); c.fillStyle = '#ffd75e'; c.fill(); c.lineWidth = s * 0.08; c.strokeStyle = '#14190f'; c.stroke(); }
 function label(t, x, y, px = 14, col = '#fff') { cx.font = `800 ${px / scale}px "Alegreya Sans",sans-serif`; cx.textAlign = 'center'; cx.lineWidth = 3.5 / scale; cx.strokeStyle = '#1c2618'; cx.lineJoin = 'round'; cx.strokeText(t, x, y); cx.fillStyle = col; cx.fillText(t, x, y); }
+const BAR_TOP = -30, BAR_LOW = F.h + 28; // base names and health sit over the trees at each end, never over ground where troops fight
 function draw(now) {
   const k = scale * dpr, home = spawnPoint(g, 0);
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#1f2a18'; cx.fillRect(0, 0, cv.width, cv.height);
@@ -1274,9 +1275,9 @@ function draw(now) {
   for (const z of g.zones) if (!canSee(g, 0, z)) label(z.name, z.x, z.y + RULES.zoneRadius + 34);
   const chosen = g.teams[0].spawnPref; if (chosen !== null && chosen >= 0 && home === g.teams[0].base) label('Respawn blocked', g.zones[chosen].x, g.zones[chosen].y - 112, 14, '#ff9d8f');
   const weak = i => { const s = towerStrength(g, i); return s === 0 ? ': tower off' : s < 1 ? ': tower at half' : ''; };
-  label('Enemy base' + weak(1), F.w / 2, g.teams[1].base.y + RULES.baseRadius + 34); label('Your base' + weak(0), F.w / 2, g.teams[0].base.y + RULES.baseRadius + 40);
+  label('Enemy base' + weak(1), F.w / 2, BAR_TOP - 9); label('Your base' + weak(0), F.w / 2, BAR_LOW - 9);
   for (const T of g.teams) { // health bars, always visible. The pale part shows what was just lost
-    const b = T.base, q = b.hp / RULES.baseHealth, w = 190, x = b.x - w / 2, y = b.y + RULES.baseRadius + (T.i ? 46 : 52); b.shown = Math.max(q, (b.shown ?? 1) - frameDt * 0.12);
+    const b = T.base, q = b.hp / RULES.baseHealth, w = 190, x = b.x - w / 2, y = T.i ? BAR_TOP : BAR_LOW; b.shown = Math.max(q, (b.shown ?? 1) - frameDt * 0.12);
     cx.fillStyle = '#14190f'; cx.fillRect(x - 4, y - 4, w + 8, 24); cx.fillStyle = '#4a4438'; cx.fillRect(x, y, w, 16); cx.fillStyle = '#fff0c0'; cx.fillRect(x, y, w * b.shown, 16);
     cx.fillStyle = q > 0.5 ? '#58b04a' : q > 0.25 ? '#e5a52c' : '#d8392b'; cx.fillRect(x, y, w * q, 16); cx.fillStyle = '#ffffff30'; cx.fillRect(x, y, w * q, 5); label(Math.ceil(b.hp), b.x, y + 13, 13);
   }
@@ -1370,7 +1371,7 @@ function drawMini(home) {
   for (const o of TERRAIN) { mx.fillStyle = o.kind === 'cliff' ? '#c9c1ad' : '#2f4522'; mx.fillRect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0); }
   paintFog(mf, mfog.width, mfog.height, ms, 0, 0, 0.55); mx.drawImage(mfog, 0, 0, F.w, F.h);
   for (const z of g.zones) { mx.beginPath(); mx.arc(z.x, z.y, 125, 0, 7); mx.fillStyle = z.owner === null ? '#d8c893' : COL[z.owner]; mx.fill(); if (z.owner === 0 && (z.contested || z.progress < 1)) ring(mx, z, 180, 1, '#ffb03a', 50); }
-  for (const T of g.teams) { mx.fillStyle = COL[T.i]; mx.fillRect(T.base.x - 130, T.base.y - 95, 260, 190); const y = T.base.y + (T.i ? 115 : -165); mx.fillStyle = '#14190f'; mx.fillRect(T.base.x - 220, y, 440, 50); mx.fillStyle = T.base.hp > RULES.baseHealth / 2 ? '#6fd05c' : T.base.hp > RULES.baseHealth / 4 ? '#ffb03a' : '#ff5a4a'; mx.fillRect(T.base.x - 210, y + 8, 420 * T.base.hp / RULES.baseHealth, 34); }
+  for (const T of g.teams) { mx.fillStyle = COL[T.i]; mx.fillRect(T.base.x - 130, T.base.y - 95, 260, 190); const y = T.base.y + (T.i ? -158 : 108); mx.fillStyle = '#14190f'; mx.fillRect(T.base.x - 220, y, 440, 50); mx.fillStyle = T.base.hp > RULES.baseHealth / 2 ? '#6fd05c' : T.base.hp > RULES.baseHealth / 4 ? '#ffb03a' : '#ff5a4a'; mx.fillRect(T.base.x - 210, y + 8, 420 * T.base.hp / RULES.baseHealth, 34); }
   const dot = (c, col, r) => { mx.beginPath(); mx.arc(c.x, c.y, r, 0, 7); mx.fillStyle = col; mx.fill(); mx.lineWidth = 16; mx.strokeStyle = '#14190f'; mx.stroke(); };
   for (const s of g.teams[1].squads) { const c = s.state === 'alive' && seenCenter(g, s); if (c) dot(c, COL[1], 58); }
   for (const s of g.teams[0].squads) { const c = s.state === 'alive' && center(g, s); if (c) dot(c, sel.includes(s.k) ? '#ffd75e' : '#fff', 58); }
