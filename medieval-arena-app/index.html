@@ -143,6 +143,7 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
 h1{color:var(--ink)}.sheet h1{font-size:clamp(29px,8.4vw,40px)}#result h1{font-size:clamp(50px,14vw,74px);color:var(--rub);text-align:center}#kingdoms,#kingdoms *{touch-action:pan-y}@media(min-width:620px){.sheet{grid-template-columns:minmax(0,540px)}}.leaf button{font-family:var(--black);font-size:23px}.sheet h2{font-family:var(--black);font-weight:700;font-size:22px;line-height:1.1;color:var(--rub)}
 .cap{display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin-right:.09em;vertical-align:-.04em;background:url(units/init-blue.webp) 0 0/100% 100%;color:#f6cf5a;font-family:var(--black);line-height:1;text-shadow:1.5px 0 #23160f,-1.5px 0 #23160f,0 1.5px #23160f,0 -1.5px #23160f,1.2px 1.2px #23160f,-1.2px -1.2px #23160f,1.2px -1.2px #23160f,-1.2px 1.2px #23160f}
 .bar::after{content:"";grid-column:1/-1;height:17px;background:url(units/vinebar.webp) 0 50%/255px 17px repeat-x}#chronicle .bar::after{display:none}
+.cap i,.init2 i,#count i{display:block;font-style:normal}
 .tale2{font-size:clamp(20px,5.4vw,25px);line-height:1.32}.tale2 .cap{float:left;width:3.5em;height:3.5em;font-size:1.25em;margin:4px 10px 2px 0}.tale2 .cap i{font:700 2.5em/1 var(--black)}.tale2 .rub{font-size:1.4em}
 button{border-color:#8d6c37;background:#fbf2d8;border-radius:5px}button[aria-pressed=true]{background:#7e261b;border-color:#4e130c;color:#fff3d6}
 button.go,#play{background:#1f4a97;color:#fff6dc;border:2.5px solid #d9a532;box-shadow:0 0 0 1.5px #23160f;font-family:var(--black);font-size:27px;font-weight:700;border-radius:4px}
@@ -198,10 +199,10 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
   <button data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg>Shop</button>
   <button data-go="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.500-6.500s6.500 2.500 6.500 6.500M16 5a3.200 3.200 0 0 1 0 6.200M18 14c2.200.8 3.500 3 3.500 6"/></svg>Friends</button>
   <button data-go="profile" id="meTab"></button></div>
- <h1 id="ttl"><span class="cap">V</span>anward</h1>
+ <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 32</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 33</p></div>
 </section>
 <section id="profile" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Profile</h1></div><div id="pBody"></div>
@@ -925,7 +926,16 @@ document.documentElement.style.setProperty('--curl', `url("data:image/svg+xml,${
 const corner = (d, what) => `<button class="corner ${d > 0 ? 'cr' : 'cl'}" data-turn="${d}" aria-label="${d > 0 ? 'Next' : 'Previous'} ${what}"></button>`;
 function corners() { const on = !$('kingdoms').hidden && !leafing; $('kPrev').hidden = $('kNext').hidden = !on; }
 // Page titles open with a painted letter
-const titled = (el, t) => { el.innerHTML = `<span class="cap">${t[0]}</span>${esc(t.slice(1))}`; };
+// Letters rarely sit in the middle of their own line, so measure the ink and nudge each one to the centre of its square
+const inkPen = document.createElement('canvas').getContext('2d');
+function plumb(el = document) {
+  for (const i of el.querySelectorAll('.cap i,.init2 i,#count i')) {
+    const c = getComputedStyle(i), px = parseFloat(c.fontSize); if (!px) continue; inkPen.font = `${c.fontWeight} 100px ${c.fontFamily}`; const m = inkPen.measureText(i.textContent); if (m.fontBoundingBoxAscent === undefined) continue;
+    i.style.transform = `translate(${((m.width - m.actualBoundingBoxRight + m.actualBoundingBoxLeft) / 200).toFixed(3)}em,${((m.actualBoundingBoxAscent - m.actualBoundingBoxDescent - m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) / 200).toFixed(3)}em)`;
+  }
+}
+const titled = (el, t) => { el.innerHTML = `<span class="cap"><i>${t[0]}</i></span>${esc(t.slice(1))}`; plumb(el); };
+document.fonts?.ready.then(() => plumb()); addEventListener('load', () => plumb());
 function openPage(id) { g = null; $('game').hidden = true; ({ home: drawHome, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, chronicle: drawChronicle, setup: () => { looking = cfg.civ; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
 const pageName = () => { const h = location.hash.slice(1); return h === 'army' ? 'setup' : h === 'battle' || PAGES.includes(h) ? h : 'home'; };
 const go = id => { const h = id === 'setup' ? 'army' : id; if (location.hash.slice(1) === h) route_(); else location.hash = h; };
@@ -947,7 +957,7 @@ try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'ob
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 32'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 33'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
@@ -1069,6 +1079,7 @@ function drawKingdoms() {
   $('kBody').innerHTML = plate + `<p style="margin:0 0 12px;font-size:19px"><span class="cap init2"><i>${L.about[0]}</i></span>${L.about.slice(1)}</p><div class="card"><h2>Kingdom bonus</h2><p>${c.note}</p></div>
    <h2 style="margin:18px 0 8px">Hero${list.length > 1 ? 'es' : ''}</h2>${list.map(k => book(k)).join('')}
    <h2 style="margin-top:18px">Troops</h2>` + TYPES.map((t, i) => `<div class="card unit"><i style="background-image:url(units/${shown}-cards.webp);background-position:${i * 50}% 0"></i><div><b>${name(t)}</b><p>${L[t]}</p><p>Strong against ${UNITS[beats[t]].name.toLowerCase()}, weak against ${UNITS[COUNTER[t]].name.toLowerCase()}. ${squadSize(t)} in a squad.</p><div class="st">${bar('Health', S[t].hp, top.hp)}${bar('Damage', S[t].dmg, top.dmg)}${bar('Speed', S[t].speed, top.speed)}${bar('Range', S[t].range, top.range)}</div></div></div>`).join('');
+  plumb($('kBody'));
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -1156,7 +1167,7 @@ function start() {
   g = createGame({ civs: [cfg.civ, foe], heroes: [cfg.hero, foeHero], picks: [cfg.picks, [0, 1, 2, 3, 4, 5].map(rp)], seed: Math.floor(Math.random() * 1e9) });
   COL[0] = KINGDOM[cfg.civ]; COL[1] = KINGDOM[foe]; $('game').style.setProperty('--you', COL[0]); barKey = '';
   bot = createBot(1, cfg.bot, Math.floor(Math.random() * 1e9));
-  sel = [0]; forts = []; paused = false; acc = 0; fx = []; pings = []; shownOver = false; editing = null; alarm = 0; told = towerNews = false; cam = { x: F.w / 2, y: F.h - 420 };
+  sel = [0]; forts = []; paused = false; acc = 0; fx = []; pings = []; shownOver = false; editing = null; alarm = 0; litter = []; glide.x = glide.y = 0; told = towerNews = false; cam = { x: F.w / 2, y: F.h - 420 };
   hints = [[0, 'Tap to attack. Double-tap to move without fighting.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.'], [21, 'The card is your hero. It turns face up when the ability is ready.'], [28, `The left site is easiest for you to defend. The right is the enemy's.`], [36, `Archers and spearmen can cut through the woods. ${unitName(cfg.civ, 'knight')} can't.`]];
   { const id = g.teams[0].hero.id; $('hero').className = 'wait'; $('hero').innerHTML = `<span class="card"><span class="fc up" style="background-image:url(units/hero-${id}.webp)"><b></b></span><span class="fc bk" style="background-image:url(units/back-${cfg.civ}.webp)"><b></b></span></span>`; $('hero').style.setProperty('--hc', HERO_COL[id]); }
   clearPending(); if (location.hash !== '#battle') location.hash = 'battle'; $('types').hidden = true; $('game').hidden = false; fit(); bar();
@@ -1166,7 +1177,7 @@ let opening = 0, counting = 0;
 function incipit() {
   start(); const f = g.teams[1].civ; paused = true;
   $('iText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere begins the battle</span> between the ${CIVS[cfg.civ].name}, led by ${esc(me.name)} with ${HEROES[cfg.hero].name}, and the ${CIVS[f].name}.`;
-  $('iFlags').innerHTML = `<img src="${FLAGS[cfg.civ]}" alt=""><span>against</span><img src="${FLAGS[f]}" alt="">`; $('incipit').classList.remove('burn'); show('incipit');
+  plumb($('iText')); $('iFlags').innerHTML = `<img src="${FLAGS[cfg.civ]}" alt=""><span>against</span><img src="${FLAGS[f]}" alt="">`; $('incipit').classList.remove('burn'); show('incipit');
   clearTimeout(opening); $('count').hidden = true; opening = setTimeout(enterBattle, 3000);
 }
 function enterBattle() {
@@ -1177,7 +1188,7 @@ function enterBattle() {
 function countdown(n) {
   if (!g || g.over || !paused) return; const c = $('count'); clearTimeout(counting);
   if (!n) { c.hidden = true; c.innerHTML = ''; paused = false; navigator.vibrate?.(60); return; }
-  c.hidden = false; c.innerHTML = `<b class="${n === 2 ? 'red' : ''}">${n}</b>`; counting = setTimeout(() => countdown(n - 1), 1000);
+  c.hidden = false; c.innerHTML = `<b class="${n === 2 ? 'red' : ''}"><i>${n}</i></b>`; plumb(c); counting = setTimeout(() => countdown(n - 1), 1000);
 }
 $('start').onclick = $('again').onclick = incipit;
 $('change').onclick = () => { g = null; go('setup'); };
@@ -1254,7 +1265,7 @@ const endSwipe = e => {
   if (s.held && e.type === 'pointerup') { const b = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('#typeRow button'); if (b) pickType(b.dataset.t); } // hold, slide up, let go
   if (e.type === 'pointercancel' || s.many || s.held || !g) return;
   if (!alive(s.k)) openTypes(s.k); // a squad waiting to return: choose what it comes back as
-  else if (s.was) { const c = center(g, g.teams[0].squads[s.k]); cam = { x: c.x, y: c.y }; clampCam(); }
+  else if (s.was) { const c = center(g, g.teams[0].squads[s.k]); cam = { x: c.x, y: c.y }; glide.x = glide.y = 0; clampCam(); }
 };
 $('bar').addEventListener('pointerup', endSwipe); $('bar').addEventListener('pointercancel', endSwipe);
 
@@ -1310,8 +1321,14 @@ function holdAt(x, y) {
   say(spawnPoint(g, 0) === (site.id < 0 ? g.teams[0].base : site) ? `Squads now respawn at ${name}.` : 'This site is contested. Squads respawn at your base until it is clear.');
 }
 const fingers = new Map(); let dragged = false, hold = 0;
+// The map moves farther than the finger does, and a flick keeps it gliding
+const PAN = 1.7, GLIDE = 4.2, glide = { x: 0, y: 0, trail: [] };
+function drift(dt) {
+  if (fingers.size || !(glide.x || glide.y)) return; const k = (1 - Math.exp(-GLIDE * dt)) / GLIDE, x = cam.x, y = cam.y; cam.x += glide.x * k; cam.y += glide.y * k; clampCam();
+  const f = Math.exp(-GLIDE * dt); glide.x *= cam.x === x ? 0 : f; glide.y *= cam.y === y ? 0 : f; if (Math.hypot(glide.x, glide.y) < 12) glide.x = glide.y = 0;
+}
 cv.addEventListener('pointerdown', e => {
-  if (!fingers.size) dragged = false;
+  if (!fingers.size) dragged = false; glide.x = glide.y = 0; glide.trail = [];
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }); clearTimeout(hold);
   try { cv.setPointerCapture(e.pointerId); } catch {}
   if (fingers.size > 1) dragged = true;
@@ -1322,13 +1339,15 @@ cv.addEventListener('pointermove', e => {
   const f = fingers.get(e.pointerId); if (!f || dragged === 'held') return;
   if (Math.hypot(e.clientX - f.sx, e.clientY - f.sy) > 10) { if (!dragged) flush(); dragged = true; clearTimeout(hold); }
   if (!dragged) return;
-  cam.x -= (e.clientX - f.x) / scale / fingers.size; cam.y -= (e.clientY - f.y) / scale / fingers.size; f.x = e.clientX; f.y = e.clientY;
-  clampCam();
+  const k = PAN / scale / fingers.size; cam.x -= (e.clientX - f.x) * k; cam.y -= (e.clientY - f.y) * k; f.x = e.clientX; f.y = e.clientY;
+  clampCam(); glide.trail.push([e.timeStamp, e.clientX, e.clientY]); while (e.timeStamp - glide.trail[0][0] > 90) glide.trail.shift();
 });
-cv.addEventListener('pointerup', e => { clearTimeout(hold); const had = fingers.delete(e.pointerId); if (had && !dragged && !fingers.size) tap(e.clientX, e.clientY); });
+cv.addEventListener('pointerup', e => { clearTimeout(hold); const had = fingers.delete(e.pointerId);
+  if (had && dragged === true && !fingers.size && glide.trail.length > 1 && !calm()) { const a = glide.trail[0], b = glide.trail.at(-1), t = Math.max(16, b[0] - a[0]) / 1000; if (e.timeStamp - b[0] < 80) { const x = (a[1] - b[1]) / t * PAN / scale, y = (a[2] - b[2]) / t * PAN / scale, v = Math.hypot(x, y), q = v < 150 ? 0 : Math.min(1, 3600 / v); glide.x = x * q; glide.y = y * q; } }
+  if (had && !dragged && !fingers.size) tap(e.clientX, e.clientY); });
 cv.addEventListener('pointercancel', e => { flush(); clearTimeout(hold); fingers.delete(e.pointerId); });
 const mini = $('mini'), mx = mini.getContext('2d');
-const lookMini = e => { const r = mini.getBoundingClientRect(); cam = { x: (e.clientX - r.left) / r.width * F.w, y: (e.clientY - r.top) / r.height * F.h }; clampCam(); };
+const lookMini = e => { glide.x = glide.y = 0; const r = mini.getBoundingClientRect(); cam = { x: (e.clientX - r.left) / r.width * F.w, y: (e.clientY - r.top) / r.height * F.h }; clampCam(); };
 mini.addEventListener('pointerdown', e => { try { mini.setPointerCapture(e.pointerId); } catch {} lookMini(e); });
 mini.addEventListener('pointermove', e => { if (e.buttons) lookMini(e); });
 
@@ -1413,7 +1432,7 @@ MAP.src = 'battlefield.webp';
 const SHEET = { archer: 96, spear: 140, knight: 148 }, PX = 2, SIZE = { archer: 1.42, spear: 1.42, knight: 1.32 }, art = {}, TALL = { archer: 29, spear: 29, knight: 43 };
 for (const c in CIVS) for (const k in SHEET) { const im = new Image(); im.src = `units/${c}-${k}.webp`; im.decode?.().catch(() => {}); art[c + k] = im; }
 for (const c in CIVS) { const im = new Image(); im.src = `units/${c}-cards.webp`; art[c + 'cards'] = im; }
-for (const f of ['icons', 'battle', 'cover-frame', 'cover-medal', 'vinebar', 'parchment', 'leather', 'init-blue', 'towers', 'flags', 'canopy', ...Object.keys(CIVS).map(c => 'back-' + c)]) { const im = new Image(); im.src = `units/${f}.webp`; art[f] = im; } // loaded up front, so menus work offline
+for (const f of ['icons', 'battle', 'cover-frame', 'cover-medal', 'vinebar', 'parchment', 'leather', 'init-blue', 'towers', 'flags', 'props', 'canopy', ...Object.keys(CIVS).map(c => 'back-' + c)]) { const im = new Image(); im.src = `units/${f}.webp`; art[f] = im; } // loaded up front, so menus work offline
 for (const k in HEROES) for (const f of ['hero', 'init', 'tall']) { const im = new Image(); im.src = `units/${f}-${k}.webp`; art[f + '-' + k] = im; }
 for (const k in COMING) { const im = new Image(); im.src = FLAGS[k]; art[k + 'flag'] = im; }
 const still = team => team ? Math.PI / 2 : -Math.PI / 2, turn = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
@@ -1435,6 +1454,52 @@ const oval = (x, y, r, col, w) => { cx.beginPath(); cx.ellipse(x, y, r, r * 0.8,
 // Towers and flags (units/tower.py). The rules keep every tower at the middle of its site; only the drawing makes room for it.
 const FORT = [{ top: 40, foot: 29, men: [[2, 3]] }, { top: 53, foot: 35, men: [[-9, 2], [11, 4]] }, { top: 44, foot: 45, men: [[-14, 4], [14, 4], [0, -9]] }], FLAGROW = { french: 0, english: 1, scottish: 2 };
 let forts = [];
+// Scenery (units/props.webp, made by art/props.cpp). Only for looks: no rule knows it is there. [x, y, w, h, left, top], 3 pixels to a unit
+const PROP = {"tent-french":[0,0,267,208,-125,-116],"tent-english":[269,0,267,208,-125,-116],"tent-scottish":[538,0,267,208,-125,-116],"palisade2":[0,210,346,162,-138,-90],"tent":[348,210,206,161,-95,-91],"palisade":[556,210,345,144,-138,-95],"catapult":[0,374,210,143,-111,-87],"torch":[212,374,141,141,-30,-90],"cart":[355,374,203,123,-63,-71],"volley":[560,374,171,116,-77,-57],"stakes":[733,374,261,115,-113,-68],"volley2":[0,519,162,108,-75,-65],"brazier":[164,519,101,86,-35,-52],"spikes":[267,519,246,84,-114,-39],"barrel":[515,519,127,84,-30,-43],"sword":[644,519,66,72,-24,-38],"fire":[712,519,96,71,-45,-36],"arrowC":[810,519,64,64,-19,-50],"stones":[876,519,99,64,-42,-33],"shield-french":[0,629,78,59,-36,-29],"shield-english":[80,629,78,59,-36,-29],"shield-scottish":[160,629,78,59,-36,-29],"arrowA":[240,629,45,51,-25,-25],"arrowB":[287,629,82,51,-18,-30],"arrowD":[371,629,49,51,-19,-14],"helmet":[422,629,61,47,-27,-23]};
+function prop(name, x, y, s = 1) { const q = PROP[name], k = s / 3; if (art.props.naturalWidth) cx.drawImage(art.props, q[0], q[1], q[2], q[3], x + q[4] * k, y + q[5] * k, q[2] * k, q[3] * k); }
+const onScreen = (p, m = 90) => Math.abs(p.x - cam.x) < vw / 2 + m && Math.abs(p.y - cam.y) < vh / 2 + m;
+// Each side has the same camp, turned to face the other. n: name, or a kingdom's own piece when it ends in a dash
+const CAMP = [['palisade', 0, 152], ['palisade2', -95, 152], ['palisade', -190, 151], ['palisade', 95, 151], ['palisade2', 190, 152], ['tent-', -292, 118, 1.5], ['tent-', 292, 118, 1.5], ['tent', -392, 122, 1.45], ['tent', 392, 122, 1.45], ['palisade2', -492, 150], ['palisade', -587, 152], ['palisade', 492, 151], ['palisade2', 587, 150], ['stakes', -680, 122, 1.3], ['stakes', 680, 122, 1.3],
+  ['catapult', -505, 84, 1.4], ['cart', 505, 90, 1.3], ['barrel', 345, 82, 1.25], ['barrel', -232, 104, 1.2], ['fire', -338, 62, 1.35, 9], ['fire', 412, 62, 1.35, 9], ['stones', -432, 98, 1.3], ['brazier', -78, -62, 1.3, 17], ['brazier', 78, -62, 1.3, 17], ['torch', -122, 66, 1.3, 38], ['torch', 122, 66, 1.3, 38], ['stakes', -215, -120, 1.25], ['stakes', 215, -120, 1.25]];
+const STAND = [], LYING = [];
+for (const team of [0, 1]) for (const [n, x, y, s = n.startsWith('pal') ? 1.18 : 1.15, lit = 0] of CAMP) STAND.push({ n, team, s, lit, at: { x: 1000 + (team ? -x : x), y: team ? 170 - (y > 140 ? y - 36 : y > 85 ? y - 22 : y) : 2230 + y } });
+for (const z of [300, 1000, 1700].map((x, id) => ({ id, x, y: 1200 }))) for (const [x, y] of [[-78, -66], [78, -66], [-78, 72], [78, 72]]) STAND.push({ n: 'torch', site: z.id, s: 1.25, lit: 38, at: { x: z.x + x, y: z.y + y } });
+for (const [n, x, y, s = 1.25, lit = 0] of [['spikes', 20, 882], ['spikes', 130, 884], ['spikes', 250, 882], ['spikes', 520, 882], ['stakes', 672, 1010, 1.3], ['stakes', 680, 1330, 1.3], ['stakes', 850, 1262, 1.2], ['stakes', 168, 1262, 1.2], ['stakes', 448, 1190, 1.2],
+  ['catapult', 885, 1005, 1.35], ['stones', 822, 1030, 1.2], ['cart', 150, 1440, 1.3], ['barrel', 110, 1490, 1.2], ['tent', 150, 1010, 1.4], ['tent', 130, 1950, 1.45], ['fire', 205, 1985, 1.3, 9], ['cart', 130, 2090, 1.3], ['stakes', 330, 1790, 1.3], ['stakes', 890, 1890, 1.3], ['stakes', 1340, 1985, 1.3], ['stakes', 1560, 1840, 1.3]])
+  STAND.push({ n, s, lit, at: { x, y } }, { n, s, lit, at: { x: 2000 - x, y: 2400 - y + (n === 'spikes' ? -76 : 0) } });
+const BIG = { volley: 1.45, volley2: 1.45, helmet: 1.25, sword: 1.5, shield: 1.35, arrowA: 1.4, arrowB: 1.4, arrowC: 1.4, arrowD: 1.4 };
+for (const [n, x, y] of [['volley', 880, 1130], ['volley2', 1105, 1320], ['helmet', 895, 1282], ['sword', 1040, 1065], ['shield', 938, 1345], ['shield', 1128, 1105], ['volley', 990, 1370], ['volley2', 840, 1210], ['sword', 1015, 1420], ['shield', 960, 1465], ['volley', 760, 1440], ['arrowB', 830, 1520], ['helmet', 880, 1545], ['volley2', 960, 1560], ['shield', 1090, 1620], ['volley', 1060, 1520], ['sword', 1125, 1560], ['volley', 1180, 1740], ['sword', 870, 1790], ['volley2', 700, 1700], ['shield', 755, 1745], ['volley', 900, 1900], ['volley2', 1090, 1950],
+  ['volley', 220, 1130], ['shield', 372, 1300], ['volley2', 330, 1080], ['helmet', 225, 1310], ['sword', 430, 1120], ['volley', 420, 1450], ['shield', 465, 1500], ['volley2', 180, 1590], ['arrowA', 560, 1650], ['volley', 520, 1590], ['shield', 480, 1830], ['sword', 520, 1870], ['volley', 330, 1880], ['volley2', 560, 2010], ['volley2', 1420, 1900], ['shield', 1370, 1880], ['helmet', 1330, 1650], ['arrowC', 1500, 1700], ['volley', 1380, 1610], ['volley', 1640, 1760], ['sword', 1690, 1720], ['volley2', 1720, 2010]])
+  LYING.push({ n, x, y, team: 0 }, { n, x: 2000 - x, y: 2400 - y, team: 1 });
+// What the battle leaves behind: arrows that missed, and the arms of the fallen
+let litter = []; const LASTS = 45;
+function leave(e) {
+  if (e.e === 'death') { if (Math.random() < 0.6) litter.push({ n: e.type === 'archer' ? (Math.random() < 0.5 ? 'helmet' : 'arrowB') : Math.random() < 0.6 ? 'shield-' + g.teams[e.team].civ : Math.random() < 0.6 ? 'sword' : 'helmet', x: e.x + Math.random() * 16 - 8, y: e.y + Math.random() * 12 - 6, t: g.t + 0.35 }); }
+  else if (Math.random() < 0.3) {
+    const x = e.tx + (Math.random() - 0.5) * 56, y = e.ty + (Math.random() - 0.5) * 44, dx = e.x - x, dy = e.y - y; if (forts.some(f => f.rise > 0 && Math.hypot(f.at.x - x, f.at.y - y) < 54)) return;
+    litter.push({ n: Math.abs(dx) > Math.abs(dy) ? dx < 0 ? 'arrowA' : 'arrowB' : dy < 0 ? 'arrowC' : 'arrowD', x, y, t: g.t + 0.18 });
+  }
+  if (litter.length > 220) litter.shift();
+}
+const STILL = matchMedia('(prefers-reduced-motion:reduce)'), burnAt = () => paused || STILL.matches ? 0 : performance.now() / 1000;
+const GLOW = document.createElement('canvas'); { GLOW.width = GLOW.height = 128; const c = GLOW.getContext('2d'), q = c.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#ffb450'); q.addColorStop(0.35, '#ff8a2a70'); q.addColorStop(1, '#ff6a0000'); c.fillStyle = q; c.fillRect(0, 0, 128, 128); }
+function glow(x, y, r, a) { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = a; cx.drawImage(GLOW, x - r, y - r * 0.8, r * 2, r * 1.6); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
+function flame(x, y, s, seed) {
+  const t = burnAt() * 7 + seed * 1.7; glow(x, y - s * 0.6, s * 2.6, 0.42 + 0.08 * Math.sin(t * 1.3));
+  [['#d8421a', 1], ['#ff9a2c', 0.72], ['#ffe9a0', 0.4]].forEach(([c, k], i) => {
+    const w = s * 0.42 * k, h = s * 1.55 * k * (1 + 0.16 * Math.sin(t * 1.9 + i)), lean = s * 0.2 * k * Math.sin(t + i * 0.8); cx.fillStyle = c; cx.beginPath(); cx.moveTo(x, y);
+    cx.bezierCurveTo(x - w * 1.7, y - h * 0.15, x - w * 0.7, y - h * 0.55, x + lean, y - h); cx.bezierCurveTo(x + w * 0.5, y - h * 0.6, x + w * 1.7, y - h * 0.2, x, y); cx.fill();
+  });
+}
+const PUFF = document.createElement('canvas'); { PUFF.width = PUFF.height = 64; const c = PUFF.getContext('2d'), q = c.createRadialGradient(32, 32, 2, 32, 32, 32); q.addColorStop(0, '#1f1c1a'); q.addColorStop(0.6, '#2a2623b0'); q.addColorStop(1, '#2a262300'); c.fillStyle = q; c.fillRect(0, 0, 64, 64); }
+function smoke(x, y, size, thick, seed) { const t = burnAt() * 0.28 + seed; for (let i = 0; i < 9; i++) { const p = (t + i / 9) % 1, r = size * (0.36 + p * 0.72); cx.globalAlpha = thick * Math.min(1, p * 6) * (1 - p) ** 0.6; cx.drawImage(PUFF, x + p * p * size * 1.9 + Math.sin(i * 2.4 + p * 5) * size * 0.16 - r, y - p * size * 4.2 - r, r * 2, r * 2); } cx.globalAlpha = 1; }
+const isLit = q => q.lit && (q.site === undefined || (z => z.owner !== null && z.owner !== undefined)(g.zones[q.site]));
+function drawLying() { // under the troops
+  for (const q of LYING) if (onScreen(q)) prop(q.n === 'shield' ? 'shield-' + g.teams[q.team].civ : q.n, q.x, q.y, BIG[q.n]);
+  litter = litter.filter(q => g.t - q.t < LASTS); for (const q of litter) if (g.t >= q.t && onScreen(q)) { cx.globalAlpha = Math.min(1, (LASTS - g.t + q.t) / 6); prop(q.n, q.x, q.y, BIG[q.n.split('-')[0]] * 0.9); } cx.globalAlpha = 1;
+  for (const q of STAND) if (isLit(q) && onScreen(q.at)) glow(q.at.x, q.at.y, 62, 0.2 + 0.03 * Math.sin(burnAt() * 9 + q.at.x));
+}
+function drawStand(q) { const { x, y } = q.at; prop(q.n.endsWith('-') ? q.n + g.teams[q.team].civ : q.n, x, y, q.s); if (isLit(q)) { const top = y - q.lit * 0.707 * q.s; flame(x, top + 2, (q.n === 'torch' ? 11 : 13) * Math.min(1.25, q.s), x + y); if (q.n === 'fire') smoke(x, top - 14, 9, 0.22, x); } }
 function updateForts(dt) {
   if (!forts.length) forts = [...g.zones.map(z => ({ z, at: z, rise: 0, team: null })), ...g.teams.map(T => ({ T, at: T.base, rise: 1, team: T.i, kind: 2 }))];
   for (const f of forts) {
@@ -1456,24 +1521,26 @@ function drawFort(f) {
   const S = FORT[f.kind], { x, y } = f.at, civ = g.teams[f.team].civ, im = art.towers, fl = art.flags, w = 176, h = w * (0.25 + 0.75 * f.rise);
   if (!im.naturalWidth || !fl.naturalWidth) return towerAt(f.at, COL[f.team], 20);
   if (f.rise < 1) cx.globalAlpha = Math.min(1, f.rise * 2); cx.drawImage(im, f.kind * 440, 0, 440, 440, x - w * 0.30, y - h * 0.66, w, h); cx.globalAlpha = 1;
-  const top = y - S.top * f.rise; drawFlag(f);
+  const top = y - S.top * f.rise; drawFlag(f); const hurtBase = f.T && f.T.base.hp / RULES.baseHealth; // a base smokes, then burns, as it loses health
   S.men.slice(0, f.men).forEach(([mx, my], i) => { const since = g.t - (f.shot ?? -9) - i * 0.06; sprite(civ, 'archer', since < 0 || since > 1 ? 0 : since < 0.2 ? 7 : since < 0.5 ? 5 : 6, f.look ?? still(f.team), x + mx, top + my); });
+  if (hurtBase < 0.34) for (const [a, b, s] of [[-27, -24, 17], [22, -12, 15], [3, 12, 20]]) flame(x + a, y + b, s, a);
+  if (hurtBase < 0.67) { smoke(x - 20, top - 4, 38, 0.9, 0.1); if (hurtBase < 0.34) smoke(x + 20, top, 36, 0.9, 0.63); }
 }
 function drawTroops(dt, ahead) {
   updateForts(paused ? 0 : frameDt * speed);
   const vis = g.soldiers.filter(u => !u.team || u.seen).map(u => { const [x, y] = aside(u, u.x + (u.vx || 0) * ahead, u.y + (u.vy || 0) * ahead); return { u, x, y }; }).sort((a, b) => a.y - b.y);
-  const later = forts.filter(f => f.rise > 0).sort((a, b) => a.at.y - b.at.y);
+  const later = [...forts.filter(f => f.rise > 0), ...STAND.filter(q => onScreen(q.at))].sort((a, b) => a.at.y - b.at.y), build = q => q.n ? drawStand(q) : drawFort(q); drawLying();
   for (const { u, x, y } of vis) { // rings on the ground first
     const r = u.type === 'knight' ? 18 : 10; if (!u.team && sel.includes(u.k)) oval(x, y, r, '#ffd75e', 2.2);
     const h = g.teams[u.team].hero; if (h && g.t < h.until && (h.id === 'charles' || u.type === 'archer')) oval(x, y, r + 3, HERO_COL[h.id], 2.5);
     if (g.t - (u.healed ?? -9) < 1.4) oval(x, y, r + 3, '#7dff9a', 2.5);
   }
   for (const { u, x, y } of vis) {
-    while (later.length && later[0].at.y <= y) drawFort(later.shift());
+    while (later.length && later[0].at.y <= y) build(later.shift());
     const civ = g.teams[u.team].civ, f = pose(u, dt);
     if (!sprite(civ, u.type, f, u.look, x, y)) { cx.beginPath(); cx.arc(x, y, UNITS[u.type].r, 0, 7); cx.fillStyle = COL[u.team]; cx.fill(); }
   }
-  later.forEach(drawFort);
+  later.forEach(build);
   for (const { u, x, y } of vis) { const max = g.teams[u.team].stats[u.type].hp; if (u.hp < max) { const t = y - TALL[u.type]; cx.fillStyle = '#14190fcc'; cx.fillRect(x - 7, t, 14, 2.6); cx.fillStyle = u.team ? '#ff9a86' : '#b7f06a'; cx.fillRect(x - 7, t, 14 * Math.max(0, u.hp / max), 2.6); } }
   cx.lineCap = 'round'; for (const { u, x, y } of vis) { // a green cross rises from everyone who was just healed
     const q = (g.t - (u.healed ?? -9)) / 1.4; if (q >= 1) continue; const top = y - 34 - q * 16;
@@ -1517,7 +1584,7 @@ function finish() {
   $('rTitle').textContent = w === 0 ? 'Victory' : w === 1 ? 'Defeat' : 'Draw'; const min = Math.floor(t / 60), sec = Math.floor(t % 60), long = [min && plural(min, 'minute'), sec && plural(sec, 'second')].filter(Boolean).join(' and ');
   const how = { base: w ? 'the enemy destroyed our base' : 'we destroyed the enemy base', health: `time ran out with the sites even, and ${w ? 'the enemy base' : 'our base'} had more health left`, zones: `time ran out, and ${w ? 'the enemy' : 'we'} held more sites`, army: `time ran out, and ${w ? 'the enemy' : 'our side'} had the larger army left`, draw: 'time ran out with sites and armies even' }[reason];
   $('rText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere ends the battle</span> of ${esc(me.name)} and the ${CIVS[cfg.civ].name} against the ${CIVS[g.teams[1].civ].name}. After ${long}, ${how}.`;
-  me.games.push({ t: Date.now(), mode: 'ai', civ: cfg.civ, r: w === 0 ? 1 : w === 1 ? 0 : 0.5, len: Math.round(t), kills: g.teams[0].killed, lost: g.teams[0].lost }); if (me.games.length > 500) me.games.shift(); save();
+  plumb($('rText')); me.games.push({ t: Date.now(), mode: 'ai', civ: cfg.civ, r: w === 0 ? 1 : w === 1 ? 0 : 0.5, len: Math.round(t), kills: g.teams[0].killed, lost: g.teams[0].lost }); if (me.games.length > 500) me.games.shift(); save();
   $('rStats').textContent = `We defeated ${plural(g.teams[0].killed, 'soldier')} and lost ${g.teams[0].lost}.`; show('result');
 }
 let tickAt = 0, frameDt = 0;
@@ -1536,11 +1603,12 @@ function frame(now) {
         const f = e.tower && forts.find(q => q.at.x === e.x && q.at.y === e.y);
         if (f && f.kind !== undefined) { const S = FORT[f.kind], n = Math.max(1, Math.min(S.men.length, f.men)), [mx, my] = S.men[f.turn = ((f.turn ?? -1) + 1) % n]; f.shot = g.t; f.look = Math.atan2(e.ty - e.y, e.tx - e.x); fx.push({ ...e, x: e.x + mx, y: e.y - S.top + my - 14 }); } // arrows leave from the archers on top
         else fx.push(e);
+        leave(e);
       }
     }
     g.events = [];
   }
-  draw(now); if (now > tickAt) { tickAt = now + 150; bar(); heroButton(); status(); }
+  drift(dt); draw(now); if (now > tickAt) { tickAt = now + 150; bar(); heroButton(); status(); }
   if (g.over && !shownOver) finish();
 }
 for (const h of document.querySelectorAll('.bar h1,#eNew,#pause h1')) if (h.textContent) titled(h, h.textContent);
