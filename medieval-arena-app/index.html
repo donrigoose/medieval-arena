@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Medieval Arena</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2618"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2618"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Medieval Arena">
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&display=swap">
@@ -63,10 +63,10 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px}dt{font-wei
  <div><h2>Civilization</h2><div class="two" id="civs"></div></div>
  <p id="heroLine"></p>
  <div><h2>Starting squads</h2><div id="picks"></div></div>
- <p>Archers beat spearmen, spearmen beat knights, knights beat archers.</p>
+ <p id="triangle"></p>
  <div><h2>Opponent</h2><div class="two" id="bots"></div></div>
  <button class="go" id="start">Start battle</button>
- <p id="ver">Version 9</p>
+ <p id="ver">Version 10</p>
 </section>
 <section id="pause" class="sheet over" hidden>
  <h1>Paused</h1>
@@ -98,8 +98,8 @@ const UNITS = {
   knight: { name: 'Knights', pop: 2, hp: 100, armor: 0.3, speed: 90, range: 22, dmg: 11, cd: 1.1, bonus: { archer: 1.5 }, arrowDefense: 1, r: 10 },
 };
 const CIVS = {
-  french: { name: 'French', note: 'Knights: +5% health, +5% speed', mods: { knight: { hp: 1.05, speed: 1.05 } } },
-  english: { name: 'English', note: 'Longbowmen: +5% range, +5% damage', mods: { archer: { range: 1.05, dmg: 1.05 } }, names: { archer: 'Longbowmen' } },
+  french: { name: 'Kingdom of France', note: 'Gendarmes: +5% health, +5% speed', mods: { knight: { hp: 1.05, speed: 1.05 } }, names: { knight: 'Gendarmes' } },
+  english: { name: 'Kingdom of England', note: 'Longbowmen: +5% range, +5% damage', mods: { archer: { range: 1.05, dmg: 1.05 } }, names: { archer: 'Longbowmen' } },
 };
 // Heroes are not units. Each is one ability on a cooldown that is counted from the moment it is used.
 const HEROES = {
@@ -496,6 +496,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 
 function drawSetup() {
   $('civs').innerHTML = Object.entries(CIVS).map(([k, c]) => `<button data-civ="${k}" aria-pressed="${cfg.civ === k}"><b>${c.name}</b><small>${c.note}</small></button>`).join('');
+  const nm = t => unitName(cfg.civ, t); $('triangle').textContent = `${nm('archer')} beat spearmen, spearmen beat ${nm('knight').toLowerCase()}, ${nm('knight').toLowerCase()} beat ${nm('archer').toLowerCase()}.`;
   const h = HEROES[heroFor(cfg.civ)]; $('heroLine').innerHTML = `<b>Hero: ${h.name}.</b> ${h.text} for ${h.duration} seconds. Every ${h.cooldown} seconds.`;
   $('bots').innerHTML = Object.entries(BOTS).map(([k, b]) => `<button data-bot="${k}" aria-pressed="${cfg.bot === k}"><b>${b.name}</b></button>`).join('');
   $('picks').innerHTML = [0, 1, 2].map(i => `<div class="three"><b>${i + 1}</b>${TYPES.map(t => `<button data-pick="${i}" data-t="${t}" aria-pressed="${cfg.picks[i] === t}" style="padding:4px 2px">${unitName(cfg.civ, t)}</button>`).join('')}</div>`).join('');
