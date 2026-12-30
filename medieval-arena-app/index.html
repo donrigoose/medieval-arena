@@ -44,6 +44,7 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 .civname{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;margin-top:4px}.civname b{font-size:21px;line-height:1.1}.civname button{padding:0;min-height:46px;display:grid;place-items:center}.civname button:disabled{opacity:.25}.civname svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .dots{display:flex;gap:7px;justify-content:center;margin-top:5px}.dots i{width:8px;height:8px;border-radius:50%;background:#0003}.dots i.on{background:var(--ink)}
 @media(max-height:520px){.swipe{padding:8px 32%}}
+#sBody{display:grid;gap:14px;position:relative}#sSoon{display:none;position:absolute;inset:14px 0 auto;text-align:center}#sBody.soon>div{visibility:hidden}#sBody.soon #sSoon{display:block}.soonText{font-size:24px;font-weight:800;text-align:center}#start:disabled{opacity:.35}
 </style>
 <main id="game" hidden>
  <div id="stage"><canvas id="cv" aria-label="Battlefield"></canvas><canvas id="mini" aria-label="Map"></canvas>
@@ -104,7 +105,7 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
   <button data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg>Shop</button>
   <button data-go="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.500-6.500s6.500 2.500 6.500 6.500M16 5a3.200 3.200 0 0 1 0 6.200M18 14c2.200.8 3.500 3 3.500 6"/></svg>Friends</button>
   <button data-go="profile" id="meTab"></button></div><h1>Vanward</h1></div>
- <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 22</p></div>
+ <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 23</p></div>
 </section>
 <section id="profile" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Profile</h1></div><div id="pBody"></div>
@@ -132,9 +133,10 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
 <section id="setup" class="sheet" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Choose your army</h1></div>
  <div id="civs"></div>
+ <div id="sBody"><p id="sSoon" class="soonText">Coming soon</p>
  <div><h2>Kingdom bonus</h2><p id="bonus"></p></div>
  <div><h2>Hero</h2><div id="heroes" role="group" aria-label="Hero"></div></div>
- <div><h2>Starting squads</h2><div id="picks"></div></div>
+ <div><h2>Starting squads</h2><div id="picks"></div></div></div>
  <button class="go" id="start">Start battle</button>
 </section>
 <section id="pause" class="sheet over" hidden>
@@ -641,25 +643,38 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.canc
 document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', e => { if (!e.target.closest('input,#fMine')) e.preventDefault(); });
 
-// Swipeable row of kingdoms. Built once, then only the highlight changes, so a redraw never interrupts a swipe
+// Planned kingdoms: they have a flag and a place in the wheel, but no troops yet, so the combat rules don't know them
+const COMING = { aztec: 'Aztecs', mongol: 'Mongol Empire', ottoman: 'Ottoman Empire', ming: 'Ming Dynasty', spanish: 'Spanish Empire' };
+for (const k in COMING) FLAGS[k] = `units/flag-${k}.webp`;
+const WHEEL = [...Object.keys(CIVS), ...Object.keys(COMING)], civName = k => CIVS[k]?.name || COMING[k];
+// Endless wheel of kingdoms. The row holds the whole list five times. Whenever it comes to rest outside the middle copy, it
+// moves by whole lists back to the same kingdom in the middle copy, which looks identical, so there is never an end to reach.
+// Built once, then only the highlight changes, so a redraw never interrupts a swipe
+const COPIES = 5, HOME = 2 * WHEEL.length, offCenter = (row, b) => { const q = b.getBoundingClientRect(), w = row.getBoundingClientRect(); return q.left + q.width / 2 - w.left - w.width / 2; };
 function drawSwipe(id, now, pick) {
-  const el = $(id), keys = Object.keys(CIVS), arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; let row = el.firstElementChild;
+  const el = $(id), arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; let row = el.firstElementChild;
   if (!row) {
-    el.innerHTML = `<div class="swipe" role="group" aria-label="Kingdom">${keys.map(k => `<button data-k="${k}" aria-label="${CIVS[k].name}"><img src="${FLAGS[k]}" alt="" draggable="false"></button>`).join('')}</div><div class="civname"><button data-by="-1" aria-label="Previous kingdom">${arrow('M15 4 7 12l8 8')}</button><b aria-live="polite"></b><button data-by="1" aria-label="Next kingdom">${arrow('M9 4l8 8-8 8')}</button></div><div class="dots">${keys.map(() => '<i></i>').join('')}</div>`;
-    row = el.firstElementChild;
-    const to = k => { const b = row.children[keys.indexOf(k)]; if (b) row.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - row.offsetLeft - row.clientWidth / 2, behavior: 'smooth' }); };
-    row.onscroll = () => { if (!row.clientWidth || el.closest('section').hidden) return; const mid = row.getBoundingClientRect().left + row.clientWidth / 2; let best = 0, gap = 1e9; [...row.children].forEach((b, i) => { const q = b.getBoundingClientRect(), d = Math.abs(q.left + q.width / 2 - mid); if (d < gap) { gap = d; best = i; } }); if (keys[best] !== el.dataset.now) pick(keys[best]); };
-    el.onclick = e => { const b = e.target.closest('button'); if (!b) return; to(b.dataset.k || keys[keys.indexOf(el.dataset.now) + +b.dataset.by]); };
+    el.innerHTML = `<div class="swipe" role="group" aria-label="Kingdom">${Array.from({ length: COPIES }, (_, c) => WHEEL.map(k => `<button data-k="${k}" aria-label="${civName(k)}"${c === 2 ? '' : ' tabindex="-1" aria-hidden="true"'}><img src="${FLAGS[k]}" alt="" draggable="false"></button>`).join('')).join('')}</div><div class="civname"><button data-by="-1" aria-label="Previous kingdom">${arrow('M15 4 7 12l8 8')}</button><b aria-live="polite"></b><button data-by="1" aria-label="Next kingdom">${arrow('M9 4l8 8-8 8')}</button></div><div class="dots">${WHEEL.map(() => '<i></i>').join('')}</div>`;
+    row = el.firstElementChild; let aim = null, held = false, timer = 0; const all = [...row.children];
+    const nearest = () => { let best = 0, gap = 1e9; all.forEach((b, i) => { const d = Math.abs(offCenter(row, b)); if (d < gap) { gap = d; best = i; } }); return best; };
+    const home = () => { const i = nearest(), j = HOME + i % WHEEL.length; if (i !== j) row.scrollLeft += all[j].getBoundingClientRect().left - all[i].getBoundingClientRect().left; return j; };
+    const rest = () => { clearTimeout(timer); timer = setTimeout(() => { if (held || !row.clientWidth) return; aim = null; home(); }, 160); };
+    const to = i => { if (i < 1 || i > all.length - 2) i = home() + Math.sign(i - HOME); aim = i; row.scrollTo({ left: row.scrollLeft + offCenter(row, all[i]), behavior: 'smooth' }); };
+    row.addEventListener('touchstart', () => { held = true; aim = null; }, { passive: true });
+    for (const t of ['touchend', 'touchcancel']) row.addEventListener(t, e => { held = e.touches.length > 0; rest(); }, { passive: true });
+    row.onscroll = () => { if (!row.clientWidth || el.closest('section').hidden) return; rest(); const k = all[nearest()].dataset.k; if (k !== el.dataset.now) pick(k); };
+    el.onclick = e => { const b = e.target.closest('button'); if (b) to(b.dataset.k ? all.indexOf(b) : (aim ?? nearest()) + +b.dataset.by); };
   }
-  const n = keys.indexOf(now); el.dataset.now = now; [...row.children].forEach((b, i) => press(b, i === n)); el.querySelector('.civname b').textContent = CIVS[now].name; [...el.querySelectorAll('.dots i')].forEach((d, i) => d.classList.toggle('on', i === n));
-  const [prev, next] = el.querySelectorAll('.civname button'); prev.disabled = n === 0; next.disabled = n === keys.length - 1;
+  el.dataset.now = now; for (const b of row.children) press(b, b.dataset.k === now); el.querySelector('.civname b').textContent = civName(now); [...el.querySelectorAll('.dots i')].forEach((d, i) => d.classList.toggle('on', WHEEL[i] === now));
 }
 // Bring the chosen kingdom to the middle when its page opens or the screen changes shape
-function centerSwipe() { for (const id of ['civs', 'kFlags']) { const el = $(id), row = el.firstElementChild; if (!row || el.closest('section').hidden) continue; const b = row.querySelector(`[data-k="${el.dataset.now}"]`); row.scrollLeft += b.getBoundingClientRect().left + b.offsetWidth / 2 - row.getBoundingClientRect().left - row.clientWidth / 2; } }
+function centerSwipe() { for (const id of ['civs', 'kFlags']) { const el = $(id), row = el.firstElementChild; if (!row || el.closest('section').hidden) continue; row.scrollLeft += offCenter(row, row.children[HOME + WHEEL.indexOf(el.dataset.now)]); } }
 let turning = 0; addEventListener('resize', () => { cancelAnimationFrame(turning); turning = requestAnimationFrame(centerSwipe); });
 
+let looking = cfg.civ; // the kingdom in the middle of the wheel. cfg.civ only ever holds one that can be played
 function drawSetup() {
-  drawSwipe('civs', cfg.civ, k => { cfg.civ = k; drawSetup(); });
+  drawSwipe('civs', looking, k => { looking = k; if (CIVS[k]) cfg.civ = k; drawSetup(); });
+  const soon = !CIVS[looking]; $('sBody').classList.toggle('soon', soon); $('start').disabled = soon; if (soon) return;
   $('bonus').textContent = CIVS[cfg.civ].note;
   const mine = Object.keys(HEROES).filter(h => HEROES[h].civ === cfg.civ); if (!mine.includes(cfg.hero)) cfg.hero = mine[0];
   $('heroes').innerHTML = mine.map(k => { const h = HEROES[k]; return `<button data-hero="${k}" aria-pressed="${cfg.hero === k}"><svg viewBox="0 0 40 40" aria-hidden="true">${HERO_ICON[k]}</svg><span><b>${h.name}</b><small>${heroText(h)}</small></span></button>`; }).join('');
@@ -671,7 +686,7 @@ $('setup').addEventListener('click', e => {
   drawSetup();
 });
 const PAGES = ['home', 'profile', 'edit', 'friends', 'shop', 'kingdoms', 'setup'], show = id => { for (const s of [...PAGES, 'pause', 'result']) $(s).hidden = s !== id; };
-function openPage(id) { g = null; $('game').hidden = true; ({ home: drawHome, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, setup: drawSetup })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
+function openPage(id) { g = null; $('game').hidden = true; ({ home: drawHome, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, setup: () => { looking = cfg.civ; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
 const pageName = () => { const h = location.hash.slice(1); return h === 'army' ? 'setup' : h === 'battle' || PAGES.includes(h) ? h : 'home'; };
 const go = id => { const h = id === 'setup' ? 'army' : id; if (location.hash.slice(1) === h) route_(); else location.hash = h; };
 function route_() {
@@ -692,7 +707,7 @@ try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'ob
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 22'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 23'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', hero: 'King of France from 1422 to 1461. He drove the English out of nearly all of France and created a standing army of mounted Gendarmes.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', hero: 'King of Scotland from 1306 to 1329. At Bannockburn in 1314, his spearmen defeated a larger English army and its knights.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
@@ -700,8 +715,9 @@ const LORE = {
 };
 let shown = 'french';
 function drawKingdoms() {
-  const c = CIVS[shown], L = LORE[shown], S = Object.fromEntries(TYPES.map(t => [t, statsFor(shown, t)])), name = t => unitName(shown, t), top = { hp: 110, dmg: 12, speed: 100, range: 185 };
   drawSwipe('kFlags', shown, k => { shown = k; drawKingdoms(); });
+  if (!CIVS[shown]) { $('kBody').innerHTML = '<p class="soonText" style="margin-top:14px">Coming soon</p>'; return; }
+  const c = CIVS[shown], L = LORE[shown], S = Object.fromEntries(TYPES.map(t => [t, statsFor(shown, t)])), name = t => unitName(shown, t), top = { hp: 110, dmg: 12, speed: 100, range: 185 };
   const bar = (n, v, m) => `<span>${n}</span><u style="--w:${Math.min(100, v / m * 100)}%;--c:${KINGDOM[shown]}"></u>`, beats = { archer: 'spear', spear: 'knight', knight: 'archer' };
   const h = heroFor(shown), H = HEROES[h];
   $('kBody').innerHTML = `<p style="margin:0 0 12px">${L.about}</p><div class="card"><h2>Kingdom bonus</h2><p>${c.note}</p></div>
@@ -786,7 +802,7 @@ const SOON = [['Kingdom of Denmark', '<path fill="#b3202c" d="M0 0H90V60H0Z"/><p
 const SOON_HEROES = [['Joan of Arc', 'french'], ['Charlemagne', 'french'], ['William the Conqueror', 'english'], ['Henry V', 'english']];
 function drawShop() {
   const helm = '<svg class="hr" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 18C9 9 14 5 20 5s11 4 11 13v13l-7 4h-8l-7-4zM9 19h22M20 5v30M13 25h3M24 25h3"/></svg>';
-  $('shBody').innerHTML = `<h2>Kingdoms</h2>${Object.keys(CIVS).map(k => `<button class="item" data-civ="${k}"><img src="${FLAGS[k]}" alt="" draggable="false"><span><b>${CIVS[k].name}</b><small>See its troops and hero</small></span><span class="tag">Owned</span></button>`).join('')}${SOON.map(([n, s]) => `<div class="card item later"><svg viewBox="0 0 90 60" aria-hidden="true">${s}</svg><b>${n}</b><span class="tag">Coming later</span></div>`).join('')}
+  $('shBody').innerHTML = `<h2>Kingdoms</h2>${Object.keys(CIVS).map(k => `<button class="item" data-civ="${k}"><img src="${FLAGS[k]}" alt="" draggable="false"><span><b>${CIVS[k].name}</b><small>See its troops and hero</small></span><span class="tag">Owned</span></button>`).join('')}${Object.keys(COMING).map(k => `<button class="item" data-civ="${k}"><img src="${FLAGS[k]}" alt="" draggable="false"><b>${COMING[k]}</b><span class="tag">Coming soon</span></button>`).join('')}${SOON.map(([n, s]) => `<div class="card item later"><svg viewBox="0 0 90 60" aria-hidden="true">${s}</svg><b>${n}</b><span class="tag">Coming later</span></div>`).join('')}
    <h2 style="margin-top:20px">Heroes</h2>${Object.entries(HEROES).map(([k, h]) => `<button class="item" data-civ="${h.civ}"><svg class="hr" viewBox="0 0 40 40" aria-hidden="true">${HERO_ICON[k]}</svg><span><b>${h.name}</b><small>${CIVS[h.civ].name}</small></span><span class="tag">Owned</span></button>`).join('')}${SOON_HEROES.map(([n, c]) => `<div class="card item later">${helm}<span><b>${n}</b><small>${CIVS[c].name}</small></span><span class="tag">Coming later</span></div>`).join('')}`;
 }
 $('shBody').onclick = e => { const b = e.target.closest('[data-civ]'); if (b) { shown = b.dataset.civ; go('kingdoms'); } };
@@ -1026,6 +1042,7 @@ const SHEET = { archer: 96, spear: 140, knight: 148 }, PX = 2, SIZE = { archer: 
 for (const c in CIVS) for (const k in SHEET) { const im = new Image(); im.src = `units/${c}-${k}.webp`; im.decode?.().catch(() => {}); art[c + k] = im; }
 for (const c in CIVS) { const im = new Image(); im.src = `units/${c}-cards.webp`; art[c + 'cards'] = im; }
 for (const f of ['icons', 'title', 'towers', 'flags']) { const im = new Image(); im.src = `units/${f}.webp`; art[f] = im; } // loaded up front, so menus work offline
+for (const k in COMING) { const im = new Image(); im.src = FLAGS[k]; art[k + 'flag'] = im; }
 const still = team => team ? Math.PI / 2 : -Math.PI / 2, turn = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
 function pose(u, dt) {
   const moving = Math.hypot(u.vx || 0, u.vy || 0), since = g.t - (u.swing ?? -9), S = g.teams[u.team].squads[u.k]; u.look ??= still(u.team); u.step ??= u.id * 0.37;
