@@ -30,10 +30,15 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 #bar b{font-size:19px;font-weight:800}
 #bar button.on{border-color:var(--gold)}#bar button.on b{color:var(--gold)}
 #bar button.out .pt{opacity:.45;filter:grayscale(1)}
-#hero{position:absolute;right:10px;bottom:10px;width:68px;height:68px;border-radius:50%;padding:0;border:3px solid #55634a;background:#3a4632;color:#fff;display:grid;place-items:center;overflow:hidden;touch-action:none}
-#hero svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;grid-area:1/1}#hero b{grid-area:1/1;font-size:22px;font-weight:800;text-shadow:0 0 4px #000,0 0 4px #000}
-#hero::before{content:"";position:absolute;inset:0;background:conic-gradient(var(--hc,#7fc4ff) var(--p,0%),#0000 0);opacity:.4}
-#hero.ready{border-color:var(--gold);background:var(--you)}#hero.ready::before{display:none}#hero.on{border-color:#fff;background:var(--hd,#2a6fd6)}#hero.on::before{opacity:.75}#hero.wait svg{opacity:.3}#hero.on svg{display:none}#hero b{z-index:1}#hero.on b{font-size:28px}
+/* The hero's ability is a playing card: painting up when it can be used, turned over while it recharges */
+#hero{position:absolute;right:12px;bottom:12px;width:72px;height:108px;padding:0;border:0;background:none;touch-action:none;perspective:520px;overflow:visible}
+@media(min-width:560px) and (min-height:560px){#hero{width:88px;height:132px}}@media(max-height:430px){#hero{width:56px;height:84px}}
+#hero .card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.45,.05,.3,1.15)}#hero.wait .card{transform:rotateY(-180deg)}
+#hero .fc{position:absolute;inset:0;border-radius:7px;overflow:hidden;background:50%/100% 100% no-repeat;box-shadow:0 0 0 2px #23160f,0 4px 10px #000a;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}#hero .bk{transform:rotateY(180deg)}
+#hero b{position:relative;font-size:26px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;min-width:46px;height:46px;border-radius:23px;display:grid;place-items:center;background:#17100ad9;box-shadow:0 0 0 2px #e6b03a}
+#hero .bk::before{content:"";position:absolute;inset:0 0 auto;height:calc(100% - var(--p,0%));background:#0c0805a6}
+#hero.ready .up{box-shadow:0 0 0 2px #23160f,0 0 0 5px var(--gold),0 0 18px 5px #ffd75e99}#hero.on .up{box-shadow:0 0 0 2px #23160f,0 0 0 5px #fff,0 0 20px 7px var(--hc)}#hero .up b{align-self:end;margin-bottom:5px;font-size:19px;min-width:32px;height:32px}#hero:not(.on) .up b{display:none}
+#hero:active .card{scale:.95}
 #types{position:absolute;bottom:6px;width:112px;background:var(--panel);border-radius:10px;padding:5px 6px 6px;display:grid;gap:4px;justify-items:center;box-shadow:0 2px 10px #0008}
 #types>svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #typeRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}#typeRow button{height:52px;padding:0;display:grid;place-items:center;background:var(--you);border-color:var(--you)}#typeRow .pt{width:46px;height:46px}#typeRow button{overflow:hidden;background:#3a4632}
@@ -54,21 +59,22 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 .init{float:left;width:76px;height:76px;margin:0 8px 3px 0}.rub{color:var(--rub);font:700 23px/1 "Grenze Gotisch",Alegreya,serif;letter-spacing:.01em}
 .abil{grid-column:1/-1;margin:10px 11px 11px;padding-top:9px;border-top:2px solid var(--rub);box-shadow:0 -3px 0 -1px #1f4a9780;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
 .abil .rub{font-size:21px}.abil p{font-size:17px;grid-column:1}
-#chronicle{align-content:start;grid-template-columns:minmax(0,640px);gap:12px}#chronicle *{touch-action:pan-y}
+#chronicle{align-content:start;grid-template-columns:minmax(0,1fr);gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px))}#chronicle *{touch-action:pan-y}
 /* Choosing a hero: an open book. Left leaf painting, right leaf story and ability. See turnTo() for the turning page */
-.tome{position:relative;margin:0 -8px;padding:7px 9px 9px;border-radius:8px;background:linear-gradient(90deg,#4a1d12,#7c3420 6%,#6a2a1a 48%,#35130b 50%,#6a2a1a 52%,#7c3420 94%,#4a1d12);box-shadow:inset 0 0 0 1.5px #d9a53299,0 8px 18px #0006}
+.tome{position:relative;margin:0 auto;padding:7px 9px 9px;border-radius:8px;background:linear-gradient(90deg,#4a1d12,#7c3420 6%,#6a2a1a 48%,#35130b 50%,#6a2a1a 52%,#7c3420 94%,#4a1d12);box-shadow:inset 0 0 0 1.5px #d9a53299,0 8px 18px #0006}
 .pages{position:relative;perspective:1700px;box-shadow:-2px 1px 0 #e9d9b2,-3px 2px 0 #a98a55,-5px 3px 0 #e9d9b2,-6px 4px 0 #a98a55,2px 1px 0 #e9d9b2,3px 2px 0 #a98a55,5px 3px 0 #e9d9b2,6px 4px 0 #a98a55}
-.leaf{--rub:#a3241c;position:absolute;top:0;width:50%;height:100%;overflow:hidden;color:#2a1a10;font:500 clamp(14.5px,4.15vw,16px)/1.24 Alegreya,"Alegreya Sans",Georgia,serif}.leaf p{margin:0}
+.leaf{--rub:#a3241c;position:absolute;top:0;width:50%;height:100%;overflow:hidden;color:#2a1a10;font:500 var(--fs,16px)/1.24 Alegreya,"Alegreya Sans",Georgia,serif}.leaf p{margin:0}
 .leaf.l{left:0;padding:11px 12px 11px 9px;background:linear-gradient(90deg,#6b451f00 72%,#6b451f5c),radial-gradient(130% 90% at 70% 45%,#f4e8cb 45%,#dcc497 90%,#c9aa74);display:flex;flex-direction:column;gap:14px}.leaf.r{left:50%;padding:11px 9px 11px 12px;background:linear-gradient(270deg,#6b451f00 72%,#6b451f5c),radial-gradient(130% 90% at 30% 45%,#f4e8cb 45%,#dcc497 90%,#c9aa74)}
-.leaf .pic{display:block;width:100%;aspect-ratio:2/3;object-fit:cover}.leaf .init{width:72px;height:72px;margin-right:7px}
+.leaf .mini{flex:1 1 0;min-height:0;position:relative;overflow:hidden;border:calc(var(--lw)*.094) solid;border-image:var(--art) 62 stretch;container-type:size;background:#d9a532}.leaf .fig{position:absolute;left:0;bottom:0;width:100%;display:block}
+/* When the page is tall enough, stone arches fill the gold above the hero */
+.leaf .arch{display:none;position:absolute;left:0;top:0;width:100%}@container (max-aspect-ratio:.505){.leaf .arch{display:block}}
+.leaf .init{width:4.7em;height:4.7em;margin-right:.42em}.leaf .rub{font-size:1.42em}
 .leaf .power{clear:both;margin-top:11px;padding-top:9px;border-top:2px solid var(--rub);box-shadow:0 -3px 0 -1px #1f4a9780}.leaf .power .rub{display:block;margin-bottom:3px}
 .leaf button{font:700 17px/1 "Alegreya Sans",sans-serif;background:#1f4a97;color:#fff;border:2px solid #d9a532;width:100%;min-height:48px}.leaf button[aria-pressed=true]{background:#f0c552;color:#2a1a10;border-color:#8a5a14}
 .turn,.strip{position:absolute;top:0;height:100%;transform-style:preserve-3d;transform-origin:0 50%}.turn{left:50%;pointer-events:none}
 .side{position:absolute;inset:0 -.7px 0 0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}.side.b{transform:rotateY(180deg);inset:0 0 0 -.7px}.side .leaf{left:auto;right:auto}.side u,.pages>u{position:absolute;inset:0;background:#1d0d04;opacity:0;pointer-events:none}
 .pages>u{width:50%}.pages>u.ul{right:auto;background:linear-gradient(270deg,#1d0d04,#1d0d0400)}.pages>u.ur{left:50%;background:linear-gradient(90deg,#1d0d04,#1d0d0400)}
-#chNav .dots{margin:0;align-self:center}
-@media(max-width:559px){#chBody{margin-top:max(0px,calc(50vh - 340px))}}
-@media(min-width:560px){.book{font-size:20px}.init,.leaf .init{width:112px;height:112px;margin-right:10px}.leaf{font-size:20px}.leaf.l{padding:16px 18px 16px 14px}.leaf.r{padding:16px 14px 16px 18px}.rub{font-size:30px}.abil .rub{font-size:25px}.abil p{font-size:19px}}
+@media(min-width:560px){.book{font-size:20px}.init{width:112px;height:112px;margin-right:10px}.leaf.l{padding:16px 18px 16px 14px}.leaf.r{padding:16px 14px 16px 18px}.rub{font-size:30px}.abil .rub{font-size:25px}.abil p{font-size:19px}}
 #setup{align-content:start}#start{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 10px #f3efe2,0 34px 0 10px #f3efe2}
 </style>
 <main id="game" hidden>
@@ -130,7 +136,7 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
   <button data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg>Shop</button>
   <button data-go="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.500-6.500s6.500 2.500 6.500 6.500M16 5a3.200 3.200 0 0 1 0 6.200M18 14c2.200.8 3.500 3 3.500 6"/></svg>Friends</button>
   <button data-go="profile" id="meTab"></button></div><h1>Vanward</h1></div>
- <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 26</p></div>
+ <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 27</p></div>
 </section>
 <section id="profile" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Profile</h1></div><div id="pBody"></div>
@@ -165,11 +171,11 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
  <button class="go" id="start">Start battle</button>
 </section>
 <section id="chronicle" class="sheet page" hidden>
- <div class="bar"><button class="back" data-go="setup" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1 id="chTitle"></h1></div><div id="chBody"></div><div class="civname" id="chNav"><button data-by="-1" aria-label="Previous hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div class="dots"></div><button data-by="1" aria-label="Next hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div>
+ <div class="bar"><button class="back" data-go="setup" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1 id="chTitle"></h1></div><div id="chBody"></div>
 </section>
 <section id="pause" class="sheet over" hidden>
  <h1>Paused</h1>
- <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>Round button</dt><dd>Use your hero's ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone. Both stop arrows</dd><dt>Drag</dt><dd>Scroll the map</dd></dl>
+ <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>Hero card</dt><dd>Tap when it is face up to use the ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone. Both stop arrows</dd><dt>Drag</dt><dd>Scroll the map</dd></dl>
  <button class="go" id="resume">Resume</button><div class="two"><button id="speed">Test speed: 1x</button><button id="quit">Quit match</button></div>
 </section>
 <section id="result" class="sheet over" hidden><h1 id="rTitle"></h1><p id="rText"></p><p id="rStats"></p><button class="go" id="again">Play again</button><div class="two"><button id="change">Change army</button><button id="menu">Main menu</button></div></section>
@@ -748,7 +754,7 @@ try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'ob
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 26'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 27'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
@@ -771,27 +777,40 @@ function book(k) {
 const tome = { list: [], open: 0, turn: null, glide: 0 };
 function leaf(k, side) {
   const H = HEROES[k], [name, story] = HERO_LORE[k];
-  return side === 'l' ? `<div class="leaf l"><img class="pic" src="units/hero-${k}.webp" alt="Painting of ${H.name}" draggable="false">${tome.list.length > 1 ? `<button data-hero="${k}" aria-pressed="${cfg.hero === k}">${cfg.hero === k ? 'Chosen' : 'Choose'}</button>` : ''}</div>`
+  return side === 'l' ? `<div class="leaf l"><div class="mini" style="--art:url(units/hero-${k}.webp)"><img class="fig" src="units/tall-${k}.webp" alt="Painting of ${H.name}" draggable="false"><img class="arch" src="units/canopy.webp" alt="" draggable="false"></div>${tome.list.length > 1 ? `<button data-hero="${k}" aria-pressed="${cfg.hero === k}">${cfg.hero === k ? 'Chosen' : 'Choose'}</button>` : ''}</div>`
     : `<div class="leaf r"><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p><div class="power"><b class="rub">Ability</b><p>${H.text}${H.duration ? ` for ${H.duration} seconds` : ''}. ${H.cooldown} second cooldown.</p></div></div>`;
 }
 function drawChronicle() {
   recallHero(); cancelAnimationFrame(tome.glide); tome.turn = null; tome.list = heroesOf(cfg.civ); tome.open = tome.list.indexOf(cfg.hero);
-  const n = tome.list.length; $('chTitle').textContent = n > 1 ? 'Choose your hero' : 'Your hero'; $('chNav').hidden = n < 2;
-  $('chNav').querySelector('.dots').innerHTML = tome.list.map(() => '<i></i>').join(''); layPages();
+  const n = tome.list.length; $('chTitle').textContent = n > 1 ? 'Choose your hero' : 'Your hero'; layPages(); cancelAnimationFrame(tome.hint); if (n > 1) tome.hint = requestAnimationFrame(() => peek());
 }
 // Two leaves lying flat, both as tall as the longest page in the book
 const flat = (l, r) => `${leaf(tome.list[l], 'l')}${leaf(tome.list[r], 'r')}<u class="ul"></u><u class="ur"></u>`;
 function layPages() {
-  $('chBody').innerHTML = `<div class="tome"><div class="pages">${flat(tome.open, tome.open)}</div></div>`; markPage(tome.open);
+  $('chBody').innerHTML = `<div class="tome"><div class="pages">${flat(tome.open, tome.open)}</div></div>`;
   requestAnimationFrame(sizePages);
 }
 function sizePages() {
-  const box = $('chBody').querySelector('.pages'); if (!box?.offsetWidth || tome.turn) return;
-  const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;inset:0;visibility:hidden'; probe.innerHTML = tome.list.map(k => leaf(k, 'l') + leaf(k, 'r')).join(''); box.append(probe);
-  let tall = 0; for (const b of probe.children) { b.style.height = 'auto'; tall = Math.max(tall, b.offsetHeight); } probe.remove(); box.style.height = tall + 'px';
+  const box = $('chBody').querySelector('.pages'), book = box?.parentElement; if (!box?.offsetWidth || tome.turn) return;
+  // The book takes all the height under the title. On a wide screen it stays narrow enough for the paintings to keep their shape
+  book.style.maxWidth = ''; const room = Math.max(430, $('chronicle').clientHeight - $('chBody').offsetTop - 30); book.style.maxWidth = room * 1.22 + 'px';
+  const w = box.offsetWidth / 2, tall = Math.min(room, w * 2.75); book.style.setProperty('--lw', w + 'px');
+  const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;inset:0;visibility:hidden'; probe.innerHTML = tome.list.map(k => leaf(k, 'r')).join(''); box.append(probe); for (const b of probe.children) b.style.height = 'auto';
+  const longest = f => { book.style.setProperty('--fs', f + 'px'); return Math.max(...[...probe.children].map(b => b.offsetHeight)); };
+  let f = Math.min(28, w / 10.4), need = longest(f); while (need > tall && f > 14.5) need = longest(f -= 0.5); // the largest lettering that fits the page
+  probe.remove(); const high = Math.max(tall, need); box.style.height = high + 'px'; book.style.marginTop = Math.max(0, (room - high) * 0.4) + 'px';
+}
+// With no arrows on screen, the page lifts a little when the book opens to show that it turns
+function peek() {
+  if ($('chronicle').hidden || tome.turn || grab || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const last = tome.open === tome.list.length - 1, from = last ? 1 : 0; let t0 = 0, T = null;
+  const tick = now => {
+    t0 ||= now + 450; if (now < t0) { if (!grab && !tome.turn && !$('chronicle').hidden) tome.glide = requestAnimationFrame(tick); return; }
+    if (!T) { lift(tome.open - (last ? 1 : 0), from); T = tome.turn; T.end = from; } if (tome.turn !== T) return;
+    const q = Math.min(1, (now - t0) / 950), up = 0.15 * Math.sin(q * Math.PI) ** 2; bend(last ? 1 - up : up); if (q < 1) tome.glide = requestAnimationFrame(tick); else land(from);
+  }; tome.glide = requestAnimationFrame(tick);
 }
 addEventListener('resize', () => { if (!$('chronicle').hidden) { cancelAnimationFrame(tome.glide); tome.turn = null; layPages(); } }); document.fonts?.ready.then(() => { if (!$('chronicle').hidden) sizePages(); });
-function markPage(i) { const n = $('chNav'); [...n.querySelectorAll('.dots i')].forEach((d, j) => d.classList.toggle('on', j === i)); n.querySelector('[data-by="-1"]').disabled = i === 0; n.querySelector('[data-by="1"]').disabled = i === tome.list.length - 1; }
 // Lift the leaf between hero a and hero a + 1. It is cut into strips, each hinged on the one before, so the page can bend
 const STRIPS = 10;
 function lift(a, t) {
@@ -809,15 +828,14 @@ function bend(t) {
   T.box.querySelector(':scope>.ur').style.opacity = t < 1 ? 0.5 * Math.min(1, (1 - t) * 1.6) * Math.min(1, t * 8) : 0; T.box.querySelector(':scope>.ul').style.opacity = 0.42 * Math.max(0, Math.sin(Math.max(0, t - 0.35) / 0.65 * Math.PI));
 }
 function glideTo(end) {
-  const T = tome.turn, from = T.t, t0 = performance.now(), ms = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 260 + 560 * Math.abs(end - from); cancelAnimationFrame(tome.glide); markPage(T.a + end);
+  const T = tome.turn, from = T.t, t0 = performance.now(), ms = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 260 + 560 * Math.abs(end - from); cancelAnimationFrame(tome.glide);
   const tick = now => {
     if (tome.turn !== T) return; const q = Math.min(1, Math.max(0, (now - t0) / ms)), e = from === 0 || from === 1 ? (q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) ** 2) : 1 - (1 - q) ** 2;
     bend(from + (end - from) * e); if (q < 1) tome.glide = requestAnimationFrame(tick); else land(end);
   }; tome.glide = requestAnimationFrame(tick); T.end = end;
 }
-function land(end) { const T = tome.turn; cancelAnimationFrame(tome.glide); tome.open = T.a + end; tome.turn = null; T.box.innerHTML = flat(tome.open, tome.open); markPage(tome.open); }
+function land(end) { const T = tome.turn; cancelAnimationFrame(tome.glide); tome.open = T.a + end; tome.turn = null; T.box.innerHTML = flat(tome.open, tome.open); }
 function turnBy(d) { if (tome.turn) land(tome.turn.end ?? Math.round(tome.turn.t)); const to = tome.open + d; if (to < 0 || to >= tome.list.length) return; lift(Math.min(tome.open, to), d > 0 ? 0 : 1); glideTo(d > 0 ? 1 : 0); }
-$('chNav').onclick = e => { const b = e.target.closest('button'); if (b) turnBy(+b.dataset.by); };
 let grab = null, dropped = 0;
 $('chBody').addEventListener('pointerdown', e => { if (e.isPrimary && !grab) grab = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, v: 0, lx: e.clientX, lt: e.timeStamp }; });
 $('chBody').addEventListener('pointermove', e => {
@@ -836,7 +854,8 @@ const letGo = e => {
   glideTo(go === G.dir > 0 ? 1 : 0);
 };
 $('chBody').addEventListener('pointerup', letGo); $('chBody').addEventListener('pointercancel', letGo);
-$('chBody').onclick = e => { const k = e.target.closest('[data-hero]')?.dataset.hero; if (k && !tome.turn && performance.now() - dropped > 80) { me.heroes[cfg.civ] = k; save(); go('setup'); } };
+$('chBody').onclick = e => { const k = e.target.closest('[data-hero]')?.dataset.hero; if (k && performance.now() - dropped > 80) { me.heroes[cfg.civ] = k; save(); go('setup'); return; }
+  const side = !k && performance.now() - dropped > 80 && e.target.closest('.pages>.leaf'); if (side) turnBy(side.classList.contains('r') ? 1 : -1); }; // tapping a page turns it too
 let shown = 'french';
 function drawKingdoms() {
   drawSwipe('kFlags', shown, k => { shown = k; drawKingdoms(); });
@@ -935,8 +954,8 @@ function start() {
   COL[0] = KINGDOM[cfg.civ]; COL[1] = KINGDOM[foe]; $('game').style.setProperty('--you', COL[0]); barKey = '';
   bot = createBot(1, cfg.bot, Math.floor(Math.random() * 1e9));
   sel = [0]; forts = []; paused = false; acc = 0; fx = []; pings = []; shownOver = false; editing = null; alarm = 0; told = towerNews = false; cam = { x: F.w / 2, y: F.h - 420 };
-  hints = [[0, 'Tap to attack. Double-tap to move without fighting.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.'], [21, 'The round button is your hero. It lights up when ready.'], [28, `The left site is easiest for you to defend. The right is the enemy's.`], [36, `Archers and spearmen can cut through the woods. ${unitName(cfg.civ, 'knight')} can't.`]];
-  $('hero').innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">${HERO_ICON[g.teams[0].hero.id]}</svg><b></b>`; $('hero').style.setProperty('--hd', g.teams[0].hero.id === 'edward' ? '#b56a00' : '#2a6fd6'); $('hero').style.setProperty('--hc', HERO_COL[g.teams[0].hero.id]);
+  hints = [[0, 'Tap to attack. Double-tap to move without fighting.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.'], [21, 'The card is your hero. It turns face up when the ability is ready.'], [28, `The left site is easiest for you to defend. The right is the enemy's.`], [36, `Archers and spearmen can cut through the woods. ${unitName(cfg.civ, 'knight')} can't.`]];
+  { const id = g.teams[0].hero.id; $('hero').className = 'wait'; $('hero').innerHTML = `<span class="card"><span class="fc up" style="background-image:url(units/hero-${id}.webp)"><b></b></span><span class="fc bk" style="background-image:url(units/back-${cfg.civ}.webp)"><b></b></span></span>`; $('hero').style.setProperty('--hc', HERO_COL[id]); }
   clearPending(); show(null); if (location.hash !== '#battle') location.hash = 'battle'; $('types').hidden = true; $('game').hidden = false; fit(); bar();
 }
 $('start').onclick = $('again').onclick = start;
@@ -967,7 +986,7 @@ function bar() {
 }
 function heroButton() {
   const h = g.teams[0].hero, spec = HEROES[h.id], b = $('hero'), on = g.t < h.until, ready = !on && g.t >= h.readyAt;
-  b.className = on ? 'on' : ready ? 'ready' : 'wait'; b.querySelector('b').textContent = ready ? '' : Math.ceil(on ? h.until - g.t : h.readyAt - g.t);
+  const look = on ? 'on' : ready ? 'ready' : 'wait'; if (b.className !== look) b.className = look; if (!ready) b.querySelector(on ? '.up b' : '.bk b').textContent = Math.ceil(on ? h.until - g.t : h.readyAt - g.t);
   b.style.setProperty('--p', (on ? (h.until - g.t) / spec.duration : 1 - (h.readyAt - g.t) / spec.cooldown) * 100 + '%');
   b.setAttribute('aria-label', `${spec.name}: ${ready ? 'ready' : on ? 'active' : 'recharging'}`);
 }
@@ -1162,8 +1181,8 @@ MAP.src = 'battlefield.webp';
 const SHEET = { archer: 96, spear: 140, knight: 148 }, PX = 2, SIZE = { archer: 1.42, spear: 1.42, knight: 1.32 }, art = {}, TALL = { archer: 29, spear: 29, knight: 43 };
 for (const c in CIVS) for (const k in SHEET) { const im = new Image(); im.src = `units/${c}-${k}.webp`; im.decode?.().catch(() => {}); art[c + k] = im; }
 for (const c in CIVS) { const im = new Image(); im.src = `units/${c}-cards.webp`; art[c + 'cards'] = im; }
-for (const f of ['icons', 'title', 'towers', 'flags']) { const im = new Image(); im.src = `units/${f}.webp`; art[f] = im; } // loaded up front, so menus work offline
-for (const k in HEROES) for (const f of ['hero', 'init']) { const im = new Image(); im.src = `units/${f}-${k}.webp`; art[f + '-' + k] = im; }
+for (const f of ['icons', 'title', 'towers', 'flags', 'canopy', ...Object.keys(CIVS).map(c => 'back-' + c)]) { const im = new Image(); im.src = `units/${f}.webp`; art[f] = im; } // loaded up front, so menus work offline
+for (const k in HEROES) for (const f of ['hero', 'init', 'tall']) { const im = new Image(); im.src = `units/${f}-${k}.webp`; art[f + '-' + k] = im; }
 for (const k in COMING) { const im = new Image(); im.src = FLAGS[k]; art[k + 'flag'] = im; }
 const still = team => team ? Math.PI / 2 : -Math.PI / 2, turn = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
 function pose(u, dt) {
