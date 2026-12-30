@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Medieval Arena</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2618"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Medieval Arena">
+<html lang="en"><head><meta charset="utf-8"><title>Vanward</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2618"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Vanward">
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@600;700&display=swap">
@@ -73,6 +73,15 @@ h1,.title{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700}h1{
 #rate{margin-top:12px;font-size:18px;font-weight:700;text-shadow:0 1px 6px #000}
 #nav{display:grid;gap:10px;width:min(420px,100%)}#nav .two{gap:10px}#nav .two button{background:#f3efe2;color:var(--ink);border:0;font-weight:800;font-size:18px;min-height:54px;text-align:center}
 #play{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700;font-size:34px;line-height:1;min-height:74px;background:var(--gold);color:#20251b;border:0}
+#tabs{justify-self:end;display:flex;gap:6px;margin:-10px -6px 14px 0}#tabs button{background:#10160e99;border:1.5px solid #ffffff40;color:#fff;font-size:13px;font-weight:700;line-height:1.1;min-width:64px;padding:6px 8px 7px;display:grid;justify-items:center;align-content:end;gap:3px}#tabs svg{height:30px;width:30px}#tabs button:not(#meTab) svg{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;padding:2px}#meTab span{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pvp{background:#f3efe2;color:var(--ink);border:0;font-weight:800;font-size:19px;min-height:56px;line-height:1.15}#pvp small{display:block;font-size:14px;font-weight:500;color:var(--mute)}
+input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:6px 12px;-webkit-user-select:text;user-select:text}input:focus-visible{outline:3px solid var(--gold)}
+#eTop{display:grid;grid-template-columns:124px 1fr;gap:16px;align-items:center}#eTop>div+div{display:grid;gap:6px}#ePic svg{width:124px;display:block;filter:drop-shadow(0 4px 5px #0005)}
+.opts{display:flex;gap:8px;overflow-x:auto;padding:5px 5px 9px;margin:0 -5px;scrollbar-width:none}.opts::-webkit-scrollbar{display:none}.opts button{flex:none;width:56px;height:62px;padding:4px;display:grid;place-items:center;background:#fffdf5}.opts button svg{width:42px;height:48px;display:block}.opts .dot{width:46px;height:46px;border-radius:50%}.opts button[aria-pressed=true]{border:3px solid var(--ink);background:#ffe9a8;color:var(--ink)}
+#eRows h2{margin-top:8px}#eSave{position:sticky;bottom:10px;z-index:2;box-shadow:0 0 0 10px #f3efe2,0 34px 0 10px #f3efe2}.who{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center}.who svg{width:96px;display:block;filter:drop-shadow(0 3px 4px #0005)}.who b{font-size:27px;line-height:1.1;overflow-wrap:anywhere}
+.addrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}#fMine{font-family:ui-monospace,monospace;font-size:15px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.fr{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.fr svg{width:40px;display:block}.fr b{overflow-wrap:anywhere}
+.item{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;margin-top:8px;padding:10px}.item img,.item>svg{width:84px;height:56px;border-radius:5px;display:block;box-shadow:0 0 0 1px #0003}.item .hr{width:52px;height:52px;box-shadow:none;margin:auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}.item b{display:block;font-size:18px;line-height:1.15}.item small{font-size:14px;color:var(--mute)}.tag{font-size:14px;font-weight:700;white-space:nowrap}.later{opacity:.72}
 #home p{text-align:center;margin:10px 0 0;font-size:14px;opacity:.85}
 .page{align-content:start!important}.sheet,#home{z-index:5}.two.flags{gap:18px}.two.flags button{padding:0}
 .card{background:#fffdf5;border:1.5px solid var(--line);border-radius:10px;padding:12px}
@@ -84,16 +93,34 @@ h1,.title{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700}h1{
 
 </style>
 <section id="home">
- <div><h1>Medieval Arena</h1><div id="rate"></div></div>
- <div><nav id="nav"><button id="play">Play</button><div class="two"><button data-go="kingdoms">Kingdoms</button><button data-go="stats">Stats</button></div></nav><p>Version 18. Matches are against the AI for now.</p></div>
+ <div><div id="tabs">
+  <button data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg>Shop</button>
+  <button data-go="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.500-6.500s6.500 2.500 6.500 6.500M16 5a3.200 3.200 0 0 1 0 6.200M18 14c2.200.8 3.500 3 3.500 6"/></svg>Friends</button>
+  <button data-go="profile" id="meTab"></button></div><h1>Vanward</h1></div>
+ <div><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 19</p></div>
+</section>
+<section id="profile" class="sheet page" hidden>
+ <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Profile</h1></div><div id="pBody"></div>
+</section>
+<section id="edit" class="sheet page" hidden>
+ <div class="bar" id="eBar"><button class="back" data-go="profile" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Edit profile</h1></div>
+ <h1 id="eNew">Create your profile</h1>
+ <div id="eTop"><div id="ePic"></div><div><label for="eName"><b>Name</b></label><input id="eName" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button id="eRandom">Random coat of arms</button></div></div>
+ <div id="eRows"></div><button class="go" id="eSave">Save</button>
+</section>
+<section id="friends" class="sheet page" hidden>
+ <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Friends</h1></div>
+ <div class="card"><h2>Add a friend</h2><p>Paste your friend's player code.</p><div class="addrow"><input id="fCode" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Friend's player code"><button id="fAdd">Add</button></div><p id="fMsg" aria-live="polite"></p></div>
+ <div class="card"><h2>Your player code</h2><p id="fMine"></p><div class="two" style="margin-top:8px"><button id="fCopy">Copy code</button><button id="fShare">Send invite</button></div></div>
+ <div id="fList"></div>
+ <p style="color:var(--mute);font-size:15px">Finding people by name, seeing who's online and inviting friends to a match will come with online play.</p>
+</section>
+<section id="shop" class="sheet page" hidden>
+ <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Shop</h1></div><p>Nothing is for sale yet. This is a look at what's coming.</p><div id="shBody"></div>
 </section>
 <section id="kingdoms" class="sheet page" hidden>
- <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Kingdoms</h1></div>
+ <div class="bar"><button class="back" data-go="shop" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Kingdoms</h1></div>
  <div class="two flags" id="kFlags" role="group" aria-label="Kingdom"></div><div id="kBody"></div>
-</section>
-<section id="stats" class="sheet page" hidden>
- <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Stats</h1></div>
- <div id="sBody"></div>
 </section>
 <section id="setup" class="sheet" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Choose your army</h1></div>
@@ -589,7 +616,7 @@ let cam = { x: 0, y: 0 }, scale = 1, zoom = 1, vw = 0, vh = 0, hints = [];
 const press = (el, on) => el.setAttribute('aria-pressed', on);
 const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 const say = (t, ms = 4000) => { note = { t, until: performance.now() + ms }; };
-document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('contextmenu', e => { if (!e.target.closest('input,#fMine')) e.preventDefault(); });
 
 function drawSetup() {
   $('civs').innerHTML = Object.entries(CIVS).map(([k, c]) => `<button data-civ="${k}" aria-pressed="${cfg.civ === k}" aria-label="${c.name}"><img src="${FLAGS[k]}" alt="" draggable="false"></button>`).join('');
@@ -603,27 +630,29 @@ $('setup').addEventListener('click', e => {
   if (d.civ) cfg.civ = d.civ; else if (d.hero) cfg.hero = d.hero; else if (d.t) cfg.picks[+d.pick] = d.t; else return;
   drawSetup();
 });
-const PAGES = ['home', 'kingdoms', 'stats', 'setup'], show = id => { for (const s of [...PAGES, 'pause', 'result']) $(s).hidden = s !== id; };
-function openPage(id) { g = null; $('game').hidden = true; ({ home: drawHome, kingdoms: drawKingdoms, stats: drawStats, setup: drawSetup })[id](); show(id); $(id).scrollTop = 0; }
+const PAGES = ['home', 'profile', 'edit', 'friends', 'shop', 'kingdoms', 'setup'], show = id => { for (const s of [...PAGES, 'pause', 'result']) $(s).hidden = s !== id; };
+function openPage(id) { g = null; $('game').hidden = true; ({ home: drawHome, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, setup: drawSetup })[id](); show(id); $(id).scrollTop = 0; }
 const pageName = () => { const h = location.hash.slice(1); return h === 'army' ? 'setup' : h === 'battle' || PAGES.includes(h) ? h : 'home'; };
 const go = id => { const h = id === 'setup' ? 'army' : id; if (location.hash.slice(1) === h) route_(); else location.hash = h; };
 function route_() {
   const id = pageName();
   if (id === 'battle') { if (!g) go('home'); return; }
+  if (!me.name && id !== 'edit') return go('edit'); // first time: make a profile
   if (g && !g.over) { location.hash = 'battle'; if (!paused) $('clock').click(); return; } // back during a match pauses it
   openPage(id);
 }
 addEventListener('hashchange', route_);
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 $('play').onclick = () => go('setup');
+$('pvp').onclick = () => { $('homeNote').textContent = "Player matches aren't ready yet. Try an AI match."; };
 
-// Your practice record against the AI, kept on this phone. Rating will only exist for matches between players.
-const KEY = 'arena.profile'; let me = { games: [] };
-try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && Array.isArray(p.games)) me.games = p.games; } catch {}
+// Your profile and match results, kept on this phone. Rating will only exist for matches between players.
+const KEY = 'arena.profile'; let me = { games: [], friends: [], name: '', coat: null };
+try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'object') { if (Array.isArray(p.games)) me.games = p.games; if (Array.isArray(p.friends)) me.friends = p.friends.filter(f => f && f.name && f.coat); if (typeof p.name === 'string') me.name = p.name; if (p.coat) me.coat = p.coat; } } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { const [w, l, d] = tally(me.games); $('rate').textContent = me.games.length ? `${plural(w, 'win')}, ${plural(l, 'loss')}${d ? `, ${plural(d, 'draw')}` : ''} against the AI` : ''; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 19'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', hero: 'King of France from 1422 to 1461. He drove the English out of nearly all of France and created a standing army of mounted Gendarmes.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   english: { about: 'England fought under the red cross of Saint George, and its longbowmen were feared across Europe.', hero: 'King of England from 1272 to 1307. At Falkirk in 1298, his massed longbowmen broke the Scottish spear formations.', knight: 'Armored riders who hunt down archers.', archer: 'Their tall bows shoot farther and hit harder than ordinary ones.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -639,16 +668,88 @@ function drawKingdoms() {
    <h2 style="margin-top:18px">Troops</h2>` + TYPES.map((t, i) => `<div class="card unit"><i style="background-image:url(units/${shown}-cards.webp);background-position:${i * 50}% 0"></i><div><b>${name(t)}</b><p>${L[t]}</p><p>Strong against ${name(beats[t]).toLowerCase()}, weak against ${name(COUNTER[t]).toLowerCase()}. ${squadSize(t)} in a squad.</p><div class="st">${bar('Health', S[t].hp, top.hp)}${bar('Damage', S[t].dmg, top.dmg)}${bar('Speed', S[t].speed, top.speed)}${bar('Range', S[t].range, top.range)}</div></div></div>`).join('');
 }
 $('kFlags').onclick = e => { const b = e.target.closest('button'); if (b) { shown = b.dataset.k; drawKingdoms(); } };
-let sure = false;
-function drawStats() {
-  sure = false; const G = me.games, n = G.length; if (!n) { $('sBody').innerHTML = '<div class="card"><p>Play your first match and your results will show up here.</p></div><button class="go" style="width:100%;margin-top:14px" data-go="setup">Play</button>'; return; }
-  const [w, l, d] = tally(G), box = (v, t) => `<div class="card"><b>${v}</b><span>${t}</span></div>`, sum = k => G.reduce((a, x) => a + (x[k] || 0), 0);
-  $('sBody').innerHTML = `<p style="margin-bottom:10px">Matches against the AI. Your rating starts when you can play against other players.</p><div class="nums">${box(w, 'Wins')}${box(l, 'Losses')}${box(d, 'Draws')}${box(Math.round(w / n * 100) + '%', 'Won')}${box(mmss(sum('len') / n), 'Average match')}${box(sum('kills').toLocaleString(), 'Defeated')}</div>
-   <div class="card" style="margin-top:10px"><h2>By kingdom</h2>${Object.keys(CIVS).map(k => { const m = tally(G.filter(x => x.civ === k)); return `<p>${CIVS[k].name}: ${plural(m[0], 'win')}, ${plural(m[1], 'loss')}${m[2] ? `, ${plural(m[2], 'draw')}` : ''}</p>`; }).join('')}</div>
-   <h2 style="margin-top:18px">Recent matches</h2><ul id="hist">${G.slice(-20).reverse().map(x => `<li><img src="${FLAGS[x.civ] || ''}" alt="${CIVS[x.civ]?.name || ''}"><div><b>${x.r === 1 ? 'Victory' : x.r === 0 ? 'Defeat' : 'Draw'}</b><small>${new Date(x.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, ${mmss(x.len)}</small></div><small>${x.kills} defeated</small></li>`).join('')}</ul>
-   <button id="wipe" style="width:100%;margin-top:16px">Reset my stats</button>`;
-  $('wipe').onclick = () => { if (!sure) { sure = true; $('wipe').textContent = 'Tap again to erase everything'; return; } me = { games: [] }; save(); drawStats(); };
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+// Coat of arms: shield, pattern, two colours, a symbol and its colour
+const TINT = { gold: '#d9a62b', silver: '#d9dade', red: '#a5202a', blue: '#23429a', black: '#26262b', green: '#2c6a3a', purple: '#64307a' };
+const SHIELD = { heater: 'M5 4H95V52C95 84 73 104 50 114C27 104 5 84 5 52Z', round: 'M5 4H95V68C95 97 74 113 50 113C26 113 5 97 5 68Z', crested: 'M5 11Q28 17 50 4Q72 17 95 11V54C95 84 73 104 50 114C27 104 5 84 5 54Z' };
+const PATTERN = { plain: '', halves: '<path d="M50 0H100V120H50Z"/>', split: '<path d="M0 56H100V120H0Z"/>', quarters: '<path d="M50 0H100V54H50ZM0 54H50V120H0Z"/>', band: '<path d="M0 0H26L100 82V112H92L0 14Z"/>', chevron: '<path d="M50 40 100 86V112L50 66 0 112V86Z"/>', cross: '<path d="M39 0H61V41H100V63H61V120H39V63H0V41H39Z"/>', saltire: '<path d="M0 0H15L50 41 85 0H100V14L62 55 100 99V120H92L50 69 8 120H0V99L38 55 0 14Z"/>', stripes: '<path d="M18 0H34V120H18ZM50 0H66V120H50ZM82 0H100V120H82Z"/>', chief: '<path d="M0 0H100V34H0Z"/>', border: '<path fill-rule="evenodd" d="M0 0H100V120H0ZM18 16V52C18 77 34 92 50 100C66 92 82 77 82 52V16Z"/>' };
+const SYMBOL = { none: '', lily: 'M3.8 6.9Q3.8 17.8 6.4 29Q10.1 28 13 25.6Q9.6 18.9 9 9.4Q9.2 -1.9 12.6 -9Q10.1 -10.9 7 -11.9Q3.8 -4.4 3.8 6.9ZM-15.8 9.3Q-15.8 4.1 -17.1 0.8Q-18.5 -2.5 -18.5 -2.4Q-21.5 2.8 -21.5 8.4Q-20.9 16.3 -17.2 21.3Q-15.8 16.3 -15.8 9.3ZM16.2 8.6Q16.2 10.4 16.2 12.1Q16.2 18.1 17.3 21.4Q21.4 15.7 21.6 8.4Q21.4 3.3 20 0.4Q18.6 -2.5 18.5 -2.6Q16.2 2.5 16.2 7.4Q16.2 8 16.2 8.6ZM-3.7 6.9Q-3.7 -4.4 -6.9 -11.9Q-9.7 -11 -12.6 -9Q-9.2 -1.9 -9 9.4Q-9.9 18.3 -13 25.5Q-9.7 28 -6.3 29Q-3.7 17.8 -3.7 6.9ZM-21.5 -6.7Q-25.2 -11 -27.3 -11Q-28.3 -11 -28.9 -10.2Q-31 -4.4 -37 -4.3Q-43.8 -4.4 -43.9 -12.7Q-43.8 -20.6 -31.6 -20.7Q-20.2 -20.3 -14.6 -12.4Q-11.7 -14.1 -8.4 -15.2Q-11 -21.3 -11 -24.6Q-11 -33.6 0 -49.9L0.1 -50V-49.9Q11.1 -33.6 11.1 -24.6Q11.1 -21.3 8.5 -15.2Q11.2 -14.3 12.8 -13.5Q14.3 -12.6 14.6 -12.4Q20.3 -20.3 31.6 -20.7Q43.9 -20.6 43.9 -12.7Q43.8 -4.4 37 -4.3Q31 -4.4 28.9 -10.2Q28.5 -11 27.5 -11Q25.6 -11 21.5 -6.8Q23.2 -4.8 24.5 -2.4Q28.3 4.4 28.3 11.8Q28.3 19.1 24.6 25.8Q23 28.8 20.9 31.2Q23.1 36.1 26.5 41.3Q26.4 42.1 25.5 42.1Q21.1 38.4 17.8 34Q13.8 37.1 9.1 38.6Q2.8 40.8 1.1 50H-1Q-3.2 40.8 -9.1 38.6V38.5Q-13.5 37.1 -17.7 33.9Q-21.1 38.4 -25.5 42.1Q-26.4 42.1 -26.5 41.3Q-23.1 36.1 -20.8 31.1Q-22.9 28.8 -24.5 25.8Q-28.2 19.1 -28.2 11.8Q-28.2 4.4 -24.4 -2.4Q-23.1 -4.8 -21.5 -6.7ZM0 37.8Q6.9 37.8 13.2 34.3Q19.5 30.8 23 24.5Q26.5 18.1 26.5 11.2Q26.5 4.4 23 -2Q19.4 -8.4 13 -11.9Q6.7 -15.3 0 -15.3Q-6.7 -15.3 -13.1 -11.9Q-19.4 -8.4 -23 -2Q-26.5 4.4 -26.5 11.2Q-26.5 18.1 -23 24.5Q-19.5 30.8 -13.2 34.3Q-6.9 37.8 0 37.8ZM0 -13.9Q5.6 -13.9 10.9 -11Q16.2 -8.2 19.3 -2.8Q22.3 2.5 22.3 8.4Q22.3 14.2 19.4 19.4Q16.4 24.7 11.1 27.6Q5.8 30.6 0 30.6Q-5.8 30.6 -11.1 27.6Q-16.4 24.7 -19.4 19.4Q-22.3 14.2 -22.3 8.4Q-22.3 2.5 -19.3 -2.8Q-16.3 -8.2 -11 -11Q-5.7 -13.9 0 -13.9Z', horse: 'M-8.6 -33.8Q-6.1 -35.4 -6.1 -38Q-6.1 -39.6 -7.1 -41.5Q-8.1 -43.4 -8.1 -44.9Q-8.1 -48 -4.2 -50Q1.5 -44.6 2 -41.6Q2.5 -38.6 2.5 -37.8Q2.5 -34.6 0.2 -33.8H0.5Q0.5 -33.8 0.3 -33.8Q36.2 -11 39.2 50H-25.7Q-26.5 46.3 -26.5 42.4Q-26.5 31.7 -13 22.2Q0.5 12.8 0.5 5.2Q0.5 4.7 0.5 4.2Q-3.9 15.4 -11.8 15.4Q-11.8 15.4 -12.4 15.4Q-18.4 25.1 -25.3 25.1Q-25.6 25.1 -25.8 25.1L-22.6 18.2L-29.7 23.5Q-37.4 21.7 -39.2 16.1Q-33.3 0.8 -33.3 -11.9Q-33.3 -13.7 -33.4 -15.4Q-30.2 -22.7 -23.6 -29.7Q-23.4 -30.3 -23.4 -30.9Q-23.4 -32.8 -24.9 -33.7Q-26.4 -34.6 -26.4 -36.9Q-26.4 -39.4 -25.1 -43.8Q-18.1 -42 -14.4 -33.8ZM-25.7 -16.8V-15.7Q-25.5 -13.7 -24.9 -13.7H-23.5Q-18.9 -13.7 -18.9 -17Q-18.9 -19.3 -16 -22.5H-16.4Q-22.9 -22.5 -25.3 -18.2ZM-33 13.3V14.9Q-33 16.8 -31.1 16.8H-30.5Q-25.7 15.8 -25.7 12.3L-26.1 10Q-30.3 10 -33 13.3ZM0.3 -28.5 3.7 -22.5Q28.8 -4.5 29.2 46.5H34.4Q31.4 -10.3 0.3 -28.5Z', castle: 'M21.4 -27.4V-33.7H-21.4V-27.4ZM26.4 37.9V30.5H-26.3V37.9ZM-9.5 -50H9.1V-39.6H20.5V-50H38.5V-39.2H30.8V-29.5L24.7 -19.5V19.6L30.8 29.5V39.1H38.5V50H-38.5V39.1H-30.8V29.5L-24.6 19.4H-24.6V-19.5H-24.6L-30.8 -29.5V-39.2H-38.5V-50H-20.8V-39.6H-9.5ZM34.9 46.3V42.6H-34.8V46.3Z', crown: 'M-39.1 -18.1Q-45.5 -18.2 -46.3 -24.6Q-46.3 -26.5 -45.3 -28.2Q-44.3 -29.9 -42.5 -30.8Q-40.7 -31.8 -38.8 -31.8Q-36.9 -31.8 -35.1 -30.8Q-33.3 -29.9 -32.4 -28.2Q-31.4 -26.5 -31.4 -24.6Q-31.7 -20.3 -35.5 -18.9L-19.5 15L-23 -32Q-28.5 -32 -29.7 -38.2Q-29.7 -40 -28.8 -41.7Q-27.8 -43.4 -26 -44.3Q-24.3 -45.3 -22.2 -45.3Q-20.3 -45.3 -18.5 -44.3Q-16.8 -43.4 -15.8 -41.7Q-14.8 -40 -14.8 -38.2Q-15 -35.2 -18 -32.9L-5.4 17.1L-2.5 -37.7Q-7 -39.7 -7.2 -42.9Q-7.2 -44.8 -6.1 -46.5Q-5.1 -48.3 -3.4 -49.1Q-1.6 -50 0.2 -50Q2.1 -50 3.9 -49.1Q5.7 -48.3 6.7 -46.5Q7.7 -44.8 7.7 -42.9Q7.5 -39.3 3 -37.7L5.5 17.2L17.9 -32.2Q14.8 -35.4 14.8 -38.2Q14.8 -40 15.8 -41.7Q16.8 -43.4 18.6 -44.3Q20.4 -45.3 22.2 -45.3Q24.2 -45.3 26 -44.3Q27.8 -43.4 28.8 -41.7Q29.7 -40 29.7 -38.2Q29 -32.5 23.3 -31.4L17.1 15L34.3 -19.5Q31.4 -21.7 31.4 -24.6Q31.4 -26.5 32.4 -28.2Q33.4 -29.9 35.1 -30.8Q36.9 -31.7 38.8 -31.7Q40.8 -31.7 42.5 -30.8Q44.3 -29.9 45.3 -28.2Q46.3 -26.5 46.3 -24.6Q45.4 -18.3 38.8 -18.3L28.1 12.6V50H-29.5V12.6ZM24.3 26.2V21H-24.3V26.2ZM24.3 46.1V40.8H-24.3V46.1Z', cross: 'M-5 5Q-5 5 -13.3 5Q-20 5 -26 7.5Q-31.9 10 -36.8 14.9Q-41.3 19.3 -44.2 25.8Q-46.6 31 -46.6 32.9Q-46.6 32.9 -50 38.5Q-50 38.5 -50 -38.4Q-50 -38.4 -48.3 -34.7Q-46.6 -31 -44.2 -25.7Q-41.4 -19.5 -36.8 -14.8Q-32.2 -10.1 -26.2 -7.6Q-20.2 -5.1 -13.3 -5.1Q-13.3 -5.1 -5 -5.1Q-5 -5.1 -5 -13.2Q-5 -19.9 -7.6 -26Q-10.1 -32.1 -14.9 -36.9Q-19.4 -41.3 -25.7 -44.2Q-31.2 -46.7 -33 -46.7Q-33 -46.7 -38.4 -50Q-38.4 -50 38.4 -50Q38.4 -50 34.8 -48.3Q31.2 -46.7 25.7 -44.2Q19.4 -41.3 14.9 -36.9Q10 -32 7.5 -26Q5 -19.9 5 -13.2Q5 -13.2 5 -5.1Q5 -5.1 13.3 -5.1Q20.2 -5.1 26.2 -7.6Q32.2 -10.1 36.8 -14.8Q41.4 -19.5 44.2 -25.7Q46.6 -31 46.6 -32.8Q46.6 -32.8 50 -38.4Q50 -38.4 50 38.5Q50 38.5 48.3 34.8Q46.6 31 44.2 25.8Q41.3 19.3 36.8 14.9Q32.2 10.1 26.1 7.5Q20 5 13.3 5Q13.3 5 5 5Q5 5 5 13.2Q5 19.9 7.6 26Q10.1 32.1 14.9 36.9Q19.4 41.3 25.7 44.2Q31.2 46.7 33 46.7Q33 46.7 38.4 50Q38.4 50 -38.4 50Q-38.4 50 -34.8 48.3Q-31.2 46.7 -25.7 44.2Q-19.4 41.3 -14.9 36.9Q-10 32 -7.5 26Q-5 19.9 -5 13.2Q-5 13.2 -5 5Z', swords: 'M5.1 3.1 23.7 23.4Q28.7 19.5 30.5 15.5H36.6Q34.9 23.3 28.7 28.2L39.2 40.4Q43.3 40.6 43.4 44.8Q43 47.7 41 48.8Q39 49.9 36.1 50Q31.4 49.7 31.1 44.4L20.6 33.2Q13.7 36.9 7.6 37.5L5 33.1Q11.8 31.9 16.3 28.6L-0.1 9.2L-16.3 28.6Q-11.8 31.9 -5.1 33.1L-7.6 37.5Q-13.8 36.9 -20.7 33.2L-31.2 44.4Q-31.3 49.3 -35.5 50Q-38.2 50 -40.7 49Q-43.2 48.1 -43.4 45.6Q-43.4 40.6 -39.2 40.4L-28.7 28.2Q-34.9 23.3 -36.7 15.5H-30.5Q-28.7 19.5 -23.7 23.4L-5.1 3.1L-41.3 -40L-43.4 -50L-0.1 -2.5L43.4 -50L41.2 -40Z', star: 'M-50 -11.2H-11.8L0 -47.5L11.9 -11.2H50L19.2 11.3L31 47.5L0 25L-31 47.5L-19.2 11.3Z', moon: 'M20.5 50Q-5.9 50 -24.2 24.8Q-31.2 13.2 -31.2 0Q-31.2 -26.2 -4.7 -43.4Q7.2 -50 19.1 -50H22.3Q25.4 -50 30.7 -49V-48.5Q12.3 -43.2 3.9 -31.4Q-6.4 -17.8 -6.4 0Q-6.4 26.7 15.9 41.8Q25 47.1 31.2 48.1V48.4Q31.2 49.1 21.3 50ZM18.6 45.9V45.7Q-12 32.5 -12 -0.5Q-12 -27.3 10.5 -42.8L13.4 -44.4V-44.6H13Q7.3 -44.6 -3.3 -39Q-18.9 -29 -24.4 -12.6Q-26.3 -6.5 -26.3 -0.2V0.4Q-26.3 21.7 -3.1 39Q7.8 45.9 18.4 45.9Z', sun: 'M-2.3 -50H2.8L3.2 -49.6V-26.2L2.8 -25.8H-2.3L-2.7 -26.2V-49.6ZM35.3 -39.2 39.1 -35V-34.8L22.5 -17.8L18.5 -22ZM-33.2 -37.9 -16.3 -20.9 -20.4 -16.6H-20.6Q-34 -30 -37 -33.7V-33.9ZM0.5 -21.8Q14.4 -21.8 20.4 -6.7L21.3 -0.3Q21.3 12.4 8.5 19.1Q3.8 20.6 0.7 20.6Q-11 20.6 -17.6 9.4Q-19.9 5.2 -19.9 -1Q-19.9 -13.1 -7.7 -20Q-3.2 -21.8 0.5 -21.8ZM-49.6 -3.4H-26.9L-26.5 -3V2.3L-26.9 2.7H-49.6L-50 2.3V-3ZM26.4 -3.4H49.5L50 -3V2.3L49.5 2.7H26.4L26 2.3V-3ZM21.3 15.8H21.5Q30.4 24.5 38.1 32.6V32.8L34 36.9L17.4 20V19.7ZM-21.9 16.9H-21.7L-17.8 20.9V21.1L-34.3 38.1L-38.4 33.9V33.7ZM-2.3 25.8H2.8L3.2 26.2V49.6L2.8 50H-2.3L-2.7 49.6V26.2Z', anchor: 'M-8.8 -32.8Q-8.8 -30.3 -7.5 -27.9Q-6.2 -25.5 -3.9 -24.2Q-1.5 -22.9 1 -22.9Q3.7 -22.9 6 -24.2Q8.3 -25.5 9.6 -27.9Q11 -30.3 11 -32.8Q11 -35.5 9.6 -37.8Q8.3 -40.2 5.9 -41.5Q3.6 -42.8 1 -42.8Q-1.4 -42.8 -3.8 -41.5Q-6.2 -40.2 -7.5 -37.8Q-8.8 -35.5 -8.8 -32.8ZM6.2 49.7V49.8H5.6Q3.2 50 0.6 50Q0.4 50 0.2 49.9V49.8H-0.2V49.9H-0.7Q-11.8 49.9 -22 46.8Q-32.2 43.6 -37.8 37.8Q-38.9 36.7 -39.7 35.6L-45.5 39.9L-47.4 18.1L-27.2 26.3L-32.9 30.5Q-32.9 30.5 -32.5 30.9Q-27.7 36.7 -19 39.9Q-11.8 42.6 -4.1 43V-4.6H-28.8V-13.1H-4.1V-16.5Q-5.8 -17 -7.5 -17.9Q-11.6 -20.2 -13.8 -24.3Q-16 -28.3 -16 -32.8Q-16 -37.3 -13.8 -41.4Q-11.5 -45.5 -7.4 -47.8Q-3.3 -50 1 -50Q5.4 -50 9.4 -47.8Q13.5 -45.5 15.9 -41.4Q18.2 -37.3 18.2 -32.8Q18.2 -28.3 15.9 -24.3Q13.7 -20.2 9.6 -17.9Q7.9 -17 6.2 -16.4V-13.1H30.2V-4.6H6.2V42.8Q12.7 42.2 18.9 39.9Q27.6 36.7 32.5 30.9Q32.6 30.7 32.8 30.5L27.1 26.3L47.4 18.1L45.4 39.9L39.7 35.6Q38.9 36.7 37.8 37.8Q32.1 43.6 21.9 46.8Q14.3 49.1 6.2 49.7Z', leaf: 'M-2 -2 -16.2 -22.3Q-21.1 -29.1 -21.1 -36.4Q-21.1 -43.5 -15.3 -47.7Q-12.8 -49.1 -10.3 -49.1Q-4.5 -49.1 -2.4 -46.4Q-0.3 -43.7 1.2 -43.7Q2.6 -43.7 4.8 -46.4Q7 -49.1 10.8 -49.1Q16.9 -49.1 20.6 -41.6Q21.4 -38.9 21.4 -36.4Q21.4 -28.1 15.4 -20.4L2.3 -2.2L23.7 -8.8Q28.8 -10.7 33.5 -10.7Q37.3 -10.7 40.8 -9.6Q43.1 -8.8 45.4 -7Q50 -2.6 50 1.7Q50 3.1 49.5 4.5Q48.4 8.2 44.8 9.5Q41.2 10.8 41.2 12.7Q41.2 13.8 42.5 15.6Q43.7 17.5 43.7 20.2Q43.7 22.3 42.9 24.6Q42.2 27.1 40 28.9Q36.2 31.6 32 31.6Q29.8 31.6 27.5 30.8Q20.6 28.5 15.5 21.8L1.9 3.5Q2.5 9.3 2.5 14.8Q2.5 33.9 -4.9 49.1H-11.1Q-1.5 33.2 -1.5 12.8Q-1.5 8.3 -2 3.5L-15.5 21.8Q-20.6 28.5 -27.5 30.8Q-29.8 31.6 -32.1 31.6Q-36.2 31.6 -39.9 28.9Q-42.2 27.1 -43 24.6Q-43.7 22.3 -43.7 20.4Q-43.7 17.5 -42.5 15.6Q-41.2 13.8 -41.2 12.7Q-41.2 10.8 -44.8 9.5Q-48.4 8.2 -49.5 4.5Q-50 3.1 -50 1.8Q-50 -2.6 -45.4 -7Q-43.1 -8.8 -40.8 -9.6Q-37.3 -10.7 -33.6 -10.7Q-28.9 -10.7 -23.7 -8.8Z' };
+const PARTS = { shield: Object.keys(SHIELD), pattern: Object.keys(PATTERN), one: Object.keys(TINT), two: Object.keys(TINT), symbol: Object.keys(SYMBOL), three: Object.keys(TINT), count: ['1', '3'] };
+const PLAIN = { shield: 'heater', pattern: 'halves', one: 'blue', two: 'red', symbol: 'lily', three: 'gold', count: '1' };
+const tidyCoat = c => Object.fromEntries(Object.entries(PARTS).map(([k, list]) => [k, list.includes(String(c?.[k])) ? String(c[k]) : PLAIN[k]]));
+let coatNo = 0;
+function coat(raw) {
+  const c = tidyCoat(raw), id = 'ct' + ++coatNo, s = SYMBOL[c.symbol], at = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="${s}"/>`;
+  return `<svg viewBox="0 0 100 118" aria-hidden="true"><defs><clipPath id="${id}"><path d="${SHIELD[c.shield]}"/></clipPath><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient></defs>
+   <g clip-path="url(#${id})"><path fill="${TINT[c.one]}" d="M0 0H100V120H0Z"/><g fill="${TINT[c.two]}">${PATTERN[c.pattern]}</g>${s ? `<g fill="${TINT[c.three]}" stroke="#0007" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round">${c.count === '3' ? at(29, 31, .30) + at(71, 31, .30) + at(50, 76, .30) : at(50, 53, .58)}</g>` : ''}<path fill="url(#${id}g)" d="M0 0H100V120H0Z"/></g>
+   <path d="${SHIELD[c.shield]}" fill="none" stroke="#2b2620" stroke-width="6"/><path d="${SHIELD[c.shield]}" fill="none" stroke="#b9a16a" stroke-width="2.6"/></svg>`;
 }
+const pickOf = a => a[Math.floor(Math.random() * a.length)];
+function randomCoat() { const c = {}; for (const k in PARTS) c[k] = pickOf(PARTS[k]); while (c.two === c.one) c.two = pickOf(PARTS.two); while (c.three === c.one || c.three === c.two) c.three = pickOf(PARTS.three); if (c.symbol === 'none') c.symbol = 'lily'; return c; }
+
+let draft = null;
+const ROWS = [['pattern', 'Pattern'], ['one', 'First color'], ['two', 'Second color'], ['symbol', 'Symbol'], ['three', 'Symbol color'], ['count', 'Symbol layout'], ['shield', 'Shield shape']];
+function startEdit() { draft = me.coat ? tidyCoat(me.coat) : { ...PLAIN }; $('eName').value = me.name; const fresh = !me.name; $('eBar').hidden = fresh; $('eNew').hidden = !fresh; $('eSave').textContent = fresh ? 'Continue' : 'Save'; drawEdit(true); }
+function drawEdit(all) {
+  $('ePic').innerHTML = coat(draft); const dull = k => (k === 'two' && draft.pattern === 'plain') || ((k === 'three' || k === 'count') && draft.symbol === 'none');
+  if (all) $('eRows').innerHTML = ROWS.map(([k, t]) => `<div id="r-${k}"><h2>${t}</h2><div class="opts" data-k="${k}" role="group" aria-label="${t}"></div></div>`).join('');
+  for (const [k] of ROWS) { $('r-' + k).hidden = dull(k); $('r-' + k).lastElementChild.innerHTML = PARTS[k].map(v => `<button data-v="${v}" aria-pressed="${draft[k] === v}" aria-label="${v}">${['one', 'two', 'three'].includes(k) ? `<span class="dot" style="background:linear-gradient(135deg,#fff5,#0000 50%,#0004),${TINT[v]}"></span>` : coat({ ...draft, [k]: v })}</button>`).join(''); }
+}
+$('eRows').onclick = e => { const b = e.target.closest('button'); if (!b) return; draft[b.parentElement.dataset.k] = b.dataset.v; const at = Object.fromEntries([...document.querySelectorAll('.opts')].map(o => [o.dataset.k, o.scrollLeft])); drawEdit(false); for (const o of document.querySelectorAll('.opts')) o.scrollLeft = at[o.dataset.k]; };
+$('eRandom').onclick = () => { draft = randomCoat(); drawEdit(false); };
+const tidyName = s => [...String(s).normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, 16).join('');
+$('eSave').onclick = () => { const n = tidyName($('eName').value); if (n.length < 2) { $('eName').focus(); $('eName').placeholder = 'At least 2 letters'; $('eName').value = ''; return; } const first = !me.name; me.name = n; me.coat = draft; save(); go(first ? 'home' : 'profile'); };
+$('eName').onkeydown = e => { if (e.key === 'Enter') $('eName').blur(); };
+
+let statMode = 'ai', sure = false;
+function drawProfile() {
+  sure = false; const G = me.games.filter(x => (x.mode || 'ai') === statMode), n = G.length, [w, l, d] = tally(G), sum = k => G.reduce((a, x) => a + (x[k] || 0), 0), dash = v => n ? v : '\u2013', box = (v, t) => `<div class="card"><b>${v}</b><span>${t}</span></div>`;
+  let run = 0, best = 0; for (const x of G) { run = x.r === 1 ? run + 1 : 0; best = Math.max(best, run); }
+  $('pBody').innerHTML = `<div class="who">${coat(me.coat)}<div><b>${esc(me.name)}</b><button data-go="edit" style="margin-top:8px;width:100%">Edit name and coat of arms</button></div></div>
+   <div class="two" id="pMode" style="margin:18px 0 10px"><button data-m="ai" aria-pressed="${statMode === 'ai'}" style="text-align:center">Against AI</button><button data-m="pvp" aria-pressed="${statMode === 'pvp'}" style="text-align:center">Against players</button></div>
+   ${statMode === 'pvp' ? '<p style="margin-bottom:10px">Player matches aren\'t ready yet. Your rating will start with your first one.</p>' : ''}
+   <div class="nums">${box(w, 'Wins')}${box(l, 'Losses')}${box(d, 'Draws')}${box(dash((sum('kills') / Math.max(1, sum('lost'))).toFixed(2)), 'Kill/death')}${box(dash(Math.round(w / n * 100) + '%'), 'Win rate')}${box(dash(mmss(sum('len') / n)), 'Avg. time')}${box(sum('kills').toLocaleString(), 'Defeated')}${box(sum('lost').toLocaleString(), 'Troops lost')}${box(best, 'Best streak')}</div>
+   ${n ? `<div class="card" style="margin-top:10px"><h2>By kingdom</h2>${Object.keys(CIVS).map(k => { const m = tally(G.filter(x => x.civ === k)); return `<p>${CIVS[k].name}: ${plural(m[0], 'win')}, ${plural(m[1], 'loss')}${m[2] ? `, ${plural(m[2], 'draw')}` : ''}</p>`; }).join('')}</div>
+   <h2 style="margin-top:18px">Recent matches</h2><ul id="hist">${G.slice(-20).reverse().map(x => `<li><img src="${FLAGS[x.civ] || ''}" alt="${CIVS[x.civ]?.name || ''}"><div><b>${x.r === 1 ? 'Victory' : x.r === 0 ? 'Defeat' : 'Draw'}</b><small>${new Date(x.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, ${mmss(x.len)}</small></div><small>${x.kills} defeated, ${x.lost || 0} lost</small></li>`).join('')}</ul><button id="wipe" style="width:100%;margin-top:16px">Reset my stats</button>` : statMode === 'ai' ? '<button class="go" style="width:100%;margin-top:14px" data-go="setup">Play your first match</button>' : ''}`;
+}
+$('pBody').onclick = e => {
+  const m = e.target.closest('[data-m]'); if (m) { statMode = m.dataset.m; return drawProfile(); }
+  if (e.target.id === 'wipe') { if (!sure) { sure = true; e.target.textContent = 'Tap again to erase these stats'; } else { me.games = me.games.filter(x => (x.mode || 'ai') !== statMode); save(); drawProfile(); } }
+};
+
+// Player codes carry a name and coat of arms, so friends can be added before there are online accounts
+const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const codeOf = p => { const c = tidyCoat(p.coat); return 'VAN-' + Object.entries(PARTS).map(([k, list]) => list.indexOf(c[k]).toString(36)).join('') + b64(p.name); };
+function readCode(raw) {
+  const m = /VAN-([0-9a-z]{7})([A-Za-z0-9_-]{2,90})/.exec(raw); if (!m) return null;
+  try { const c = {}; Object.entries(PARTS).forEach(([k, list], i) => { c[k] = list[parseInt(m[1][i], 36)]; }); const n = tidyName(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(m[2].replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0)))); return n.length >= 2 ? { name: n, coat: tidyCoat(c) } : null; } catch { return null; }
+}
+let dropping = null;
+function drawFriends() {
+  $('fMine').textContent = codeOf(me); $('fMsg').textContent = ''; $('fCode').value = ''; dropping = null; listFriends();
+}
+function listFriends() { $('fList').innerHTML = `<h2>${me.friends.length ? `Your friends (${me.friends.length})` : 'No friends added yet'}</h2>` + me.friends.map((f, i) => `<div class="fr">${coat(f.coat)}<b>${esc(f.name)}</b><button data-i="${i}">${dropping === i ? 'Tap to confirm' : 'Remove'}</button></div>`).join(''); }
+$('fAdd').onclick = () => {
+  const f = readCode($('fCode').value); if (!f) return void ($('fMsg').textContent = "That code doesn't work. It should start with VAN-.");
+  if (codeOf(f) === codeOf(me)) return void ($('fMsg').textContent = "That's your own code.");
+  if (me.friends.some(x => codeOf(x) === codeOf(f))) return void ($('fMsg').textContent = `${f.name} is already on your list.`);
+  me.friends.push(f); save(); $('fCode').value = ''; $('fMsg').textContent = `${f.name} was added.`; dropping = null; listFriends();
+};
+$('fList').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i; if (dropping === i) { me.friends.splice(i, 1); dropping = null; save(); } else dropping = i; listFriends(); };
+const copy = async (t, done) => { try { await navigator.clipboard.writeText(t); $('fMsg').textContent = done; } catch { $('fMsg').textContent = 'Press and hold your code to copy it.'; } };
+$('fCopy').onclick = () => copy(codeOf(me), 'Your code was copied.');
+$('fShare').onclick = async () => { const t = `Play Vanward with me: https://donrigoose.github.io/medieval-arena/medieval-arena-app/\nMy player code: ${codeOf(me)}`; try { await navigator.share({ text: t }); } catch (e) { if (e?.name !== 'AbortError') copy(t, 'Your invite was copied. Paste it into a message.'); } };
+
+// Shop: what you own, and what is planned. Nothing can be bought yet.
+const SOON = [['Kingdom of Scotland', '<path fill="#1f4f9e" d="M0 0H90V60H0Z"/><path stroke="#eee" stroke-width="11" d="M0 0 90 60M90 0 0 60"/>'], ['Kingdom of Denmark', '<path fill="#b3202c" d="M0 0H90V60H0Z"/><path fill="#eee" d="M28 0H40V60H28ZM0 24H90V36H0Z"/>'], ['Crown of Aragon', '<path fill="#e0ad2c" d="M0 0H90V60H0Z"/><path fill="#b3202c" d="M10 0H20V60H10ZM30 0H40V60H30ZM50 0H60V60H50ZM70 0H80V60H70Z"/>']];
+const SOON_HEROES = [['Joan of Arc', 'french'], ['Charlemagne', 'french'], ['William the Conqueror', 'english'], ['Henry V', 'english']];
+function drawShop() {
+  const helm = '<svg class="hr" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 18C9 9 14 5 20 5s11 4 11 13v13l-7 4h-8l-7-4zM9 19h22M20 5v30M13 25h3M24 25h3"/></svg>';
+  $('shBody').innerHTML = `<h2>Kingdoms</h2>${Object.keys(CIVS).map(k => `<button class="item" data-civ="${k}"><img src="${FLAGS[k]}" alt="" draggable="false"><span><b>${CIVS[k].name}</b><small>See its troops and hero</small></span><span class="tag">Owned</span></button>`).join('')}${SOON.map(([n, s]) => `<div class="card item later"><svg viewBox="0 0 90 60" aria-hidden="true">${s}</svg><b>${n}</b><span class="tag">Coming later</span></div>`).join('')}
+   <h2 style="margin-top:20px">Heroes</h2>${Object.entries(HEROES).map(([k, h]) => `<button class="item" data-civ="${h.civ}"><svg class="hr" viewBox="0 0 40 40" aria-hidden="true">${HERO_ICON[k]}</svg><span><b>${h.name}</b><small>${CIVS[h.civ].name}</small></span><span class="tag">Owned</span></button>`).join('')}${SOON_HEROES.map(([n, c]) => `<div class="card item later">${helm}<span><b>${n}</b><small>${CIVS[c].name}</small></span><span class="tag">Coming later</span></div>`).join('')}`;
+}
+$('shBody').onclick = e => { const b = e.target.closest('[data-civ]'); if (b) { shown = b.dataset.civ; go('kingdoms'); } };
 function start() {
   const foe = cfg.civ === 'french' ? 'english' : 'french', rp = () => botPick(foe, Math.random());
   g = createGame({ civs: [cfg.civ, foe], heroes: [cfg.hero, heroFor(foe)], picks: [cfg.picks, [0, 1, 2, 3, 4, 5].map(rp)], seed: Math.floor(Math.random() * 1e9) });
@@ -944,7 +1045,7 @@ function finish() {
   shownOver = true; closeTypes(); const { winner: w, reason, t } = g.over;
   $('rTitle').textContent = w === 0 ? 'Victory' : w === 1 ? 'Defeat' : 'Draw';
   $('rText').textContent = { base: w ? 'The enemy took your base.' : 'You took the enemy base.', zones: `Time ran out. ${w ? 'The enemy' : 'You'} held more sites.`, army: `Time ran out. ${w ? 'The enemy' : 'You'} had the larger army left.`, draw: 'Time ran out with sites and armies even.' }[reason];
-  me.games.push({ t: Date.now(), civ: cfg.civ, r: w === 0 ? 1 : w === 1 ? 0 : 0.5, len: Math.round(t), kills: g.teams[0].killed, lost: g.teams[0].lost }); if (me.games.length > 500) me.games.shift(); save();
+  me.games.push({ t: Date.now(), mode: 'ai', civ: cfg.civ, r: w === 0 ? 1 : w === 1 ? 0 : 0.5, len: Math.round(t), kills: g.teams[0].killed, lost: g.teams[0].lost }); if (me.games.length > 500) me.games.shift(); save();
   $('rStats').textContent = `Match length ${mmss(t)}. You defeated ${g.teams[0].killed} soldiers and lost ${g.teams[0].lost}.`; show('result');
 }
 let tickAt = 0, frameDt = 0;
