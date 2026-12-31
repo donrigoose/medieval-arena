@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 57</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 58</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -1006,7 +1006,7 @@ if (typeof module !== 'undefined') module.exports = { BARRAGE, GUARD, guardPost,
 </script>
 <script>
 {
-const $ = id => document.getElementById(id), F = RULES.field, COL = ['#2f55cf', '#b8262b'];
+const $ = id => document.getElementById(id), F = RULES.field, COL = ['#2f7bff', '#e8352c']; // you are always blue and the enemy always red on the small map, sites and health bars, whatever the kingdoms. Troops, flags and bases keep their kingdom's colors
 // Kingdom colours: whoever plays France is blue and whoever plays England is red
 const KINGDOM = { french: '#2f55cf', english: '#b8262b', scottish: '#4fa6e6', aztec: '#8a3fc0', ming: '#efb600' };
 const icon = t => `<i class="pt" style="background-position:${TYPES.indexOf(t) * 50}% 0"></i>`; // bow, spear or horse
@@ -1219,7 +1219,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 57'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 58'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1365,7 +1365,7 @@ $('fShare').onclick = async () => { const t = `Play Vanward with me: https://don
 function start() {
   const others = Object.keys(CIVS).filter(k => k !== cfg.civ && heroFor(k)), foe = others[Math.floor(Math.random() * others.length)], foeHeroes = heroesOf(foe), foeHero = cfg.hero && foeHeroes[Math.floor(Math.random() * foeHeroes.length)], rp = () => botPick(foe, Math.random());
   g = createGame({ civs: [cfg.civ, foe], heroes: [cfg.hero, foeHero], picks: [cfg.picks, [0, 1, 2, 3, 4, 5].map(rp)], seed: Math.floor(Math.random() * 1e9) });
-  COL[0] = KINGDOM[cfg.civ]; COL[1] = KINGDOM[foe]; $('game').style.setProperty('--you', COL[0]); for (const k of ['aztec', 'ming']) $('game').classList.toggle(k, cfg.civ === k); $('game').classList.toggle('yellow', cfg.civ === 'ming' || foe === 'ming'); PICK = cfg.civ === 'ming' || foe === 'ming' ? '#7df0ff' : '#ffd75e'; $('game').classList.toggle('nohero', !cfg.hero); barKey = '';
+  $('game').style.setProperty('--you', KINGDOM[cfg.civ]); for (const k of ['aztec', 'ming']) $('game').classList.toggle(k, cfg.civ === k); $('game').classList.toggle('yellow', cfg.civ === 'ming' || foe === 'ming'); PICK = cfg.civ === 'ming' || foe === 'ming' ? '#7df0ff' : '#ffd75e'; $('game').classList.toggle('nohero', !cfg.hero); barKey = '';
   bot = createBot(1, cfg.bot, Math.floor(Math.random() * 1e9));
   sel = [0]; forts = []; turns = []; booms = []; paused = false; acc = 0; fx = []; pings = []; shownOver = false; aiming = false; editing = null; alarm = 0; litter = []; glide.x = glide.y = 0; told = towerNews = warned = false; cam = { x: F.w / 2, y: F.h - 420 };
   hints = [[0, 'Tap to attack. Double-tap to move without fighting.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.'], [21, 'The card is your hero. It turns face up when the ability is ready.'], [28, `The left site is easiest for you to defend. The right is the enemy's.`], [36, 'Hurt squads recover at your base and your sites when they are out of combat.'], [44, `Archers and spearmen can cut through the woods. ${unitName(cfg.civ, 'knight')} can't.`]].filter(h => cfg.hero || h[0] !== 21);
@@ -1433,7 +1433,7 @@ function hurtSquad() { const s = mine(0), n = squadSize(s.type) - 4; let k = 0; 
 const LESSONS = [
   ['Look around', [
     { say: '<p>Welcome, Commander. This is your army.</p><p class="do">Drag the battlefield with your finger to look around.</p>', at: { x: 1000, y: 1800 }, on() { lesson.from = null; }, done: () => { if (lesson.pan) return false; lesson.from ||= { ...cam }; return dist(cam, lesson.from) > 240; } },
-    { say: '<p>The small map shows the whole field. Tap it to jump anywhere. You only see enemies that are near your troops, sites, or base.</p>', next: true },
+    { say: '<p>The small map shows the whole field: you are <b>blue</b>, enemies are <b>red</b>. Tap it to jump anywhere. Enemies have a red ring at their feet. You only see them near your troops, sites, or base.</p>', next: true },
   ]],
   ['Give orders', [
     { say: '<p>Every card below is a squad. The blue shows how many soldiers are left.</p><p class="do">Tap card 1 to pick your spearmen.</p>', at: { x: 940, y: 1740 }, look: '0', on() { sel = [1]; bar(); }, done: () => sel.length === 1 && sel[0] === 0 },
@@ -1774,10 +1774,10 @@ function draw(now) {
   for (const T of g.teams) { // health bars, always visible. The pale part shows what was just lost
     const b = T.base, q = b.hp / RULES.baseHealth, w = 190, x = b.x - w / 2, y = T.i ? BAR_TOP : BAR_LOW; b.shown = Math.max(q, (b.shown ?? 1) - frameDt * 0.12);
     cx.fillStyle = '#14190f'; cx.fillRect(x - 4, y - 4, w + 8, 24); cx.fillStyle = '#4a4438'; cx.fillRect(x, y, w, 16); cx.fillStyle = '#fff0c0'; cx.fillRect(x, y, w * b.shown, 16);
-    cx.fillStyle = q > 0.5 ? '#58b04a' : q > 0.25 ? '#e5a52c' : '#d8392b'; cx.fillRect(x, y, w * q, 16); cx.fillStyle = '#ffffff30'; cx.fillRect(x, y, w * q, 5); label(Math.ceil(b.hp), b.x, y + 13, 13);
+    cx.fillStyle = COL[T.i]; cx.fillRect(x, y, w * q, 16); cx.fillStyle = '#ffffff30'; cx.fillRect(x, y, w * q, 5); label(Math.ceil(b.hp), b.x, y + 13, 13);
   }
   for (const T of g.teams) if (T.keep && (!T.i || canSee(g, 0, T.keep))) { // the health of a tower William built
-    const K = T.keep, q = Math.max(0, K.hp / K.max), w = 76, x = K.x - w / 2, y = K.y - 128; cx.fillStyle = '#14190f'; cx.fillRect(x - 3, y - 3, w + 6, 14); cx.fillStyle = '#4a4438'; cx.fillRect(x, y, w, 8); cx.fillStyle = T.i ? '#e2574a' : q > 0.5 ? '#58b04a' : q > 0.25 ? '#e5a52c' : '#d8392b'; cx.fillRect(x, y, w * q, 8);
+    const K = T.keep, q = Math.max(0, K.hp / K.max), w = 76, x = K.x - w / 2, y = K.y - 128; cx.fillStyle = '#14190f'; cx.fillRect(x - 3, y - 3, w + 6, 14); cx.fillStyle = '#4a4438'; cx.fillRect(x, y, w, 8); cx.fillStyle = COL[T.i]; cx.fillRect(x, y, w * q, 8);
   }
   const guards = g.teams[0].bands[GUARD - 10].state === 'alive' && center(g, g.teams[0].bands[GUARD - 10]); if (guards) label('Guard', guards.x, guards.y - 46, 13);
   const aim = aiming && HEROES[g.teams[0].hero.id];
@@ -1934,10 +1934,10 @@ function drawTroops(dt, ahead) {
   const depth = q => q.T && !q.T.i && q.T.civ === 'ming' ? 2373 : q.at.y; // the wall runs in behind the fort
   const later = [...forts.filter(f => f.rise > 0 && seenFort(f)), ...STAND.filter(q => onScreen(q.at) && !(q.rear && g.teams[q.team].civ === 'ming')), ...g.teams.filter(T => T.civ === 'ming').map(T => ({ wall: true, team: T.i, at: { x: 1000, y: T.i ? 57 : 2372 } }))].sort((a, b) => depth(a) - depth(b)), build = q => q.wall ? drawWall(q.team) : q.n ? drawStand(q) : drawFort(q); drawLying();
   for (const { u, x, y } of vis) { // rings on the ground first
-    const r = u.type === 'knight' ? 18 : 10; if (!u.team && sel.includes(u.k % 10)) oval(x, y, r, PICK, 2.2);
+    const r = u.type === 'knight' ? 18 : 10; if (!u.team && sel.includes(u.k % 10)) oval(x, y, r, PICK, 2.2); if (u.team) { oval(x, y, r, '#2a0906', 3.8); oval(x, y, r, '#ff4034', 2.2); }
     const h = g.teams[u.team].hero; if (h && g.t < h.until && (h.id === 'charles' || (h.id === 'edward' && u.type === 'archer') || (h.id === 'guesclin' && u.type === 'knight') || h.id === 'moctezuma' || (h.id === 'cuauhtemoc' && u.type === 'archer'))) oval(x, y, r + 3, HERO_COL[h.id], 2.5);
     if (g.t - (u.healed ?? -9) < 1.4) oval(x, y, r + 3, '#7dff9a', 2.5);
-    if (u.k > 9) { oval(x, y, r + 1, '#17100a', 4.5); oval(x, y, r + 1, '#fff', 1.8); }
+    if (u.k > 9 && !u.team) { oval(x, y, r + 1, '#17100a', 4.5); oval(x, y, r + 1, '#fff', 1.8); }
   }
   for (const { u, x, y } of vis) {
     while (later.length && depth(later[0]) <= y) build(later.shift());
@@ -1945,7 +1945,7 @@ function drawTroops(dt, ahead) {
     if (!sprite(civ, u.type, f, u.look, x, y, hid(g, u) ? 0.42 : 1)) { cx.beginPath(); cx.arc(x, y, UNITS[u.type].r, 0, 7); cx.fillStyle = COL[u.team]; cx.fill(); }
   }
   later.forEach(build);
-  for (const { u, x, y } of vis) { const max = g.teams[u.team].stats[u.type].hp; if (u.hp < max) { const t = y - TALL[u.type]; cx.fillStyle = '#14190fcc'; cx.fillRect(x - 7, t, 14, 2.6); cx.fillStyle = u.team ? '#ff9a86' : '#b7f06a'; cx.fillRect(x - 7, t, 14 * Math.max(0, u.hp / max), 2.6); } }
+  for (const { u, x, y } of vis) { const max = g.teams[u.team].stats[u.type].hp; if (u.hp < max) { const t = y - TALL[u.type]; cx.fillStyle = '#14190fcc'; cx.fillRect(x - 7, t, 14, 2.6); cx.fillStyle = u.team ? '#ff6a58' : '#7db8ff'; cx.fillRect(x - 7, t, 14 * Math.max(0, u.hp / max), 2.6); } }
   for (const { u, x, y } of vis) if (g.t < (u.stun ?? -1)) { oval(x, y, 20, '#fff', 2.5); for (let i = 0; i < 4; i++) { const a = g.t * 7 + i * Math.PI / 2, sx = x + Math.cos(a) * 15, sy = y - 52 + Math.sin(a) * 5; cx.beginPath(); for (let j = 0; j < 8; j++) { const q = j % 2 ? 2.2 : 5.6, b = j * Math.PI / 4; cx.lineTo(sx + Math.cos(b) * q, sy + Math.sin(b) * q); } cx.closePath(); cx.fillStyle = '#fff27a'; cx.fill(); cx.lineWidth = 1.4; cx.strokeStyle = '#3a2408'; cx.stroke(); } }
   cx.lineCap = 'round'; for (const { u, x, y } of vis) { // a green cross rises from everyone who was just healed
     const q = (g.t - (u.healed ?? -9)) / 1.4; if (q >= 1) continue; const top = y - 34 - q * 16;
@@ -1969,11 +1969,11 @@ function drawMini(home) {
   for (const o of TERRAIN) { mx.fillStyle = o.kind === 'cliff' ? '#c9c1ad' : o.wall ? '#8d8a80' : o.kind === 'works' ? '#6b4a2a' : '#2f4522'; mx.fillRect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0); }
   paintFog(mf, mfog.width, mfog.height, ms, 0, 0, 0.55); mx.drawImage(mfog, 0, 0, F.w, F.h);
   for (const z of g.zones) { mx.beginPath(); mx.arc(z.x, z.y, 125, 0, 7); mx.fillStyle = z.owner === null ? '#d8c893' : COL[z.owner]; mx.fill(); if (z.owner === 0 && (z.contested || z.progress < 1)) ring(mx, z, 180, 1, '#ffb03a', 50); }
-  for (const T of g.teams) { mx.fillStyle = COL[T.i]; mx.fillRect(T.base.x - 130, T.base.y - 95, 260, 190); const y = T.base.y + (T.i ? -158 : 108); mx.fillStyle = '#14190f'; mx.fillRect(T.base.x - 220, y, 440, 50); mx.fillStyle = T.base.hp > RULES.baseHealth / 2 ? '#6fd05c' : T.base.hp > RULES.baseHealth / 4 ? '#ffb03a' : '#ff5a4a'; mx.fillRect(T.base.x - 210, y + 8, 420 * T.base.hp / RULES.baseHealth, 34); }
-  const dot = (c, col, r) => { mx.beginPath(); mx.arc(c.x, c.y, r, 0, 7); mx.fillStyle = col; mx.fill(); mx.lineWidth = 16; mx.strokeStyle = '#14190f'; mx.stroke(); };
+  for (const T of g.teams) { mx.fillStyle = COL[T.i]; mx.fillRect(T.base.x - 130, T.base.y - 95, 260, 190); const y = T.base.y + (T.i ? -158 : 108); mx.fillStyle = '#14190f'; mx.fillRect(T.base.x - 220, y, 440, 50); mx.fillStyle = COL[T.i]; mx.fillRect(T.base.x - 210, y + 8, 420 * T.base.hp / RULES.baseHealth, 34); }
+  const dot = (c, col, r) => { mx.beginPath(); mx.arc(c.x, c.y, r, 0, 7); mx.fillStyle = col; mx.fill(); mx.lineWidth = 44; mx.strokeStyle = '#14190f'; mx.stroke(); mx.lineWidth = 24; mx.strokeStyle = '#fff'; mx.stroke(); mx.fill(); };
   for (const s of g.teams[1].squads) { const c = s.state === 'alive' && seenCenter(g, s); if (c) dot(c, COL[1], 58); }
-  for (const s of g.teams[0].squads) { const c = s.state === 'alive' && center(g, s); if (c) dot(c, sel.includes(s.k) ? PICK : '#fff', 58); }
-  for (const T of g.teams) { const B = T.bands[GUARD - 10], c = B.state === 'alive' && (T.i ? seenCenter(g, B) : center(g, B)); if (c) dot(c, T.i ? COL[1] : '#fff', 40); }
+  for (const s of g.teams[0].squads) { const c = s.state === 'alive' && center(g, s); if (c) dot(c, sel.includes(s.k) ? PICK : COL[0], 58); }
+  for (const T of g.teams) { const B = T.bands[GUARD - 10], c = B.state === 'alive' && (T.i ? seenCenter(g, B) : center(g, B)); if (c) dot(c, COL[T.i], 40); }
   for (const T of g.teams) if (T.keep && (!T.i || canSee(g, 0, T.keep))) { mx.fillStyle = '#14190f'; mx.fillRect(T.keep.x - 70, T.keep.y - 70, 140, 140); mx.fillStyle = COL[T.i]; mx.fillRect(T.keep.x - 48, T.keep.y - 48, 96, 96); }
   flag(mx, { x: home.x + 60, y: home.y - 20 }, 210);
   mx.strokeStyle = '#fff'; mx.lineWidth = 24; mx.strokeRect(cam.x - vw / 2, cam.y - vh / 2, vw, vh);
@@ -2055,7 +2055,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 57';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 58';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
