@@ -222,7 +222,7 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 42</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 43</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -998,9 +998,10 @@ const KEY = 'arena.profile'; let me = { games: [], friends: [], name: '', coat: 
 try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'object') { if (Array.isArray(p.games)) me.games = p.games; if (Array.isArray(p.friends)) me.friends = p.friends.filter(f => f && f.name && f.coat); if (typeof p.name === 'string') me.name = p.name; if (p.coat) me.coat = p.coat; if (p.heroes && typeof p.heroes === 'object') me.heroes = p.heroes; if (p.sound && typeof p.sound === 'object') me.sound = p.sound; me.trained = !!(p.trained || p.name); } } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 // Sound. The battle is made from public-domain recordings (art/sound/CREDITS.md). CHOSEN holds the final sounds, TUNES the menu music still being chosen
-const TUNES = ['Great hall', 'Quiet garden', 'Market fair', 'By the fire', "King's feast", "The bard's tale", 'Old tower inn'], CHOSEN = { spear: 0, knight: 1, archer: 0, win: 1, loss: 0, battle: 2 };
-const LOOP = { music1: 50.5263, music2: 70.2439, music3: 76.8, music4: 87.2727, music5: 75.1291, music6: 57.9717, music7: 58.2583, battle3: 43.5825, sudden2: 13.2692 }; // seconds before each one comes round again
-{ const v = me.sound || {}; const n = (x, d, lo, hi) => Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; me.sound = { musicVol: n(v.musicVol, 60, 0, 100), fxVol: n(v.fxVol, 80, 0, 100), set: 2 }; me.sound.music = Math.round(n(v.music, 0, 0, TUNES.length - 1)); }
+const TUNES = { 0: 'Great hall', 2: 'Market fair', 3: 'By the fire', 4: "King's feast", 5: "The bard's tale", 6: 'Old tower inn' }, // numbers match the files, so a saved choice stays the same tune when another is dropped
+   CHOSEN = { spear: 0, knight: 1, archer: 0, win: 1, loss: 0, battle: 2 };
+const LOOP = { music1: 50.5263, music3: 76.8, music4: 87.2727, music5: 75.1291, music6: 57.9717, music7: 58.2583, battle3: 43.5825, sudden2: 13.2692 }; // seconds before each one comes round again
+{ const v = me.sound || {}; const n = (x, d, lo, hi) => Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; me.sound = { musicVol: n(v.musicVol, 60, 0, 100), fxVol: n(v.fxVol, 80, 0, 100), set: 2 }; me.sound.music = v.music in TUNES ? +v.music : 0; }
 let ac = null, fxOut, musicOut, tuneOn = null, wanted = '', lastHit = {}; const clips = {};
 function clip(name) { return clips[name] ??= fetch(`sounds/${name}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); p?.catch?.(no); })).catch(() => { delete clips[name]; return null; }); }
 const loud = v => (v / 100) ** 1.7;
@@ -1053,7 +1054,7 @@ function endQuiet() { const s = ending?.s; ending = null; if (s && ac) quit({ s,
 sample.n = 0; const COUNT_RATE = [1, 1.06, 1.12];
 function drawOptions() {
   const vol = (k, t) => `<div class="vol"><label for="v-${k}"><span>${t}</span><span id="n-${k}"></span></label><button data-vol="${k}" data-d="-10" aria-label="${t} down">&minus;</button><input type="range" id="v-${k}" data-k="${k}" min="0" max="100" step="5"><button data-vol="${k}" data-d="10" aria-label="${t} up">+</button></div>`;
-  $('oBody').innerHTML = `<div class="card"><h2>Volume</h2>${vol('musicVol', 'Music')}${vol('fxVol', 'Battle sounds')}</div><div class="card"><h2>Tutorial</h2><p style="margin:0 0 10px">Learn the rules again on the training field.</p><button data-go="tutorial" style="width:100%">Play the tutorial</button></div><div class="card"><h2>Main menu music</h2><p style="margin:0 0 10px">Tap a tune to hear it. The gold frame marks the one the menu plays.</p><div class="trio" role="group" aria-label="Main menu music"><div>${TUNES.map((n, i) => `<button data-snd="music" data-i="${i}">${n}</button>`).join('')}</div></div></div>`;
+  $('oBody').innerHTML = `<div class="card"><h2>Volume</h2>${vol('musicVol', 'Music')}${vol('fxVol', 'Battle sounds')}</div><div class="card"><h2>Tutorial</h2><p style="margin:0 0 10px">Learn the rules again on the training field.</p><button data-go="tutorial" style="width:100%">Play the tutorial</button></div><div class="card"><h2>Main menu music</h2><p style="margin:0 0 10px">Tap a tune to hear it. The gold frame marks the one the menu plays.</p><div class="trio" role="group" aria-label="Main menu music"><div>${Object.entries(TUNES).map(([i, n]) => `<button data-snd="music" data-i="${i}">${n}</button>`).join('')}</div></div></div>`;
   markOptions();
 }
 function markOptions() {
@@ -1070,7 +1071,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 42'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 43'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },

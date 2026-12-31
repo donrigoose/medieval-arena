@@ -15,4 +15,4 @@ The licence is as stated by the listed source or by the project the clip came th
 | Epic march | Epic March Loop | Eldritch Grim | opengameart.org/content/epic-march-loop |
 | All players in the victory and defeat sounds (our own tunes) | VS Chamber Orchestra: Community Edition; Versilian Community Sample Library | Versilian Studios | github.com/sgossner/VCSL, github.com/sgossner/VSCO-2-CE (through conquest) |
 
-Our own, made by synth.py and music.py: countdown drum, war horn, sudden death drum call, and the menu tunes Great hall, Quiet garden, Market fair and By the fire.
+Our own, made by synth.py and music.py: countdown drum, war horn, sudden death drum call, and the menu tunes Great hall, Market fair and By the fire.
