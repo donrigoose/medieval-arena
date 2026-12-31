@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 53</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 54</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -293,7 +293,7 @@ const CIVS = {
   english: { name: 'Kingdom of England', note: 'Longbowmen: +5% range, +5% damage', mods: { archer: { range: 1.05, dmg: 1.05 } }, names: { archer: 'Longbowmen' } },
   scottish: { name: 'Kingdom of Scotland', note: 'Schiltrons: +5% health, +5% damage', mods: { spear: { hp: 1.05, dmg: 1.05 } }, names: { spear: 'Schiltrons' } },
   aztec: { name: 'Aztec Empire', note: 'All troops: +10% speed', mods: { archer: { speed: 1.1 }, spear: { speed: 1.1 }, knight: { speed: 1.1 } }, names: { archer: 'Atlatl throwers' } },
-  ming: { name: 'Ming Dynasty', note: 'Jinyiwei: +5% damage, +5% speed. Great Wall: enemies can\'t get behind the base', mods: { spear: { dmg: 1.05, speed: 1.05 } }, names: { spear: 'Jinyiwei' } },
+  ming: { name: 'Ming Dynasty', note: 'Jinyiwei: strikes also hit enemies around the target for 10% damage. Great Wall: enemies can\'t get behind the base', mods: {}, sweep: { spear: { share: 0.1, reach: 30 } }, names: { spear: 'Jinyiwei' } },
 };
 // Heroes are not units. Each is one ability on a cooldown that is counted from the moment it is used.
 const HEROES = {
@@ -309,7 +309,7 @@ const HEROES = {
   cuitlahuac: { name: 'Cuitláhuac', civ: 'aztec', duration: 6, cooldown: 60, reveal: true, text: 'See every enemy troop through the fog of war' },
   cuauhtemoc: { name: 'Cuauhtémoc', civ: 'aztec', duration: 8, cooldown: 60, boost: { archer: { range: 1.2, dmg: 1.2 } }, home: 1.1, text: 'Atlatl throwers have 20% more range and damage', passive: 'Always active: your troops do 10% more damage near sites you own' },
   moctezuma: { name: 'Moctezuma II', civ: 'aztec', duration: 8, cooldown: 60, boost: { archer: { cd: 1 / 1.2 }, spear: { cd: 1 / 1.2 }, knight: { cd: 1 / 1.2 } }, text: 'All your troops attack 20% faster' },
-  hongwu: { name: 'Hongwu', civ: 'ming', duration: 0, cooldown: 75, guard: true, text: 'Call 10 Jinyiwei to guard a site you hold or your base. They can\'t heal or be replaced, and a new squad replaces the old one' },
+  hongwu: { name: 'Hongwu', civ: 'ming', duration: 0, cooldown: 75, guard: true, text: 'Call 10 Jinyiwei to defend a site you hold or your base. They can\'t heal or be replaced, and a new squad replaces the old one' },
   yuan: { name: 'Yuan Chonghuan', civ: 'ming', duration: 5, cooldown: 60, barrage: true, lead: true, text: 'The cannons at your base bombard any spot you can see' },
   qin: { name: 'Qin Liangyu', civ: 'ming', duration: 0, cooldown: 0, always: true, brace: 1, text: 'Enemy knights that charge your Jinyiwei are stunned for 1 second' },
 };
@@ -662,7 +662,7 @@ function command(g, team, c) {
       const B = T.bands[GUARD - 10], old = members(g, B), n = 10, face = team ? -1 : 1, home = p === T.base, side = home ? 150 : 88;
       for (const u of old) { u.dead = true; g.events.push({ e: 'dismiss', x: u.x, y: u.y, team, t: g.t }); } if (old.length) g.soldiers = g.soldiers.filter(u => !u.dead);
       const at = pushOut({ x: p.x - face * side, y: p.y - face * (home ? 75 : 20) }, 'spear', 40);
-      Object.assign(B, { type: 'spear', state: 'alive', combat: -99, order: { kind: 'hold', x: at.x, y: at.y } }); for (let i = 0; i < n; i++) { addSoldier(g, B, at, slot('spear', i, n, face)); g.soldiers.at(-1).turned = g.t; } g.lookAt = 0;
+      Object.assign(B, { type: 'spear', state: 'alive', combat: -99, site: { x: p.x, y: p.y, sight: home ? RULES.baseVision : RULES.vision }, order: { kind: 'hold', x: at.x, y: at.y } }); for (let i = 0; i < n; i++) { addSoldier(g, B, at, slot('spear', i, n, face)); g.soldiers.at(-1).turned = g.t; } g.lookAt = 0;
     }
     if (barrage) {
       if (!Number.isFinite(c.x) || !Number.isFinite(c.y) || !canSee(g, team, c)) return false;
@@ -702,7 +702,14 @@ function hurt(g, u, dmg, type, team, by) { // by: the squad that struck. Towers 
   // Armor is a percentage. Arrow defense then takes a flat amount off each archer hit.
   const flat = type === 'archer' ? UNITS[u.type].arrowDefense || 0 : 0;
   u.hp -= Math.max(1, dmg * (1 - UNITS[u.type].armor) * (UNITS[type]?.bonus[u.type] || 1) - flat) * (heroOn(g, u.team)?.damageTaken ?? 1);
-  u.hit = g.t; squadOf(g, u).combat = g.t;
+  u.hit = g.t; squadOf(g, u).combat = g.t; fallen(g, u, team, by);
+}
+// A sweeping blade: everyone close to the man who was struck loses a share of what he lost
+function sweep(g, team, type, target, lost) {
+  const w = CIVS[g.teams[team].civ].sweep?.[type]; if (!w || lost <= 0) return;
+  for (const v of g.soldiers) if (v !== target && v.team !== team && !v.dead && dist(v, target) <= w.reach) { v.hp -= lost * w.share; v.hit = g.t; squadOf(g, v).combat = g.t; fallen(g, v, team); }
+}
+function fallen(g, u, team, by) {
   if (u.hp <= 0 && !u.dead) { u.dead = true; g.teams[u.team].lost++; g.teams[team].killed++; g.teams[team].killedPop += UNITS[u.type].pop;
     const h = g.teams[team].hero; if (by && heroOn(g, team)?.turn && h.left > 0) { h.left--; if (!h.left) h.until = g.t; g.turned.push({ team, k: by.k % 10, type: u.type, x: u.x, y: u.y }); return; } // the squad that lost him refills as usual
     g.events.push({ e: 'death', x: u.x, y: u.y, team: u.team, type: u.type, look: u.look, t: g.t }); }
@@ -772,17 +779,18 @@ function step(g, dt = 0.05) {
     }
     const so = slot(u.type, i, c.n, face);
     if (!goal) { const p = post(S); goal = { x: p.x + so.x, y: p.y + so.y }; }
-    const ranged = st.range > 60;
+    const ranged = st.range > 60, ward = u.k === GUARD ? S.site : null; // a guard goes after anyone his site can see, and turns back at the edge of its sight
+    if (ward) { if (u.back) u.back = dist(u, S.order) > 80; else if (dist(u, ward) >= ward.sight) u.back = true; if (u.back) u.aim = null; }
     let target = u.aim && !u.aim.dead && !hid(g, u.aim) && u.aimOrder === o && g.t < u.aimUntil ? u.aim : null;
-    if (!running(o) && !target && !(u.aimOrder === o && g.t < u.aimUntil)) {
+    if (!running(o) && !target && !u.back && !(u.aimOrder === o && g.t < u.aimUntil)) {
       const see = ranged ? st.range : 125; let bd = 1e9;
       for (const v of g.soldiers) {
         if (v.team === u.team || v.dead || hid(g, v)) continue;
         const d = dist(u, v);
         // Squads that are holding a spot do not chase far from it.
-        if (focus === null && d > st.range + UNITS[v.type].r && dist(v, S.order) > 190 && dist(u, S.order) < 190) continue;
+        if (ward ? dist(v, ward) >= ward.sight && d > st.range + UNITS[v.type].r : focus === null && d > st.range + UNITS[v.type].r && dist(v, S.order) > 190 && dist(u, S.order) < 190) continue;
         if (focus !== null && v.k !== focus && d > st.range + 12) continue;
-        if (focus === null && d > see) continue;
+        if (focus === null && d > see && !ward) continue;
         if (focus === null && overCliff(u, v)) continue; // do not chase someone across a cliff
         const score = d - (v.k === focus ? 400 : 0);
         if (score < bd) { bd = score; target = v; }
@@ -797,7 +805,7 @@ function step(g, dt = 0.05) {
       if (u.cd <= 0) { u.cd = st.cd; S.combat = g.t; hitBase(g, keep, u, st.dmg); g.events.push({ e: 'hit', x: u.x, y: u.y, tx: keep.x, ty: keep.y, team: u.team, type: u.type, t: g.t }); }
     } else if (target && dist(u, target) <= reach) {
       if (u.cd <= 0) {
-        u.cd = st.cd; S.combat = g.t; u.swing = g.t; u.face = Math.atan2(target.y - u.y, target.x - u.x); hurt(g, target, st.dmg * homeEdge(g, u.team, u) * (0.8 + 0.4 * rnd(g)), u.type, u.team, S);
+        u.cd = st.cd; S.combat = g.t; u.swing = g.t; u.face = Math.atan2(target.y - u.y, target.x - u.x); const had = target.hp; hurt(g, target, st.dmg * homeEdge(g, u.team, u) * (0.8 + 0.4 * rnd(g)), u.type, u.team, S); sweep(g, u.team, u.type, target, had - target.hp);
         g.events.push({ e: ranged ? 'shot' : 'hit', x: u.x, y: u.y, tx: target.x, ty: target.y, team: u.team, type: u.type, t: g.t });
       }
     } else {
@@ -1134,9 +1142,10 @@ try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'ob
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 // Sound. The battle is made from public-domain recordings (art/sound/CREDITS.md). CHOSEN holds the final sounds, TUNES the menu music still being chosen
 const TUNES = { 0: 'Great hall', 2: 'Market fair', 3: 'By the fire', 4: "King's feast", 5: "The bard's tale", 6: 'Old tower inn' }, // numbers match the files, so a saved choice stays the same tune when another is dropped
+   SHOTS = { 1: 'Field gun', 2: 'Bronze gun', 3: 'Great bombard', 4: 'Thunder and whistle', 5: 'Powder and sparks' }, // cannon sounds still being chosen: gun and ball, three takes each
    CHOSEN = { spear: 0, knight: 1, archer: 0, win: 1, loss: 0, battle: 2 };
 const LOOP = { music1: 50.5263, music3: 76.8, music4: 87.2727, music5: 75.1291, music6: 57.9717, music7: 58.2583, battle3: 43.5825, sudden2: 13.2692 }; // seconds before each one comes round again
-{ const v = me.sound || {}; const n = (x, d, lo, hi) => Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; me.sound = { musicVol: n(v.musicVol, 60, 0, 100), fxVol: n(v.fxVol, 80, 0, 100), set: 2 }; me.sound.music = v.music in TUNES ? +v.music : 0; }
+{ const v = me.sound || {}; const n = (x, d, lo, hi) => Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; me.sound = { musicVol: n(v.musicVol, 60, 0, 100), fxVol: n(v.fxVol, 80, 0, 100), set: 2 }; me.sound.music = v.music in TUNES ? +v.music : 0; me.sound.cannon = v.cannon in SHOTS ? +v.cannon : 1; }
 let ac = null, fxOut, musicOut, tuneOn = null, wanted = '', lastHit = {}; const clips = {};
 function clip(name) { return clips[name] ??= fetch(`sounds/${name}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); p?.catch?.(no); })).catch(() => { delete clips[name]; return null; }); }
 const loud = v => (v / 100) ** 1.7;
@@ -1152,7 +1161,8 @@ for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend?.().catch(() => {}) : ac.resume?.().catch(() => {}); });
 const ARMS = ['spear', 'knight', 'archer'], TAKES = 'abcde', oneOf = l => l[Math.floor(Math.random() * l.length)];
 const fileFor = (k, v = '', i = CHOSEN[k] ?? me.sound.music) => (ARMS.includes(k) ? 'hit-' : '') + k + (i + 1) + v;
-function loadPicks() { for (const v of TAKES) { for (const k of ARMS) clip(fileFor(k, v)); clip('hit-fall' + v); } for (const n of ['count1', 'start1', 'sudden', 'sudden2', fileFor('win'), fileFor('loss')]) clip(n); }
+const cannon = part => part + me.sound.cannon + oneOf('abc'); // part: gun or ball
+function loadPicks() { for (const v of 'abc') { clip('gun' + me.sound.cannon + v); clip('ball' + me.sound.cannon + v); }  for (const v of TAKES) { for (const k of ARMS) clip(fileFor(k, v)); clip('hit-fall' + v); } for (const n of ['count1', 'start1', 'sudden', 'sudden2', fileFor('win'), fileFor('loss')]) clip(n); }
 async function play(name, { gain = 1, pan = 0, rate = 1, wait = 0 } = {}) {
   if (!ac || !me.sound.fxVol) return; const asked = ac.currentTime, b = await clip(name); if (!b || ac.currentTime - asked > 0.6 && wait >= 0) return;
   const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; v.gain.value = gain; s.connect(v); if (ac.createStereoPanner && pan) { const p = ac.createStereoPanner(); p.pan.value = pan; v.connect(p); p.connect(fxOut); } else v.connect(fxOut); s.start(ac.currentTime + Math.max(0, wait)); s.v = v; return s;
@@ -1187,13 +1197,18 @@ function mood(dt) {
 }
 let heard = null;
 async function sample(k) { heard?.stop?.(); heard = null; const n = ++sample.n, b = await play(fileFor(k, oneOf(TAKES)), { gain: 0.9, wait: -1 }); if (n !== sample.n) return b?.stop(); heard = b; }
+let salvo = [];
+async function sampleCannon() { // a short barrage, timed as in battle
+  for (const s of salvo) s?.stop?.(); salvo = []; const n = ++sample.n, k = me.sound.cannon; await Promise.all([...'abc'].flatMap(v => [clip('gun' + k + v), clip('ball' + k + v)])); if (n !== sample.n) return;
+  for (let i = 0; i < 4; i++) for (const [part, at, gain] of [['gun', 0, 0.75], ['ball', BARRAGE.fly, 0.85]]) play(cannon(part), { wait: 0.05 + at + i * BARRAGE.every, gain, rate: 0.94 + Math.random() * 0.12 }).then(s => { if (n !== sample.n) s?.stop(); else salvo.push(s); });
+}
 let ending = null;
 async function endSound(w) { const here = ending = {}; const s = await play(w === 0 ? fileFor('win') : w === 1 ? fileFor('loss') : 'start1', { wait: 0.1, gain: 1.7 }); if (ending === here) here.s = s; else s?.stop(); }
 function endQuiet() { const s = ending?.s; ending = null; if (s && ac) quit({ s, v: s.v }, 0.12); }
 sample.n = 0; const COUNT_RATE = [1, 1.06, 1.12];
 function drawOptions() {
   const vol = (k, t) => `<div class="vol"><label for="v-${k}"><span>${t}</span><span id="n-${k}"></span></label><button data-vol="${k}" data-d="-10" aria-label="${t} down">&minus;</button><input type="range" id="v-${k}" data-k="${k}" min="0" max="100" step="5"><button data-vol="${k}" data-d="10" aria-label="${t} up">+</button></div>`;
-  $('oBody').innerHTML = `<div class="card"><h2>Volume</h2>${vol('musicVol', 'Music')}${vol('fxVol', 'Battle sounds')}</div><div class="card"><h2>Tutorial</h2><p style="margin:0 0 10px">Learn the rules again on the training field.</p><button data-go="tutorial" style="width:100%">Play the tutorial</button></div><div class="card"><h2>Main menu music</h2><p style="margin:0 0 10px">Tap a tune to hear it. The gold frame marks the one the menu plays.</p><div class="trio" role="group" aria-label="Main menu music"><div>${Object.entries(TUNES).map(([i, n]) => `<button data-snd="music" data-i="${i}">${n}</button>`).join('')}</div></div></div>`;
+  $('oBody').innerHTML = `<div class="card"><h2>Volume</h2>${vol('musicVol', 'Music')}${vol('fxVol', 'Battle sounds')}</div><div class="card"><h2>Tutorial</h2><p style="margin:0 0 10px">Learn the rules again on the training field.</p><button data-go="tutorial" style="width:100%">Play the tutorial</button></div><div class="card"><h2>Main menu music</h2><p style="margin:0 0 10px">Tap a tune to hear it. The gold frame marks the one the menu plays.</p><div class="trio" role="group" aria-label="Main menu music"><div>${Object.entries(TUNES).map(([i, n]) => `<button data-snd="music" data-i="${i}">${n}</button>`).join('')}</div></div></div><div class="card"><h2>Cannon sound</h2><p style="margin:0 0 10px">Tap one to hear a short barrage. The gold frame marks the one used in battle.</p><div class="trio" role="group" aria-label="Cannon sound"><div>${Object.entries(SHOTS).map(([i, n]) => `<button data-snd="cannon" data-i="${i}">${n}</button>`).join('')}</div></div></div>`;
   markOptions();
 }
 function markOptions() {
@@ -1206,11 +1221,12 @@ $('oBody').addEventListener('change', e => { if (e.target.dataset?.k === 'fxVol'
 $('oBody').addEventListener('click', e => {
   const v = e.target.closest('[data-vol]'), b = e.target.closest('[data-snd]');
   if (v) { setVol(v.dataset.vol, me.sound[v.dataset.vol] + +v.dataset.d); if (v.dataset.vol === 'fxVol') sample('spear'); }
-  if (b) { me.sound.music = +b.dataset.i; markOptions(); save(); wake(); if (!me.sound.musicVol) setVol('musicVol', 60); tuneFor(); }
+  if (b?.dataset.snd === 'cannon') { me.sound.cannon = +b.dataset.i; markOptions(); save(); wake(); if (!me.sound.fxVol) setVol('fxVol', 80); sampleCannon(); }
+  else if (b) { me.sound.music = +b.dataset.i; markOptions(); save(); wake(); if (!me.sound.musicVol) setVol('musicVol', 60); tuneFor(); }
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 53'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 54'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1791,7 +1807,7 @@ function drawBarrage(now) {
   for (const q of seen) { const key = q.team + ',' + q.cx + ',' + q.cy; if (spots.has(key)) continue; spots.add(key); const R = BARRAGE.area + 22, col = q.team ? '#ff5a4a' : '#ffd9a0'; cx.beginPath(); cx.arc(q.cx, q.cy, R, 0, 7); cx.fillStyle = q.team ? '#d8392b30' : '#ff9a3c22'; cx.fill(); cx.setLineDash([16, 11]); cx.lineDashOffset = -now / 40; cx.lineWidth = 7; cx.strokeStyle = '#23160fb0'; cx.stroke(); cx.lineWidth = 4; cx.strokeStyle = col; cx.stroke(); cx.setLineDash([]); cx.lineDashOffset = 0; }
   for (const q of g.shells) {
     const b = g.teams[q.team].base, gun = GUNS[(q.i * 3) % GUNS.length], x0 = b.x + gun[0], y0 = b.y + (q.team ? -gun[1] : gun[1]) - 24, p = (g.t - q.from) / (q.at - q.from); if (p < 0) continue;
-    if (!q.boom) { q.boom = true; if (!q.team || canSee(g, 0, { x: x0, y: y0 })) boom({ x: x0, y: y0 }, 'count1', 0.5, 1.35); }
+    if (!q.boom) { q.boom = true; boom({ x: x0, y: y0 }, cannon('gun'), 0.75, 1); } // both sides hear the guns
     if (p < 0.55) { const a = 1 - p / 0.55, d = q.team ? 1 : -1; cx.globalAlpha = a * 0.85; for (let i = 0; i < 4; i++) { cx.fillStyle = i % 2 ? '#e9e2d2' : '#cfc6b4'; cx.beginPath(); cx.arc(x0 + Math.sin(i * 2.1) * 10 * (1 + p), y0 + d * (12 + i * 9 + p * 34), 9 + i * 2 + p * 20, 0, 7); cx.fill(); } cx.globalAlpha = 1; if (p < 0.08) glow(x0, y0 + d * 14, 46, 0.9); }
     const x = x0 + (q.x - x0) * p, y = y0 + (q.y - y0) * p, up = Math.sin(Math.PI * p) * 190; if (q.team && !canSee(g, 0, { x, y })) continue;
     cx.fillStyle = '#0005'; cx.beginPath(); cx.ellipse(x + up * 0.35, y, 8, 5.5, 0, 0, 7); cx.fill(); cx.fillStyle = '#16140f'; cx.beginPath(); cx.arc(x, y - up, 7.5, 0, 7); cx.fill(); cx.fillStyle = '#8d8778'; cx.beginPath(); cx.arc(x - 2.4, y - up - 2.6, 2.2, 0, 7); cx.fill();
@@ -2000,9 +2016,9 @@ function frame(now) {
         const n = zonesOf(g, 0).length, early = g.t < RULES.baseTowerSafeUntil;
         say(e.team ? `The enemy captured the ${g.zones[e.zone].name.toLowerCase()} site.` : n >= 2 && early ? `${n === 3 ? 'All' : 'Two'} sites held. The enemy base tower weakens at ${mmss(RULES.baseTowerSafeUntil)}.` : n === 3 ? 'All sites held. The enemy base tower is down. Attack!' : n === 2 ? 'Two sites held. The enemy base tower is at half strength.' : 'Site captured. Hold your finger on it to respawn there.');
       }
-      else if (e.e === 'hero') { const h = HEROES[g.teams[e.team].hero.id]; const ms = Math.max(3500, h.duration * 1000); if (!e.team) say(h.keep ? 'Your tower is up.' : h.guard ? 'Your guards are here. They will hold this ground.' : h.barrage ? 'Fire!' : `${h.name}! ${heroLine(h)}`, h.keep || h.barrage ? 2500 : h.guard ? 3500 : ms); else if (h.guard ? g.soldiers.some(u => u.team && u.k === GUARD && u.seen) : h.barrage ? g.shells.some(q => q.team && canSee(g, 0, { x: q.cx, y: q.cy })) : h.keep ? canSee(g, 0, g.teams[1].keep) : h.hide || h.reveal || g.soldiers.some(u => u.team && u.seen)) say(`Enemy hero: ${h.name}. ${FOE_HERO[g.teams[e.team].hero.id]}`, ms); }
+      else if (e.e === 'hero') { const h = HEROES[g.teams[e.team].hero.id]; const ms = Math.max(3500, h.duration * 1000); if (!e.team) say(h.keep ? 'Your tower is up.' : h.guard ? 'Your guards are here. They will defend this ground.' : h.barrage ? 'Fire!' : `${h.name}! ${heroLine(h)}`, h.keep || h.barrage ? 2500 : h.guard ? 3500 : ms); else if (h.guard ? g.soldiers.some(u => u.team && u.k === GUARD && u.seen) : h.barrage ? g.shells.some(q => q.team && canSee(g, 0, { x: q.cx, y: q.cy })) : h.keep ? canSee(g, 0, g.teams[1].keep) : h.hide || h.reveal || g.soldiers.some(u => u.team && u.seen)) say(`Enemy hero: ${h.name}. ${FOE_HERO[g.teams[e.team].hero.id]}`, ms); }
       else if (e.e === 'keepdown') { if (!e.swap) { if (!e.team) say('Your tower was destroyed.'); else if (canSee(g, 0, e)) say('Enemy tower destroyed!'); } if (canSee(g, 0, e)) fell(e); }
-      else if (e.e === 'blast') { if (canSee(g, 0, e)) { booms.push(e); boom(e, 'hit-fall' + oneOf(TAKES), 0.75, 0.55); } }
+      else if (e.e === 'blast') { if (canSee(g, 0, e)) { booms.push(e); boom(e, cannon('ball'), 0.85, 1); } }
       else if (e.e === 'dismiss') { if (!e.team || canSee(g, 0, e)) turns.push(e); }
       else if (e.e === 'stun') { if (canSee(g, 0, e)) boom(e, fileFor('spear', oneOf(TAKES)), 0.6, 0.85); }
       else if (e.e === 'turn') { turns.push(e); if (!e.team) say(`An enemy ${UNITS[e.type].name.toLowerCase().replace(/men$/, 'man').replace(/s$/, '')} joined squad ${e.k + 1}!`, 3000); else if (canSee(g, 0, e)) say('The Black Prince took one of your soldiers.', 3000); }
@@ -2046,7 +2062,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 53';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 54';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
