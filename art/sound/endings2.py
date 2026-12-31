@@ -43,23 +43,24 @@ def wins():
     for i,t in enumerate((0,.11,.22,.44,.55,.66)):s.put(t,SN[i%2],-.1,.4+.05*i);s.put(t,note(TI,48,None),.15,.3+.06*i)
     for t,d,k in((.22,.18,67),(.44,.18,72),(.66,.18,76),(.88,1.05,79)):tp(s,t,k,d,.8)
     chord(s,.88,1.05,(48,55,60),(64,67),(36,),.62);tp(s,.88,72,1.05,.5,(.15,.35));s.put(.88,note(TI,48,None),.1,1);s.put(.88,BD,0,.8);s.put(.88,CR,.1,.32);s.done('win3',.18,1.2,.27,.7)
-def losses():
-    subprocess.run(['cp',OUT+'/defeat2.mp3',OUT+'/loss1.mp3'],check=True) # Lament, exactly as it was
-    s=St(8.2) # a lone horn over cellos
-    for t,d,ks in((0,1.75,(38,45,53)),(1.8,1.75,(34,46,53)),(3.6,1.6,(31,43,50,58)),(5.25,2.1,(33,45,49,52)) ,):
-        pass
-    for t,d,ks in((0,1.8,(38,45,53)),(1.8,1.8,(34,41,50)),(3.6,1.2,(31,43,50)),(4.8,.9,(33,45,49)),(5.75,1.9,(38,45,50))):
-        for i,k in enumerate(ks):s.put(t+u(0,.02),note(CE,k if k>=36 else k+12,d,rel=.6),-.4+.35*i,.38)
-    for t,d,k in((.15,.85,57),(1.05,.35,62),(1.45,.75,60),(2.25,.6,58),(2.9,.65,57),(3.65,.55,55),(4.25,.5,53),(4.8,.85,52),(5.75,1.7,50)):s.put(t+u(0,.02),note(HS,k,d,rel=.3),-.1,.95)
-    s.put(0,BS,.1,.35);s.put(5.75,note(TI,38,None),.1,.55);s.done('loss2',.45,2.6,.2,2.2)
-    s=St(8.2) # the slow march from the field
-    for t,d,tb,hn,b in((0,1.5,(48,51),(55,60),36),(1.65,1.5,(46,50),(55,58),34),(3.3,1.5,(44,51),(56,60),32),(4.95,2.5,(43,50),(55,59 if 0 else 58),31)):
-        for i,k in enumerate(tb):s.put(t+u(0,.02),note(BM,k,d,rel=.5),.2+.2*i,.62)
-        for i,k in enumerate(hn):s.put(t+u(0,.02),note(HS,k,d,rel=.5),-.45+.2*i,.5)
-        s.put(t,note(TU,b,d,rel=.5),.4,.5)
-        for q,g in((0,.8),(.825,.45),(1.24,.35)):
-            if t<4.9 or q==0:s.put(t+q,BS,0,g)
-        if t<4.9:
-            for q in(1.24,1.38,1.52):s.put(t+q,SN[0]*.5,-.2,.16)
-    s.done('loss3',.42,2.6,.2,2.2)
-wins();losses()
+def losses(): # the same three tunes at first ran 8 seconds; now about 4
+    s=St(4.3) # Lament
+    for t,d,lo,hi in((0,.62,(43,50),(58,)),(.7,.62,(39,46),(55,)),(1.4,.62,(41,48),(53,)),(2.1,1.45,(43,50),(50,55))):
+        for k,p in zip(lo,(.45,.25)):s.put(t+u(0,.015),note(TB_,k,d,rel=.35),p,.5)
+        for k in hi:s.put(t+u(0,.015),note(H,k,d,rel=.35),-.3,.7);s.put(t+.02,note(H,k,d,rel=.35),-.05,.35)
+        s.put(t,note(TI,lo[0],None),.1,.85)
+        if t>2:s.put(t+.36,note(TI,lo[0],None),.1,.4)
+    s.done('loss1',.4,2.2,.2,1.3)
+    s=St(4.4) # Lone horn
+    for t,d,ks in((0,.9,(38,45,53)),(.9,.9,(34,41,50)),(1.8,.55,(33,45,49)),(2.35,1.4,(38,45,50))):
+        for i,k in enumerate(ks):s.put(t+u(0,.015),note(CE,k if k>=36 else k+12,d,rel=.4),-.4+.35*i,.38)
+    for t,d,k in((.05,.4,57),(.45,.45,62),(.92,.42,58),(1.36,.42,55),(1.8,.5,52),(2.35,1.25,50)):s.put(t+u(0,.012),note(HS,k,d,rel=.22),-.1,.95)
+    s.put(0,BS,.1,.35);s.put(2.35,note(TI,38,None),.1,.55);s.done('loss2',.4,2.2,.2,1.3)
+    s=St(4.4) # Last march
+    for t,d,tb,hn,b in((0,.7,(48,51),(55,60),36),(.78,.7,(46,50),(55,58),34),(1.56,.7,(44,51),(56,60),32),(2.34,1.35,(43,50),(55,58),31)):
+        for i,k in enumerate(tb):s.put(t+u(0,.015),note(BM,k,d,rel=.35),.2+.2*i,.62)
+        for i,k in enumerate(hn):s.put(t+u(0,.015),note(HS,k,d,rel=.35),-.45+.2*i,.5)
+        s.put(t,note(TU,b,d,rel=.35),.4,.5);s.put(t,BS,0,.8)
+        if t<2.3:s.put(t+.585,BS,0,.4);s.put(t+.585,SN[0]*.5,-.2,.16);s.put(t+.68,SN[1]*.5,-.2,.16)
+    s.done('loss3',.38,2.2,.2,1.3)
+if __name__=='__main__':losses()
