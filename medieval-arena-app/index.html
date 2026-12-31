@@ -154,13 +154,13 @@ h1{color:var(--ink)}.sheet h1{font-size:clamp(29px,8.4vw,40px)}#result h1{font-s
 #cBar{height:5px;margin:4px 0 7px;border-radius:3px;background:#b3935a66;overflow:hidden}#cBar i{display:block;height:100%;background:#1f4a97;transition:width .5s}
 #cText p{margin:0}#cText p+p{margin-top:6px}#cText .do{font-weight:700}#cText .do::before{content:"\25B6\00A0";font-size:.72em;color:var(--rub);vertical-align:.12em}#cText .bad{color:#9c1f14;font-weight:700}#cText .good{color:#24612f;font:700 23px/1.2 var(--black)}
 #coach .go{width:100%;min-height:46px;margin-top:9px;font-size:23px}
-.tri{display:flex;align-items:center;justify-content:center;gap:5px;margin:2px 0 5px}.tri i.pt{flex:none;width:42px;height:42px;border-radius:6px;background-color:#3a4632}.tri svg{flex:none;width:17px;height:17px;fill:#9c1f14}.kb{display:grid;grid-template-columns:39px 1fr;gap:5px 10px;align-items:center;margin-top:5px;line-height:1.12;font-size:16px}.kb img{width:39px;height:26px;border-radius:3px;box-shadow:0 0 0 1px #0005;display:block}
+.tri{position:relative;float:left;width:136px;height:118px;margin:2px 12px 2px 0}.tri i.pt{position:absolute;width:42px;height:42px;border-radius:7px;background-color:#3a4632;box-shadow:0 0 0 1.5px #a9782a}.tri i:nth-of-type(1){left:47px;top:0}.tri i:nth-of-type(2){right:0;bottom:0}.tri i:nth-of-type(3){left:0;bottom:0}.tri svg{position:absolute;inset:0;width:100%;height:100%;fill:#9c1f14}.tri .a{fill:none;stroke:#9c1f14;stroke-width:5}#cText:has(.tri)::after{content:'';display:block;clear:both}@media(max-width:480px){.tri{zoom:.8}}.kb{display:grid;grid-template-columns:39px 1fr;gap:5px 10px;align-items:center;margin-top:5px;line-height:1.12;font-size:16px}.kb img{width:39px;height:26px;border-radius:3px;box-shadow:0 0 0 1px #0005;display:block}
 #game.drill:not(.watch) #timebox,#game.drill #clock{display:none}#game.drill #msg{top:auto;bottom:10px;right:98px;z-index:2}#game.nohero #hero{visibility:hidden}
 #bar[data-look~="0"] button[data-k="0"],#bar[data-look~="1"] button[data-k="1"],#bar[data-look~="2"] button[data-k="2"],#bar[data-look~="3"] button[data-k="3"],#bar[data-look~="4"] button[data-k="4"],#bar[data-look~="5"] button[data-k="5"],#bar[data-look~="all"] button[data-k="all"],#game.herolook #hero{animation:lookhere 1s ease-in-out infinite;z-index:2}@keyframes lookhere{0%,100%{box-shadow:0 0 0 3px #ffd75e,0 0 12px 3px #ffd75e88}50%{box-shadow:0 0 0 6px #ffd75e,0 0 24px 9px #ffd75e}}#game.herolook #hero{border-radius:8px}
 #bar[data-look]{overflow:visible}@media(prefers-reduced-motion:reduce){#bar[data-look~="0"] button[data-k="0"],#bar[data-look~="1"] button[data-k="1"],#bar[data-look~="2"] button[data-k="2"],#bar[data-look~="3"] button[data-k="3"],#bar[data-look~="4"] button[data-k="4"],#bar[data-look~="5"] button[data-k="5"],#bar[data-look~="all"] button[data-k="all"],#game.herolook #hero{box-shadow:0 0 0 5px #ffd75e}}
 #veil{position:absolute;inset:0;z-index:1;background:#120d08;opacity:0;pointer-events:none;transition:opacity .35s}#veil.on{opacity:1}
 #award{justify-items:center;text-align:center}#award h1{color:var(--rub);font-size:clamp(44px,12vw,66px)}#award #wText{font-size:20px;line-height:1.3}#award .go,#tutorial .go{width:100%}#wPic svg{width:min(46vw,30vh,210px);display:block;filter:drop-shadow(0 6px 8px #0007)}#wPic{animation:glow2 2.6s ease-in-out infinite;border-radius:50%}@keyframes glow2{50%{filter:drop-shadow(0 0 16px #e9b93c)}}#wGo{margin-top:4px}
-@media(max-height:430px){#coach{right:auto;width:min(40vw,330px);max-height:calc(100% - 14px);overflow-y:auto;scrollbar-width:none;font-size:15.5px;line-height:1.16;padding:5px 10px 7px}#cName{font-size:19px}#cBar{margin:2px 0 4px}#coach .go{min-height:40px;margin-top:5px;font-size:20px}.tri i.pt{width:34px;height:34px}#award{grid-template-columns:auto minmax(0,420px);column-gap:30px;gap:8px 30px;align-items:center}#award h1{font-size:44px}#wPic{grid-area:1/1/4/2}#wPic svg{width:130px}#award #wText{font-size:17px}}
+@media(max-height:430px){#coach{right:auto;width:min(40vw,330px);max-height:calc(100% - 14px);overflow-y:auto;scrollbar-width:none;font-size:15.5px;line-height:1.16;padding:5px 10px 7px}#cName{font-size:19px}#cBar{margin:2px 0 4px}#coach .go{min-height:40px;margin-top:5px;font-size:20px}#award{grid-template-columns:auto minmax(0,420px);column-gap:30px;gap:8px 30px;align-items:center}#award h1{font-size:44px}#wPic{grid-area:1/1/4/2}#wPic svg{width:130px}#award #wText{font-size:17px}}
 .cap i,.init2 i,#count i{display:block;font-style:normal}
 .tale2{font-size:clamp(20px,5.4vw,25px);line-height:1.32}.tale2 .cap{float:left;width:3.5em;height:3.5em;font-size:1.25em;margin:4px 10px 2px 0}.tale2 .cap i{font:700 2.5em/1 var(--black)}.tale2 .rub{font-size:1.4em}
 button{border-color:#8d6c37;background:#fbf2d8;border-radius:5px}button[aria-pressed=true]{background:#7e261b;border-color:#4e130c;color:#fff3d6}
@@ -222,7 +222,7 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 41</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 42</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -755,7 +755,7 @@ function step(g, dt = 0.05) {
   for (const T of g.teams) if (T.base.hp <= 0) return end(g, 1 - T.i, 'base');
   // Squads: deaths, respawns, unlocks, refills
   for (const T of g.teams) {
-    const cap = squadCap(g, T.i), alive = new Set(g.soldiers.filter(u => u.team === T.i).map(u => u.k));
+    const cap = g.solo && !T.i ? RULES.startSquads : squadCap(g, T.i), alive = new Set(g.soldiers.filter(u => u.team === T.i).map(u => u.k));
     for (const s of T.squads) if (s.state === 'alive' && !alive.has(s.k)) { s.state = 'respawning'; s.order = null; s.timer = isSudden(g) ? RULES.suddenRespawn : RULES.respawn; }
     let active = T.squads.filter(s => s.state !== 'locked').length;
     for (const s of [...T.squads].reverse()) if (active > cap && s.state === 'respawning') { s.state = 'locked'; active--; }
@@ -978,7 +978,7 @@ function plumb(el = document) {
 }
 const titled = (el, t) => { el.innerHTML = `<span class="cap"><i>${t[0]}</i></span>${esc(t.slice(1))}`; plumb(el); };
 document.fonts?.ready.then(() => plumb()); addEventListener('load', () => plumb());
-function openPage(id) { g = null; endLesson(); $('game').hidden = true; sample.n++; trying = ''; tuneFor(); ({ tutorial: drawTutorial, home: drawHome, options: drawOptions, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, chronicle: drawChronicle, setup: () => { looking = cfg.civ; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
+function openPage(id) { g = null; endLesson(); $('game').hidden = true; sample.n++; tuneFor(); ({ tutorial: drawTutorial, home: drawHome, options: drawOptions, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, chronicle: drawChronicle, setup: () => { looking = cfg.civ; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
 const pageName = () => { const h = location.hash.slice(1); return h === 'army' ? 'setup' : h === 'battle' || PAGES.includes(h) ? h : 'home'; };
 const go = id => { const h = id === 'setup' ? 'army' : id; if (location.hash.slice(1) === h) route_(); else location.hash = h; };
 function route_() {
@@ -997,14 +997,10 @@ $('pvp').onclick = () => { $('homeNote').textContent = "Player matches aren't re
 const KEY = 'arena.profile'; let me = { games: [], friends: [], name: '', coat: null, heroes: {}, sound: null, trained: false };
 try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'object') { if (Array.isArray(p.games)) me.games = p.games; if (Array.isArray(p.friends)) me.friends = p.friends.filter(f => f && f.name && f.coat); if (typeof p.name === 'string') me.name = p.name; if (p.coat) me.coat = p.coat; if (p.heroes && typeof p.heroes === 'object') me.heroes = p.heroes; if (p.sound && typeof p.sound === 'object') me.sound = p.sound; me.trained = !!(p.trained || p.name); } } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
-// Sound. The battle is made from public-domain recordings (art/sound/CREDITS.md). SOUNDS lists the choices still open
-const SOUNDS = {
-  spear: ['Spearmen attack', ['Thrust and hit', 'Spear on armor', 'Thrust and shout']], knight: ['Knights attack', ['Sword on armor', 'Blade on blade', 'Horse charge']], archer: ['Archers attack', ['Longbow', 'Volley of arrows', 'Shot and hit']],
-  win: ['Victory', ['Herald', 'Triumph', 'Drums and trumpets']], loss: ['Defeat', ['Lament', 'Lone horn', 'Last march']],
-  battle: ['Music during a match', ['War drums', 'Medieval battle', 'Epic march', 'No music']], music: ['Main menu music', ['Great hall', 'Quiet garden', 'Market fair', 'By the fire', "King's feast", "The bard's tale", 'Old tower inn']],
-};
-const LOOP = { music1: 50.5263, music2: 70.2439, music3: 76.8, music4: 87.2727, music5: 75.1291, music6: 57.9717, music7: 58.2583, battle1: 57.6, battle2: 36.571, battle3: 43.5825 }; // seconds before each one comes round again
-{ const v = me.sound || {}; if (v.set !== 2) { delete v.spear; delete v.knight; delete v.archer; } const n = (x, d, lo, hi) => Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; me.sound = { musicVol: n(v.musicVol, 60, 0, 100), fxVol: n(v.fxVol, 80, 0, 100), set: 2 }; const first = { knight: 1, win: 1, battle: 2 }; for (const k in SOUNDS) me.sound[k] = Math.round(n(v[k], first[k] ?? 0, 0, SOUNDS[k][1].length - 1)); }
+// Sound. The battle is made from public-domain recordings (art/sound/CREDITS.md). CHOSEN holds the final sounds, TUNES the menu music still being chosen
+const TUNES = ['Great hall', 'Quiet garden', 'Market fair', 'By the fire', "King's feast", "The bard's tale", 'Old tower inn'], CHOSEN = { spear: 0, knight: 1, archer: 0, win: 1, loss: 0, battle: 2 };
+const LOOP = { music1: 50.5263, music2: 70.2439, music3: 76.8, music4: 87.2727, music5: 75.1291, music6: 57.9717, music7: 58.2583, battle3: 43.5825, sudden2: 13.2692 }; // seconds before each one comes round again
+{ const v = me.sound || {}; const n = (x, d, lo, hi) => Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; me.sound = { musicVol: n(v.musicVol, 60, 0, 100), fxVol: n(v.fxVol, 80, 0, 100), set: 2 }; me.sound.music = Math.round(n(v.music, 0, 0, TUNES.length - 1)); }
 let ac = null, fxOut, musicOut, tuneOn = null, wanted = '', lastHit = {}; const clips = {};
 function clip(name) { return clips[name] ??= fetch(`sounds/${name}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); p?.catch?.(no); })).catch(() => { delete clips[name]; return null; }); }
 const loud = v => (v / 100) ** 1.7;
@@ -1017,52 +1013,48 @@ function wake() { // phones only allow sound after a touch
 for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend?.().catch(() => {}) : ac.resume?.().catch(() => {}); });
 const ARMS = ['spear', 'knight', 'archer'], TAKES = 'abcde', oneOf = l => l[Math.floor(Math.random() * l.length)];
-const fileFor = (k, i = me.sound[k], v = '') => (ARMS.includes(k) ? 'hit-' : '') + k + (i + 1) + v;
-function loadPicks() { for (const v of TAKES) { for (const k of ARMS) clip(fileFor(k, undefined, v)); clip('hit-fall' + v); } for (const n of ['count1', 'start1', 'sudden', fileFor('win'), fileFor('loss')]) clip(n); }
+const fileFor = (k, v = '', i = CHOSEN[k] ?? me.sound.music) => (ARMS.includes(k) ? 'hit-' : '') + k + (i + 1) + v;
+function loadPicks() { for (const v of TAKES) { for (const k of ARMS) clip(fileFor(k, v)); clip('hit-fall' + v); } for (const n of ['count1', 'start1', 'sudden', 'sudden2', fileFor('win'), fileFor('loss')]) clip(n); }
 async function play(name, { gain = 1, pan = 0, rate = 1, wait = 0 } = {}) {
   if (!ac || !me.sound.fxVol) return; const asked = ac.currentTime, b = await clip(name); if (!b || ac.currentTime - asked > 0.6 && wait >= 0) return;
   const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; v.gain.value = gain; s.connect(v); if (ac.createStereoPanner && pan) { const p = ac.createStereoPanner(); p.pan.value = pan; v.connect(p); p.connect(fxOut); } else v.connect(fxOut); s.start(ac.currentTime + Math.max(0, wait)); s.v = v; return s;
 }
 // One blow in battle. A whole squad strikes at once, so only a few are heard, each a little different, quieter when far from the view
 function blow(e) {
-  if (!ac) return; const away = Math.hypot(Math.max(0, Math.abs(e.x - cam.x) - vw / 2), Math.max(0, Math.abs(e.y - cam.y) - vh / 2)); if (!me.sound.fxVol || !SOUNDS[e.type || 'archer']) return; const kind = e.type || 'archer', now = performance.now(), q = lastHit[kind] ||= []; while (q.length && now - q[0] > 260) q.shift(); if (q.length >= 3) return;
+  if (!ac) return; const away = Math.hypot(Math.max(0, Math.abs(e.x - cam.x) - vw / 2), Math.max(0, Math.abs(e.y - cam.y) - vh / 2)); if (!me.sound.fxVol || !ARMS.includes(e.type || 'archer')) return; const kind = e.type || 'archer', now = performance.now(), q = lastHit[kind] ||= []; while (q.length && now - q[0] > 260) q.shift(); if (q.length >= 3) return;
   const dx = Math.max(0, Math.abs(e.x - cam.x) - vw / 2), dy = Math.max(0, Math.abs(e.y - cam.y) - vh / 2), far = Math.hypot(dx, dy); if (far > 700) return; q.push(now);
-  play(fileFor(kind, undefined, oneOf(TAKES)), { gain: (e.tower ? 0.3 : 0.62) * (1 - far / 700) ** 1.5 * (0.75 + Math.random() * 0.35), pan: Math.max(-0.8, Math.min(0.8, (e.x - cam.x) / (vw || 1) * 1.3)), rate: 0.93 + Math.random() * 0.14, wait: q.length > 1 ? 0.03 + Math.random() * 0.13 : 0 });
+  play(fileFor(kind, oneOf(TAKES)), { gain: (e.tower ? 0.3 : 0.62) * (1 - far / 700) ** 1.5 * (0.75 + Math.random() * 0.35), pan: Math.max(-0.8, Math.min(0.8, (e.x - cam.x) / (vw || 1) * 1.3)), rate: 0.93 + Math.random() * 0.14, wait: q.length > 1 ? 0.03 + Math.random() * 0.13 : 0 });
 }
 function fell(e) { const now = performance.now(); if (now - (lastHit.fall ?? 0) < 420 || Math.hypot(Math.max(0, Math.abs(e.x - cam.x) - vw / 2), Math.max(0, Math.abs(e.y - cam.y) - vh / 2)) > 200) return; lastHit.fall = now; play('hit-fall' + oneOf(TAKES), { gain: 0.42, pan: Math.max(-0.8, Math.min(0.8, (e.x - cam.x) / (vw || 1) * 1.3)), rate: 0.92 + Math.random() * 0.16 }); }
 // A track that repeats without a gap. It starts silent; its volume is set through v
 function track(b, name, out) { const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = 0.12; s.loopEnd = 0.12 + LOOP[name]; v.gain.value = 0; s.connect(v); v.connect(out); s.start(0, 0.25); return { s, v, name }; }
 const fade = (q, to, slow = 0.5) => q.v.gain.setTargetAtTime(to, ac.currentTime, slow), quit = (q, slow = 0.35) => { q.v.gain.cancelScheduledValues(ac.currentTime); fade(q, 0, slow); q.s.stop(ac.currentTime + slow * 6); };
-// Music plays in the menus and fades away as a battle opens. trying: a battle track being tried out in Settings
-let trying = '';
+// Music plays in the menus and fades away as a battle opens.
 async function tuneFor() {
-  if (!ac) return; endQuiet(); if (!g) hush(); const name = g ? '' : trying || fileFor('music'); if (name === wanted) return; wanted = name; for (const k in clips) if (/^music|^battle/.test(k) && k !== name && !(g && k === fileFor('battle'))) delete clips[k]; // one tune in memory at a time
+  if (!ac) return; endQuiet(); if (!g) hush(); const name = g ? '' : fileFor('music'); if (name === wanted) return; wanted = name; for (const k in clips) if (/^music|^battle/.test(k) && k !== name && !(g && k === fileFor('battle'))) delete clips[k]; // one tune in memory at a time
   if (tuneOn) { quit(tuneOn); tuneOn = null; } if (!name) return; const b = await clip(name); if (!b) { if (wanted === name) wanted = ''; return; } if (wanted !== name) return;
   tuneOn = track(b, name, musicOut); fade(tuneOn, 1);
 }
-// In a battle, the chosen tune starts with the horn and is the only sound in the background
+// In a battle, the chosen tune starts with the horn and is the only sound in the background, until war drums join it for sudden death
 let war = {}, moodAt = 0;
 function hush(slow = 0.4) { for (const k in war) if (war[k]?.s) quit(war[k], slow); war = {}; }
 function layer(k, name, out) { if (war[k] !== undefined) return war[k]; war[k] = null; const here = war; clip(name).then(b => { if (b && here === war) war[k] = track(b, name, out); }); return null; }
 function mood(dt) {
   if (!ac || performance.now() < moodAt) return; moodAt = performance.now() + 150; if (g.over) return;
   const down = paused && g.t > 0 ? 0.25 : 1, late = isSudden(g), set = (k, name, out, to, slow) => { const q = layer(k, name, out); if (q) fade(q, to * down, slow); };
-  if (g.t > 0 && me.sound.battle < 3) set('tune', fileFor('battle'), musicOut, lesson ? 0.8 : late ? 1.7 : 1.4, 0.5);
+  if (g.t > 0) set('tune', fileFor('battle'), musicOut, lesson ? 0.8 : late ? 1.7 : 1.4, 0.5);
+  if (late) set('drums', 'sudden2', musicOut, 0.95, 0.8); // war drums behind the music
 }
 let heard = null;
-async function sample(k) {
-  heard?.stop?.(); heard = null; const n = ++sample.n, b = await play(fileFor(k, undefined, ARMS.includes(k) ? oneOf(TAKES) : ''), { gain: ARMS.includes(k) ? 0.9 : 1.7, wait: -1 }); if (n !== sample.n) return b?.stop(); heard = b;
-  if (b && !ARMS.includes(k)) { if (tuneOn) fade(tuneOn, 0.06, 0.1); b.onended = () => { if (tuneOn && n === sample.n) fade(tuneOn, 1, 0.8); }; } else if (tuneOn) fade(tuneOn, 1, 0.3); // the menu music steps aside for a victory or a defeat
-}
-// How the battle ended. It stops as soon as you leave the page
+async function sample(k) { heard?.stop?.(); heard = null; const n = ++sample.n, b = await play(fileFor(k, oneOf(TAKES)), { gain: 0.9, wait: -1 }); if (n !== sample.n) return b?.stop(); heard = b; }
 let ending = null;
 async function endSound(w) { const here = ending = {}; const s = await play(w === 0 ? fileFor('win') : w === 1 ? fileFor('loss') : 'start1', { wait: 0.1, gain: 1.7 }); if (ending === here) here.s = s; else s?.stop(); }
 function endQuiet() { const s = ending?.s; ending = null; if (s && ac) quit({ s, v: s.v }, 0.12); }
 sample.n = 0; const COUNT_RATE = [1, 1.06, 1.12];
 function drawOptions() {
   const vol = (k, t) => `<div class="vol"><label for="v-${k}"><span>${t}</span><span id="n-${k}"></span></label><button data-vol="${k}" data-d="-10" aria-label="${t} down">&minus;</button><input type="range" id="v-${k}" data-k="${k}" min="0" max="100" step="5"><button data-vol="${k}" data-d="10" aria-label="${t} up">+</button></div>`;
-  $('oBody').innerHTML = `<div class="card"><h2>Volume</h2>${vol('musicVol', 'Music')}${vol('fxVol', 'Battle sounds')}</div><div class="card"><h2>Tutorial</h2><p style="margin:0 0 10px">Learn the rules again on the training field.</p><button data-go="tutorial" style="width:100%">Play the tutorial</button></div><div class="card"><h2>Choose the sounds</h2><p style="margin:0 0 12px">Tap one to hear it. The gold frame marks the one used in the game. Tap an attack more than once: each has five versions.</p>${Object.entries(SOUNDS).map(([k, [t, list]]) => `<div class="trio" role="group" aria-label="${t}"><b>${t}</b><div>${list.map((n, i) => `<button data-snd="${k}" data-i="${i}">${n}</button>`).join('')}</div></div>`).join('')}</div>`;
-  markOptions(); if (ac) for (const k of ARMS) for (let i = 0; i < 3; i++) for (const v of TAKES) clip(fileFor(k, i, v)); if (ac) for (const k of ['win', 'loss']) for (let i = 0; i < 3; i++) clip(fileFor(k, i));
+  $('oBody').innerHTML = `<div class="card"><h2>Volume</h2>${vol('musicVol', 'Music')}${vol('fxVol', 'Battle sounds')}</div><div class="card"><h2>Tutorial</h2><p style="margin:0 0 10px">Learn the rules again on the training field.</p><button data-go="tutorial" style="width:100%">Play the tutorial</button></div><div class="card"><h2>Main menu music</h2><p style="margin:0 0 10px">Tap a tune to hear it. The gold frame marks the one the menu plays.</p><div class="trio" role="group" aria-label="Main menu music"><div>${TUNES.map((n, i) => `<button data-snd="music" data-i="${i}">${n}</button>`).join('')}</div></div></div>`;
+  markOptions();
 }
 function markOptions() {
   for (const k of ['musicVol', 'fxVol']) { const v = me.sound[k], i = $('v-' + k); i.value = v; i.style.setProperty('--v', v + '%'); $('n-' + k).textContent = v ? v + '%' : 'Off'; }
@@ -1074,11 +1066,11 @@ $('oBody').addEventListener('change', e => { if (e.target.dataset?.k === 'fxVol'
 $('oBody').addEventListener('click', e => {
   const v = e.target.closest('[data-vol]'), b = e.target.closest('[data-snd]');
   if (v) { setVol(v.dataset.vol, me.sound[v.dataset.vol] + +v.dataset.d); if (v.dataset.vol === 'fxVol') sample('spear'); }
-  if (b) { const k = b.dataset.snd; me.sound[k] = +b.dataset.i; markOptions(); save(); wake(); if (k === 'music' || k === 'battle') { if (!me.sound.musicVol) setVol('musicVol', 60); trying = k === 'battle' && me.sound.battle < 3 ? fileFor('battle') : ''; tuneFor(); } else { if (!me.sound.fxVol) setVol('fxVol', 80); sample(k); loadPicks(); } }
+  if (b) { me.sound.music = +b.dataset.i; markOptions(); save(); wake(); if (!me.sound.musicVol) setVol('musicVol', 60); tuneFor(); }
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 41'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 42'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
@@ -1325,14 +1317,16 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && g &
 let lesson = null;
 const HOMES = { 0: ['spear', 850, 1690], 1: ['knight', 1000, 1690], 2: ['archer', 1150, 1690] }, BEATS = { archer: 'spear', spear: 'knight', knight: 'archer' }, LOW = { archer: 'archers', spear: 'spearmen', knight: 'knights' };
 const mine = k => g.teams[0].squads[k], where = k => mine(k).state === 'alive' && center(g, mine(k)), upper = t => t[0].toUpperCase() + t.slice(1);
-const triangle = () => `<div class="tri" role="img" aria-label="Archers beat spearmen, spearmen beat knights, knights beat archers">${['archer', 'spear', 'knight', 'archer'].map(icon).join('<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7h8V2l8 8-8 8v-5H2z"/></svg>')}</div>`;
+const triangle = () => `<div class="tri" role="img" aria-label="Archers beat spearmen, spearmen beat knights, knights beat archers"><svg viewBox="0 0 136 118" aria-hidden="true"><g class="a"><path d="M89 40L103 63"/><path d="M85 97H54"/><path d="M33 72L47 49"/></g><path d="M109 73L95 66L108 58Z"/><path d="M45 97L58 89V105Z"/><path d="M53 39L52 54L39 46Z"/></svg>${['archer', 'spear', 'knight'].map(icon).join('')}</div>`;
 function muster(k, type, x, y) { // put a full, rested squad here
   const s = mine(k); g.marches = []; g.soldiers = g.soldiers.filter(u => u.team || u.k !== k); s.type = s.next = type; s.state = 'alive'; s.timer = s.refill = 0; s.combat = -99; s.block = s.post = null; const n = squadSize(type); for (let i = 0; i < n; i++) addSoldier(g, s, { x, y }, slot(type, i, n, 1)); s.order = { kind: 'hold', x, y };
 }
 function enemy(type, n, x, y) { // a weakened enemy squad that waits here
   const s = g.teams[1].squads[0]; g.soldiers = g.soldiers.filter(u => !u.team); s.type = s.next = type; s.state = 'alive'; s.timer = 0; s.combat = -99; s.block = s.post = null; for (let i = 0; i < n; i++) { addSoldier(g, s, { x, y }, slot(type, i, n, -1)); g.soldiers.at(-1).hp *= 0.6; } s.order = { kind: 'hold', x, y }; updateVision(g);
 }
-const line = () => { for (const k in HOMES) muster(+k, ...HOMES[k]); };
+// Squads 4 to 6 leave the field, and stay away until g.solo is off
+function dismiss() { g.solo = true; g.marches = []; g.soldiers = g.soldiers.filter(u => u.team || u.k < RULES.startSquads); for (const s of g.teams[0].squads.slice(RULES.startSquads)) { s.state = 'locked'; s.order = null; } bar(); }
+const line = () => { dismiss(); for (const k in HOMES) muster(+k, ...HOMES[k]); };
 const spot = { x: 1000, y: 1420 }, aimed = s => { const o = s.order; return s.state === 'alive' && o && (o.kind === 'attack' || ((o.kind === 'advance' || o.kind === 'march') && dist(o, spot) < 150)); };
 // One round of the triangle: the enemy waits, and only the right squad may go
 const duel = (foe, n, right, words) => ({
@@ -1370,11 +1364,11 @@ const LESSONS = [
     { say: '<p><b>Forests</b> are shortcuts through a cliff. Archers and spearmen fit through. Knights must ride around.</p><p class="do">Pick card 1, then tap the gold ring behind the trees.</p>', at: { x: 700, y: 1080 }, look: '0', on() { if (!where(0) || where(0).x < 700) veil(() => muster(0, 'spear', 900, 1130)); sel = [1]; bar(); }, mark: () => ({ x: 455, y: 1010 }), done: () => near2(0, { x: 455, y: 1010 }, 75), good: 'Straight through the trees!' },
   ]],
   ['Who beats whom', [
-    { say: () => triangle() + '<p><b>Archers</b> beat spearmen. <b>Spearmen</b> beat knights. <b>Knights</b> beat archers. Pick the right squad and you win even when the numbers are equal.</p>', on() { veil(line, { x: 1000, y: 1550 }); }, next: true },
+    { say: () => triangle() + '<p><b>Archers</b> beat spearmen. <b>Spearmen</b> beat knights. <b>Knights</b> beat archers. Pick the right squad and you win even when the numbers are equal. Only squads 1 to 3 train here.</p>', on() { veil(line, { x: 1000, y: 1550 }); }, next: true },
     duel('knight', 4, 'spear', triangle() + 'Enemy knights!'), duel('archer', 8, 'knight', triangle() + 'Enemy archers!'), duel('spear', 7, 'archer', triangle() + 'Enemy spearmen!'),
   ]],
   ['Rest and recover', [
-    { say: '<p>Squad 1 won, but it lost soldiers and the rest are hurt. Squads recover at <b>your base</b> and at <b>sites you own</b>.</p><p class="do">Tap card 1, then tap your site.</p>', at: { x: 1000, y: 1400 }, look: '0', on() { veil(() => { muster(0, 'spear', 1000, 1500); hurtSquad(); if (where(3) && dist(where(3), g.zones[1]) < 150) muster(3, mine(3).type, 1000, 1030); }); }, mark: () => ({ x: 1000, y: 1200 }), done: () => resting(), rest: 200, good: '' },
+    { say: '<p>Squad 1 won, but it lost soldiers and the rest are hurt. Squads recover at <b>your base</b> and at <b>sites you own</b>.</p><p class="do">Tap card 1, then tap your site.</p>', at: { x: 1000, y: 1400 }, look: '0', on() { veil(() => { muster(0, 'spear', 1000, 1500); hurtSquad(); }); }, mark: () => ({ x: 1000, y: 1200 }), done: () => resting(), rest: 200, good: '' },
     { say: '<p>Now keep out of combat. Lost soldiers return one by one, and after <b>6 seconds</b> the hurt ones slowly heal. Watch the green crosses.</p>', at: { x: 1000, y: 1260 }, look: '0', on() { if (members(g, mine(0)).every(u => u.hp >= g.teams[0].stats[u.type].hp)) hurtSquad(); }, mark: () => resting() ? null : { x: 1000, y: 1200 }, done: () => resting() && members(g, mine(0)).length >= squadSize(mine(0).type) && members(g, mine(0)).every(u => u.hp >= g.teams[0].stats[u.type].hp), rest: 1600, good: 'Good as new!' },
     { say: '<p>If the squad fights or gets hit, healing stops and the 6 seconds start over. Double-tap to bring a hurt squad home before it falls.</p>', next: true },
   ]],
@@ -1385,7 +1379,7 @@ const LESSONS = [
     { say: '<p>Here they come, at your yellow flag.</p>', at: { x: 1000, y: 1260 }, look: '1', on() { lesson.wait = 0; mine(1).timer = Math.min(mine(1).timer, 3); }, done: () => mine(1).state === 'alive', rest: 1800, good: 'Your new squad has arrived.' },
   ]],
   ['Your hero', [
-    { say: () => `<p>The card in the corner is your hero. <b>${HEROES[cfg.hero].name}</b>: ${heroText(HEROES[cfg.hero]).replace(/\.$/, '')}.</p><p class="do">Tap the hero card.</p>`, hero: true, on() { g.teams[0].hero.readyAt = g.t; heroButton(); }, done: () => g.teams[0].hero.uses > 0, rest: 1600, good: 'Your hero answers the call!' },
+    { say: () => `<p>The card in the corner is your hero. <b>${HEROES[cfg.hero].name}</b>: ${heroText(HEROES[cfg.hero]).replace(/\.$/, '')}.</p><p class="do">Tap the hero card.</p>`, hero: true, on() { g.solo = false; g.teams[0].hero.readyAt = g.t; heroButton(); }, done: () => g.teams[0].hero.uses > 0, rest: 1600, good: 'Your hero answers the call!' },
     { say: '<p>The card turns over while the power recharges. When its painting shows again, you can use it. Every hero has a different power, and you choose yours before a battle.</p>', next: true },
   ]],
   ['Kingdoms', [
