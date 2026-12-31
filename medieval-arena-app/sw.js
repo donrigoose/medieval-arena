@@ -1,6 +1,6 @@
 // Made by art/tools/build_sw.py. Do not edit by hand.
 // The whole game is kept on the phone and opens from there at once. A new version downloads in the background, only the files that changed.
-const VERSION = 'Version 50', FILES = {
+const VERSION = 'Version 51', FILES = {
  "battlefield.webp": "eb54ad66d76ce42a0aae",
  "book-192.png": "c0486a13b8f4bd6a3100",
  "book-512.png": "7ff52a6e05f90d9d381e",
@@ -10,7 +10,7 @@ const VERSION = 'Version 50', FILES = {
  "fonts/sans-500.woff2": "11b7c3f477fac7d8bccb",
  "fonts/sans-700.woff2": "c5d2dd2060e0de5ad849",
  "fonts/sans-800.woff2": "33d7b4b14c24dc44e833",
- "index.html": "413ccd28299287eab850",
+ "index.html": "f8918c193c9c54537e92",
  "manifest.webmanifest": "d0bb0ed69e2376cb9cef",
  "sounds/battle3.mp3": "ebe19248256dfce9f1b9",
  "sounds/count1.mp3": "636c96d2e9b87eb98e5b",
@@ -54,6 +54,18 @@ const VERSION = 'Version 50', FILES = {
  "units/back-english.webp": "c94d4652e44750084272",
  "units/back-french.webp": "c0378656e751b3de1743",
  "units/back-scottish.webp": "52a2db94a8c3a89abc3b",
+ "units/base-aztec.webp": "b1b8f6fe83692b5c1d08",
+ "units/base-aztec1.webp": "7f418a68e1bfaacd33f4",
+ "units/base-aztec2.webp": "cb7072e9dc6b42c4ce7a",
+ "units/base-english.webp": "8207b7936d8cd4c5a56f",
+ "units/base-english1.webp": "5b4a8f9f4494892e174d",
+ "units/base-english2.webp": "f76723d4a8e22e596868",
+ "units/base-french.webp": "c18bdf4052dcaa15a4c0",
+ "units/base-french1.webp": "972ce3d1db2faa60aeb0",
+ "units/base-french2.webp": "d347a592943d8181fb4f",
+ "units/base-scottish.webp": "bacf92693e233954d5c0",
+ "units/base-scottish1.webp": "d16ff68a935efeb36a63",
+ "units/base-scottish2.webp": "176b63d0934264cb1c4d",
  "units/battle.webp": "fc7ee7cfdb2bc1448ccb",
  "units/cover-frame.webp": "9824cec6975270117ade",
  "units/cover-medal.webp": "9d4865fc157728bf4a24",
