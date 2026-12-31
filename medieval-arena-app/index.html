@@ -208,7 +208,7 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 35</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 36</p></div>
 </section>
 <section id="options" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Settings</h1></div><div id="oBody"></div>
@@ -980,6 +980,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catc
 // Sound. The battle is made from public-domain recordings (art/sound/CREDITS.md). SOUNDS lists the choices still open
 const SOUNDS = {
   spear: ['Spearmen attack', ['Thrust and hit', 'Spear on armor', 'Thrust and shout']], knight: ['Knights attack', ['Sword on armor', 'Blade on blade', 'Horse charge']], archer: ['Archers attack', ['Longbow', 'Volley of arrows', 'Shot and hit']],
+  victory: ['Victory', ['Fanfare and cheers', 'Horns of triumph', 'Ringing bells']], defeat: ['Defeat', ['War horns fall silent', 'Lament', 'Funeral bell']],
   battle: ['Music during a match', ['War drums', 'Medieval battle', 'Epic march', 'No music']], music: ['Main menu music', ['Great hall', 'Quiet garden', 'Market fair', 'By the fire', "King's feast", "The bard's tale", 'Old tower inn']],
 };
 const LOOP = { music1: 50.5263, music2: 70.2439, music3: 76.8, music4: 87.2727, music5: 75.1291, music6: 57.9717, music7: 58.2583, battle1: 57.6, battle2: 36.571, battle3: 43.5825, sudden2: 13.2692, field: 36, melee: 31 }; // seconds before each one comes round again
@@ -997,10 +998,10 @@ for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend?.().catch(() => {}) : ac.resume?.().catch(() => {}); });
 const ARMS = ['spear', 'knight', 'archer'], TAKES = 'abcde', oneOf = l => l[Math.floor(Math.random() * l.length)];
 const fileFor = (k, i = me.sound[k], v = '') => (ARMS.includes(k) ? 'hit-' : '') + k + (i + 1) + v;
-function loadPicks() { for (const v of TAKES) { for (const k of ARMS) clip(fileFor(k, undefined, v)); clip('hit-fall' + v); } for (const n of ['count1', 'start1', 'sudden', 'field', 'melee']) clip(n); }
+function loadPicks() { for (const v of TAKES) { for (const k of ARMS) clip(fileFor(k, undefined, v)); clip('hit-fall' + v); } for (const n of ['count1', 'start1', 'sudden', 'field', 'melee', fileFor('victory'), fileFor('defeat')]) clip(n); }
 async function play(name, { gain = 1, pan = 0, rate = 1, wait = 0 } = {}) {
   if (!ac || !me.sound.fxVol) return; const asked = ac.currentTime, b = await clip(name); if (!b || ac.currentTime - asked > 0.6 && wait >= 0) return;
-  const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; v.gain.value = gain; s.connect(v); if (ac.createStereoPanner && pan) { const p = ac.createStereoPanner(); p.pan.value = pan; v.connect(p); p.connect(fxOut); } else v.connect(fxOut); s.start(ac.currentTime + Math.max(0, wait)); return s;
+  const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; v.gain.value = gain; s.connect(v); if (ac.createStereoPanner && pan) { const p = ac.createStereoPanner(); p.pan.value = pan; v.connect(p); p.connect(fxOut); } else v.connect(fxOut); s.start(ac.currentTime + Math.max(0, wait)); s.v = v; return s;
 }
 // One blow in battle. A whole squad strikes at once, so only a few are heard, each a little different, quieter when far from the view
 function blow(e) {
@@ -1015,7 +1016,7 @@ const fade = (q, to, slow = 0.5) => q.v.gain.setTargetAtTime(to, ac.currentTime,
 // Music plays in the menus and fades away as a battle opens. trying: a battle track being tried out in Settings
 let trying = '';
 async function tuneFor() {
-  if (!ac) return; if (!g) hush(); const name = g ? '' : trying || fileFor('music'); if (name === wanted) return; wanted = name; for (const k in clips) if (/^music|^battle/.test(k) && k !== name && !(g && k === fileFor('battle'))) delete clips[k]; // one tune in memory at a time
+  if (!ac) return; endQuiet(); if (!g) hush(); const name = g ? '' : trying || fileFor('music'); if (name === wanted) return; wanted = name; for (const k in clips) if (/^music|^battle/.test(k) && k !== name && !(g && k === fileFor('battle'))) delete clips[k]; // one tune in memory at a time
   if (tuneOn) { quit(tuneOn); tuneOn = null; } if (!name) return; const b = await clip(name); if (!b) { if (wanted === name) wanted = ''; return; } if (wanted !== name) return;
   tuneOn = track(b, name, musicOut); fade(tuneOn, 1);
 }
@@ -1031,12 +1032,19 @@ function mood(dt) {
   if (late) set('drums', 'sudden2', musicOut, me.sound.battle ? 0.95 : 0.6, 0.8);
 }
 let heard = null;
-async function sample(k) { heard?.stop?.(); heard = null; const n = ++sample.n, b = await play(fileFor(k, undefined, oneOf(TAKES)), { gain: 0.9, wait: -1 }); if (n === sample.n) heard = b; else b?.stop(); }
+async function sample(k) {
+  heard?.stop?.(); heard = null; const n = ++sample.n, b = await play(fileFor(k, undefined, ARMS.includes(k) ? oneOf(TAKES) : ''), { gain: ARMS.includes(k) ? 0.9 : 1.7, wait: -1 }); if (n !== sample.n) return b?.stop(); heard = b;
+  if (b && !ARMS.includes(k)) { if (tuneOn) fade(tuneOn, 0.06, 0.1); b.onended = () => { if (tuneOn && n === sample.n) fade(tuneOn, 1, 0.8); }; } else if (tuneOn) fade(tuneOn, 1, 0.3); // the menu music steps aside for a victory or a defeat
+}
+// How the battle ended. It stops as soon as you leave the page
+let ending = null;
+async function endSound(w) { const here = ending = {}; const s = await play(w === 0 ? fileFor('victory') : w === 1 ? fileFor('defeat') : 'start1', { wait: 0.25, gain: 1.7 }); if (ending === here) here.s = s; else s?.stop(); }
+function endQuiet() { const s = ending?.s; ending = null; if (s && ac) quit({ s, v: s.v }, 0.12); }
 sample.n = 0; const COUNT_RATE = [1, 1.06, 1.12];
 function drawOptions() {
   const vol = (k, t) => `<div class="vol"><label for="v-${k}"><span>${t}</span><span id="n-${k}"></span></label><button data-vol="${k}" data-d="-10" aria-label="${t} down">&minus;</button><input type="range" id="v-${k}" data-k="${k}" min="0" max="100" step="5"><button data-vol="${k}" data-d="10" aria-label="${t} up">+</button></div>`;
   $('oBody').innerHTML = `<div class="card"><h2>Volume</h2>${vol('musicVol', 'Music')}${vol('fxVol', 'Battle sounds')}</div><div class="card"><h2>Choose the sounds</h2><p style="margin:0 0 12px">Tap one to hear it. The gold frame marks the one used in the game. Tap an attack more than once: each has five versions.</p>${Object.entries(SOUNDS).map(([k, [t, list]]) => `<div class="trio" role="group" aria-label="${t}"><b>${t}</b><div>${list.map((n, i) => `<button data-snd="${k}" data-i="${i}">${n}</button>`).join('')}</div></div>`).join('')}</div>`;
-  markOptions(); if (ac) for (const k of ARMS) for (let i = 0; i < 3; i++) for (const v of TAKES) clip(fileFor(k, i, v));
+  markOptions(); if (ac) for (const k of ARMS) for (let i = 0; i < 3; i++) for (const v of TAKES) clip(fileFor(k, i, v)); if (ac) for (const k of ['victory', 'defeat']) for (let i = 0; i < 3; i++) clip(fileFor(k, i));
 }
 function markOptions() {
   for (const k of ['musicVol', 'fxVol']) { const v = me.sound[k], i = $('v-' + k); i.value = v; i.style.setProperty('--v', v + '%'); $('n-' + k).textContent = v ? v + '%' : 'Off'; }
@@ -1052,7 +1060,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 35'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 36'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
@@ -1705,7 +1713,7 @@ function frame(now) {
   }
   if (isSudden(g) && !g.over && !warned) { warned = true; play('sudden', { gain: 1.1 }); navigator.vibrate?.([80, 60, 160]); say(`Sudden death! The base towers are down. The battle ends at ${mmss(RULES.timeLimit)}.`, 5000); }
   mood(dt); drift(dt); draw(now); if (now > tickAt) { tickAt = now + 150; bar(); heroButton(); status(); }
-  if (g.over && !shownOver) { hush(0.7); finish(); }
+  if (g.over && !shownOver) { hush(0.5); endSound(g.over.winner); finish(); }
 }
 for (const h of document.querySelectorAll('.bar h1,#eNew,#pause h1')) if (h.textContent) titled(h, h.textContent);
 {
