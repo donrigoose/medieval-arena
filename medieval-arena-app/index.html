@@ -3,8 +3,16 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3a120a"><link rel="icon" href="book-192.png"><link rel="apple-touch-icon" href="book-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Vanward">
 
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Alegreya:wght@500;700&family=Grenze+Gotisch:wght@600;700&display=swap">
 <style>
+/* The loading page comes first and needs nothing but this file */
+@font-face{font-family:Title;src:url(data:font/woff2;base64,d09GMgABAAAAAAVEAA8AAAAACYwAAATpAAEAgwAAAAAAAAAAAAAAAAAAAAAAAAAAGhwbgRIcKgZgP1NUQVQqAFwRCAqHWIYoATYCJAMcCxAABCAFhCQHIBvHByAeB+XY0RqyyFkWou8JRhBhnP+zSVo/AR8mbyCuQn+yy3+zG2oulA7EXtR9uLLnk6pcpf8B6lf/z+X0jhob9xSJ0swKr2is37bCO2svoIR6B5qOTYtoa3pAAeE9D1TSbVhI8h/k8hqa1qGjEcANAAgKCwIIXwNOEimBqly1jw1BvTswVgjCABwcFb26OK3gA4AYgzIX7ChSj4N8WqAx4PkOAJ4XXfTr/GAQGsGCFSnlAgAoEVlRqKRAJ+WaTBYjqkEXG/mvToMF1EyqOUAtIiNtyZNAUGfhD1CvzkA3XKQp46b2/8lgmsloAAGQ86oVQCxBCIIdAQJBQCTUsG56BgEoBEBs1FkAUIAGAqERIBAPqgN4Y0dhpSkK1FhxMu4R0IfNBusstci8JHlMnH4BH0CwAeANuEBaADIHAMAAABqNQhDEL9gVaZKy/YsVVDTVCLlxLGjJDtx82emzJyOasVfs3M1q2dBs+ZFj2/GSFbgFh73i6HGZq8WSDc9CE1uuWMeZef+gTNga22TZchi/wn8WOZPJttMnuc2A3ZRHHlxJWnLi3D6gCNsuH3bO3LEGCUtm7M7YOvNqYqtFR9KlQmaQEyeI/6ztq6GxKsKMw0dNY8tOnnw2eH5fJryIWHbuwanGi1c/ZfyGXVJICEF6xfHjnKt8N9IVMuPEiRNT5Fm2aw8Z5J7dg7lMdiM9Y/eO1LZtEQFaeMp27YJI/DG8ZAWMX67gt3SHD7asMen2bW6ZpahlLDLbcROOf7OmUKRV07Ugq73NHVnb/BJNnY2HNLY49E3RTVOv9r8zt/jIl33yzp/4llpzfkFct5qgPmfWx1f72LHJ8YpdLxXreKNXfHPuxW7hcU3ia2s9UqTTq1anO+E94YCzoHzai5SQ8dtsWSkpLpYnxLY7zFGVdSd9wpcnEcWHxbR8ENTobwV1c9GrdXP2BX/rW6ST/phVJ74yidW/R6cuoKD8EHy4bUvsaLWUM6tJ5yvGBP815oT2zqb9GGKs3QAtR3/eZ9fFtYrT27WXeLOXzvzU6Id3pYn3rbXLZvzp59KCmWlQm/vD0TlNo7+R9S0n/fsUY4I/magT3+/W0TmV4hIq1X3qV0j6hy7GDMabqFhHudVDf+2dq20h+P1QdE496G8UvcvB94dadLHy8Du3bn6wCj2+CM9wWfa8vaLjms936C+24Ea/bxXnyNTjNEucappWY9cWBd+vok19OZP/0aees9LlwAp7YM7VJsLSj343UcrdYi3N5YUHP2v96bJlwDomFTY+otQ0Rc7Yih9hUOW2IwCMBQHCpPvTIxrKgkt/s2v6J8Dj9682AHxoNTvB88JztYCaB2BFASBwHPjVOgPEFBAUb1PBUELFVIKchWh586r+EiJSjxMF/iOAjYrQAAgKDgZStRhfgMsw1AuRXNUrvHmp15Tnl96QKQV6C+Ei1FlJF8YOAW7ZcJo32GU3VMKGnUmcGNChhyGJEoo+kAQbRDXQibObsjIFgA3GxcSFCj0whJPAiIZRhtiMGwa9gBNXFWWhBwY7l9dQSCE6DEbf6kZJASpsWChkEAtWDChx4yIfNpPY0VCYgqP8ybMT3GcEDTrcmFHgpJgCihb4Ti2D9DNAN7WlFY/Kn6LzrWhlnuCi2YJZBmxYSQrfq5AZHppfQ6kWbJhRQwOApz15KAAAAA==) format("woff2")}
+@font-face{font-family:Alegreya;font-weight:500 700;font-display:swap;src:url(fonts/alegreya.woff2) format("woff2")}@font-face{font-family:"Grenze Gotisch";font-weight:600 700;font-display:swap;src:url(fonts/grenze.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(fonts/sans-500.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(fonts/sans-700.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:800;font-display:swap;src:url(fonts/sans-800.woff2) format("woff2")}
+#load{position:fixed;inset:0;z-index:40;display:grid;align-content:center;justify-items:center;gap:20px;color:#efc65a;text-align:center;background:radial-gradient(120% 80% at 50% 42%,#7a2f1d,#4a1a10 62%,#2b0d07);transition:opacity .45s}#load.done{opacity:0;pointer-events:none}
+#load::before,#load::after{content:"";position:absolute;inset:14px;border:3px solid #d9a532;border-radius:7px;box-shadow:0 0 0 1.5px #23160f,inset 0 0 0 1.5px #23160f}#load::after{inset:25px;border-width:1.5px;box-shadow:none;opacity:.7}
+#load b{font:700 clamp(54px,16vw,104px)/1 Title,"Grenze Gotisch",serif;color:#f3cf62;text-shadow:0 2px 0 #3a0f08,0 -1px 0 #fff0b0,0 4px 10px #0009}#load svg{width:min(38vw,26vh,190px);filter:drop-shadow(0 6px 9px #0009)}
+#lTrack{width:min(62vw,320px);height:16px;padding:3px;border:2px solid #d9a532;border-radius:9px;background:#23110a;box-shadow:0 0 0 1.5px #23160f}#lBar{height:100%;width:0;border-radius:5px;background:linear-gradient(#ffe58d,#d9a532 55%,#a9782a)}#load p{margin:0;min-height:1.3em;font:italic 500 20px/1.3 Alegreya,Georgia,serif;color:#fff0c8}
+@media(max-height:430px){#load{gap:9px}#load b{font-size:52px}#load svg{width:24vh}}
 :root{--deep:#1c2618;--panel:#f3efe2;--ink:#20251b;--mute:#5a604f;--line:#cfc9b4;--you:#1f5fbf;--gold:#ffd75e}
 *{touch-action:pan-x pan-y;box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -16,6 +24,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--in
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><div id="app">
+<div id="load" role="status"><b>Vanward</b><svg viewBox="0 0 100 120" aria-hidden="true"><defs><clipPath id="lShield"><path d="M50 4C66 12 82 14 95 12V58C95 88 74 106 50 116C26 106 5 88 5 58V12C18 14 34 12 50 4Z"/></clipPath></defs><g clip-path="url(#lShield)"><path d="M0 0H100V120H0Z" fill="#2b120b"/><g id="lFill" transform="translate(0 120)"><path d="M0 0H50V120H0Z" fill="#1f4a97"/><path d="M50 0H100V120H50Z" fill="#a3241c"/><path d="M0 0H100V3H0Z" fill="#ffe07a"/></g></g><path d="M22 96L78 34M78 96L22 34" stroke="#23160f" stroke-width="8" stroke-linecap="round"/><path d="M22 96L78 34M78 96L22 34" stroke="#f3cf62" stroke-width="4.5" stroke-linecap="round"/><path d="M26 82L38 95M74 82L62 95" stroke="#f3cf62" stroke-width="5" stroke-linecap="round"/><path d="M50 4C66 12 82 14 95 12V58C95 88 74 106 50 116C26 106 5 88 5 58V12C18 14 34 12 50 4Z" fill="none" stroke="#23160f" stroke-width="7.5"/><path d="M50 4C66 12 82 14 95 12V58C95 88 74 106 50 116C26 106 5 88 5 58V12C18 14 34 12 50 4Z" fill="none" stroke="#d9a532" stroke-width="4.5"/></svg><div id="lTrack"><div id="lBar"></div></div><p id="lText">Opening the book</p></div>
 <style>
 #game{height:100%;display:flex;flex-direction:column}
 #stage{flex:1;position:relative;overflow:hidden}
@@ -222,7 +231,7 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 43</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 44</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -1006,9 +1015,11 @@ let ac = null, fxOut, musicOut, tuneOn = null, wanted = '', lastHit = {}; const 
 function clip(name) { return clips[name] ??= fetch(`sounds/${name}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); p?.catch?.(no); })).catch(() => { delete clips[name]; return null; }); }
 const loud = v => (v / 100) ** 1.7;
 function levels() { if (!ac) return; fxOut.gain.setTargetAtTime(loud(me.sound.fxVol), ac.currentTime, 0.03); musicOut.gain.setTargetAtTime(loud(me.sound.musicVol) * 0.9, ac.currentTime, 0.05); }
-function wake() { // phones only allow sound after a touch
+// The song is made ready while the game loads and starts with the cover (begun). An installed game may play at once; in a browser tab, sound has to wait for the first touch
+let begun = false;
+function wake() {
   if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { ac = new A(); } catch { return; }
-    const squash = ac.createDynamicsCompressor(); squash.threshold.value = -14; squash.ratio.value = 6; squash.connect(ac.destination); fxOut = ac.createGain(); musicOut = ac.createGain(); fxOut.gain.value = musicOut.gain.value = 0; fxOut.connect(squash); musicOut.connect(squash); levels(); loadPicks(); tuneFor(); }
+    const squash = ac.createDynamicsCompressor(); squash.threshold.value = -14; squash.ratio.value = 6; squash.connect(ac.destination); fxOut = ac.createGain(); musicOut = ac.createGain(); fxOut.gain.value = musicOut.gain.value = 0; fxOut.connect(squash); musicOut.connect(squash); levels(); }
   if (ac.state !== 'running' && !document.hidden) ac.resume?.().catch(() => {});
 }
 for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
@@ -1032,7 +1043,7 @@ function track(b, name, out) { const s = ac.createBufferSource(), v = ac.createG
 const fade = (q, to, slow = 0.5) => q.v.gain.setTargetAtTime(to, ac.currentTime, slow), quit = (q, slow = 0.35) => { q.v.gain.cancelScheduledValues(ac.currentTime); fade(q, 0, slow); q.s.stop(ac.currentTime + slow * 6); };
 // Music plays in the menus and fades away as a battle opens.
 async function tuneFor() {
-  if (!ac) return; endQuiet(); if (!g) hush(); const name = g ? '' : fileFor('music'); if (name === wanted) return; wanted = name; for (const k in clips) if (/^music|^battle/.test(k) && k !== name && !(g && k === fileFor('battle'))) delete clips[k]; // one tune in memory at a time
+  if (!ac || !begun) return; endQuiet(); if (!g) hush(); const name = g ? '' : fileFor('music'); if (name === wanted) return; wanted = name; for (const k in clips) if (/^music|^battle/.test(k) && k !== name && !(g && k === fileFor('battle'))) delete clips[k]; // one tune in memory at a time
   if (tuneOn) { quit(tuneOn); tuneOn = null; } if (!name) return; const b = await clip(name); if (!b) { if (wanted === name) wanted = ''; return; } if (wanted !== name) return;
   tuneOn = track(b, name, musicOut); fade(tuneOn, 1);
 }
@@ -1071,7 +1082,8 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 43'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 44'; }
+addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
@@ -1678,16 +1690,18 @@ function draw(now) {
   drawMini(home);
 }
 // The battlefield is one rendered picture (render_map.py), 120 units larger than the field on every side
+const parts = [], ready = (p, w = 1) => { const q = { w, ok: false }; parts.push(q); p.catch(() => {}).then(() => { q.ok = true; }); }, picture = (src, w) => { const im = new Image(); ready(new Promise(ok => { im.addEventListener('load', ok); im.addEventListener('error', ok); }), w); im.src = src; return im; };
 const MAP = new Image(), EDGE = 120; let mapReady = false, mapSmall = null;
 MAP.onload = () => { mapReady = true; mapSmall = document.createElement('canvas'); mapSmall.width = 280; mapSmall.height = 336; mapSmall.getContext('2d').drawImage(MAP, EDGE * MAP.width / (F.w + EDGE * 2), EDGE * MAP.width / (F.w + EDGE * 2), F.w * MAP.width / (F.w + EDGE * 2), F.h * MAP.width / (F.w + EDGE * 2), 0, 0, 280, 336); };
-MAP.src = 'battlefield.webp';
+ready(new Promise(ok => { MAP.addEventListener('load', ok); MAP.addEventListener('error', ok); }), 22); MAP.src = 'battlefield.webp';
+for (const f of ['700 20px "Grenze Gotisch"', '500 20px Alegreya', '500 16px "Alegreya Sans"', '700 16px "Alegreya Sans"', '800 16px "Alegreya Sans"']) if (document.fonts?.load) ready(document.fonts.load(f));
 // Soldiers: sprite sheets rendered in 3D (units/r.c). 16 directions down, 8 poses across: stand, 4 walking, 3 fighting.
 const SHEET = { archer: 96, spear: 140, knight: 148 }, PX = 2, SIZE = { archer: 1.42, spear: 1.42, knight: 1.32 }, art = {}, TALL = { archer: 29, spear: 29, knight: 43 };
-for (const c in CIVS) for (const k in SHEET) { const im = new Image(); im.src = `units/${c}-${k}.webp`; im.decode?.().catch(() => {}); art[c + k] = im; }
-for (const c in CIVS) { const im = new Image(); im.src = `units/${c}-cards.webp`; art[c + 'cards'] = im; }
-for (const f of ['icons', 'battle', 'cover-frame', 'cover-medal', 'vinebar', 'parchment', 'leather', 'init-blue', 'towers', 'flags', 'props', 'canopy', ...Object.keys(CIVS).map(c => 'back-' + c)]) { const im = new Image(); im.src = `units/${f}.webp`; art[f] = im; } // loaded up front, so menus work offline
-for (const k in HEROES) for (const f of ['hero', 'init', 'tall']) { const im = new Image(); im.src = `units/${f}-${k}.webp`; art[f + '-' + k] = im; }
-for (const k in COMING) { const im = new Image(); im.src = FLAGS[k]; art[k + 'flag'] = im; }
+for (const c in CIVS) for (const k in SHEET) { const im = picture(`units/${c}-${k}.webp`, 2); im.decode?.().catch(() => {}); art[c + k] = im; }
+for (const c in CIVS) { const im = picture(`units/${c}-cards.webp`); art[c + 'cards'] = im; }
+for (const f of ['icons', 'battle', 'cover-frame', 'cover-medal', 'vinebar', 'parchment', 'leather', 'init-blue', 'towers', 'flags', 'props', 'canopy', ...Object.keys(CIVS).map(c => 'back-' + c)]) { const im = picture(`units/${f}.webp`); art[f] = im; } // loaded up front, so menus work offline
+for (const k in HEROES) for (const f of ['hero', 'init', 'tall']) { const im = picture(`units/${f}-${k}.webp`); art[f + '-' + k] = im; }
+for (const k in COMING) { const im = picture(FLAGS[k]); art[k + 'flag'] = im; }
 const still = team => team ? Math.PI / 2 : -Math.PI / 2, turn = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
 function pose(u, dt) {
   const moving = Math.hypot(u.vx || 0, u.vy || 0), since = g.t - (u.swing ?? -9), S = g.teams[u.team].squads[u.k]; u.look ??= still(u.team); u.step ??= u.id * 0.37;
@@ -1876,6 +1890,30 @@ for (const h of document.querySelectorAll('.bar h1,#eNew,#pause h1')) if (h.text
   c.onclick = open; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') open(); }; c.addEventListener('pointerdown', e => { x = e.clientX; }); c.addEventListener('pointermove', e => { if (x !== null && x - e.clientX > 40) open(); });
 }
 route_(); requestAnimationFrame(frame);
+// The loading page: the shield and the bar fill up as the pictures arrive, then the book is there. A very slow connection stops waiting after 40 seconds and loads the rest behind the book
+{
+  wake(); if (ac) ready(Promise.race([clip(fileFor('music')), new Promise(ok => setTimeout(ok, 5000))]), 3);
+  const total = parts.reduce((n, q) => n + q.w, 0), t0 = performance.now(), WORDS = [[0, 'Opening the book'], [0.25, 'Raising the banners'], [0.5, 'Gathering the army'], [0.8, 'Drawing the battlefield']]; let shown = 0, was = t0;
+  const tick = now => {
+    const got = parts.reduce((n, q) => n + (q.ok ? q.w : 0), 0) / total, all = got > 0.999 || now - t0 > 40000, dt = Math.min(100, now - was) / 1000; was = now;
+    shown = Math.max(shown, Math.min(all ? 1 : Math.min(0.97, got + 0.12), shown + dt * (all ? 3.5 : shown < got ? 1.6 : 0.025)));
+    $('lBar').style.width = shown * 100 + '%'; $('lFill').setAttribute('transform', `translate(0 ${120 - shown * 120})`); const w = WORDS.findLast(q => shown >= q[0])[1]; if ($('lText').textContent !== w) $('lText').textContent = w;
+    if (shown < 1) return requestAnimationFrame(tick);
+    $('load').classList.add('done'); setTimeout(() => $('load').remove(), 500); begun = true; wake(); if (!g) tuneFor(); loadPicks(); dispatchEvent(new Event('loaded'));
+  };
+  requestAnimationFrame(tick);
 }
-</script><script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+}
+</script><script>
+// The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
+if ('serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 44';
+  sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
+  sw.addEventListener('message', e => {
+    const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
+    if (cover && !cover.classList.contains('opening') && sessionStorage.getItem('to') !== v) { sessionStorage.setItem('to', v); location.reload(); } else { window.newer = v; dispatchEvent(new Event('newer')); }
+  });
+  addEventListener('loaded', () => sw.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));
+}
+</script>
 </body></html>
