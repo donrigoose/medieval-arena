@@ -138,9 +138,10 @@ D.L['douglas']=['M22 20H78V187H16L32 174V36Z','M74 20C142 10 182 48 180 104C178 
 D.L['agnes']=['M78 18H122L176 174L190 187H124L130 170L92 58L62 168L72 187H12L28 172Z','M58 118H146V136H58Z']
 D.L['william']=['M8 20H62L56 36L78 134L98 58L92 20H136L132 36L148 132L170 44L158 20H196L186 34L152 187H128L110 94L84 187H60L22 34Z']
 ALL=dict(guesclin=guesclin,william=william,prince=prince,douglas=douglas,agnes=agnes)
+COL=dict(guesclin=('#1f4a97','#b02a22'),william=('#b02a22','#1f4a97'),prince=('#1f4a97','#8c1f1a'),douglas=('#2c6a45','#1c2a4d'),agnes=('#2c6a45','#b02a22'))
 def main(keys):
     jobs=[(k,f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">{DEFS}{ALL[k]()}</svg>',600,900) for k in keys]
-    col=dict(guesclin=('#1f4a97','#b02a22'),william=('#b02a22','#1f4a97'),prince=('#1f4a97','#8c1f1a'),douglas=('#2c6a45','#1c2a4d'),agnes=('#2c6a45','#b02a22'))
+    col=COL
     jobs+=[('init-'+k,f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-25 -25 250 250" width="260" height="260">{DEFS}{initial(k,*col[k])}</svg>',260,260) for k in keys]
     out='/home/claude/repo/medieval-arena-app/units/'
     with sync_playwright() as p:

@@ -1,6 +1,7 @@
 # The Aztec card back and the waving Aztec flag (a fourth row in units/flags.webp)
 import draw as D, cv2, numpy as np, math
-from draw import P,INK,DEFS,frame
+from draw import P,INK,DEFS
+from draw6 import aframe
 from playwright.sync_api import sync_playwright
 out='/home/claude/repo/medieval-arena-app/units/'
 def back():
@@ -18,7 +19,7 @@ def back():
     o+=f'<circle cx="300" cy="450" r="78" fill="url(#metal)" stroke="{INK}" stroke-width="6"/>'
     for i in range(4): o+=f'<g transform="translate(300 450) rotate({i*90})">'+P('M-24 -30V-62H-8V-46H8V-62H24V-30Z','#b52a22',INK,4)+'</g>'
     o+=f'<circle cx="300" cy="450" r="26" fill="#1f6b43" stroke="{INK}" stroke-width="5"/>'+P('M300 432L318 450L300 468L282 450Z','#f3e6c4',INK,3.5)
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">{DEFS}{o}{frame("#2c6a45","#8c1f3a")}</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">{DEFS}{o}{aframe("#2c6a45","#8c1f3a")}</svg>'
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);pg=b.new_page(viewport={'width':600,'height':900},device_scale_factor=2);pg.set_content(f'<body style="margin:0">{back()}');pg.screenshot(path='back-aztec-raw.png')
 im=cv2.imread('back-aztec-raw.png').astype(np.float32);hh,ww=im.shape[:2];rg=np.random.default_rng(77)
