@@ -15,8 +15,6 @@ The licence is as stated by the listed source or by the project the clip came th
 | War drums music | medieval_drum, kick_marching | Karoryfer Samples, in the Stargate sample pack | github.com/stargatedaw/stargate-sample-pack |
 | Medieval battle, King's feast, The bard's tale, Old tower inn | Medieval: Battle, King's Feast, The Bard's Tale, The Old Tower Inn | RandomMind | opengameart.org |
 | Epic march | Epic March Loop | Eldritch Grim | opengameart.org/content/epic-march-loop |
-| Fanfare and cheers | Victory Fanfare Short | cynicmusic | opengameart.org/content/victory-fanfare-short (through paytoplayapp) |
-| War horns fall silent | War Horns; Horde War Drums loop | Eldritch Grim; William Hector | opengameart.org/content/war-horns (through paytoplayapp) |
-| Horns, trombones, timpani, and bells in the other endings (our own tunes) | Versilian Community Sample Library; VS Chamber Orchestra: Community Edition | Versilian Studios | github.com/sgossner/VCSL, github.com/sgossner/VSCO-2-CE (through conquest) |
+| All players in the victory and defeat sounds (our own tunes) | VS Chamber Orchestra: Community Edition; Versilian Community Sample Library | Versilian Studios | github.com/sgossner/VCSL, github.com/sgossner/VSCO-2-CE (through conquest) |
 
 Our own, made by synth.py and music.py: countdown drum, war horn, sudden death drum call, and the menu tunes Great hall, Quiet garden, Market fair and By the fire.

@@ -60,4 +60,4 @@ def defeat():
     s=St(8.6)
     for i in range(3):s.put(i*2.25,note(BE,52,None),0,1);s.put(i*2.25+.01,note(BE,40,None),0,.5)
     s.put(.2,lp(note(TB_,40,6.,rel=1.5),500),.3,.3);s.put(4.5,note(TI,40,None),.1,.8);s.done('defeat3',.5,3.2,.19,2.6)
-victory();defeat()
+if __name__=="__main__":victory();defeat()
