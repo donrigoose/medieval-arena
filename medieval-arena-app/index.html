@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 58</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 59</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -1219,7 +1219,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 58'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 59'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1363,7 +1363,7 @@ $('fCopy').onclick = () => copy(codeOf(me), 'Your code was copied.');
 $('fShare').onclick = async () => { const t = `Play Vanward with me: https://donrigoose.github.io/medieval-arena/medieval-arena-app/\nMy player code: ${codeOf(me)}`; try { await navigator.share({ text: t }); } catch (e) { if (e?.name !== 'AbortError') copy(t, 'Your invite was copied. Paste it into a message.'); } };
 
 function start() {
-  const others = Object.keys(CIVS).filter(k => k !== cfg.civ && heroFor(k)), foe = others[Math.floor(Math.random() * others.length)], foeHeroes = heroesOf(foe), foeHero = cfg.hero && foeHeroes[Math.floor(Math.random() * foeHeroes.length)], rp = () => botPick(foe, Math.random());
+  const all = Object.keys(CIVS).filter(k => heroFor(k)), foe = all[Math.floor(Math.random() * all.length)], foeHeroes = heroesOf(foe), foeHero = cfg.hero && foeHeroes[Math.floor(Math.random() * foeHeroes.length)], rp = () => botPick(foe, Math.random());
   g = createGame({ civs: [cfg.civ, foe], heroes: [cfg.hero, foeHero], picks: [cfg.picks, [0, 1, 2, 3, 4, 5].map(rp)], seed: Math.floor(Math.random() * 1e9) });
   $('game').style.setProperty('--you', KINGDOM[cfg.civ]); for (const k of ['aztec', 'ming']) $('game').classList.toggle(k, cfg.civ === k); $('game').classList.toggle('yellow', cfg.civ === 'ming' || foe === 'ming'); PICK = cfg.civ === 'ming' || foe === 'ming' ? '#7df0ff' : '#ffd75e'; $('game').classList.toggle('nohero', !cfg.hero); barKey = '';
   bot = createBot(1, cfg.bot, Math.floor(Math.random() * 1e9));
@@ -1995,7 +1995,7 @@ function finish() {
   shownOver = true; closeTypes(); const { winner: w, reason, t } = g.over;
   $('rTitle').textContent = w === 0 ? 'Victory' : w === 1 ? 'Defeat' : 'Draw'; const min = Math.floor(t / 60), sec = Math.floor(t % 60), long = [min && plural(min, 'minute'), sec && plural(sec, 'second')].filter(Boolean).join(' and ');
   const how = { base: w ? 'the enemy destroyed our base' : 'we destroyed the enemy base', health: `time ran out with the sites even, and ${w ? 'the enemy base' : 'our base'} had more health left`, zones: `time ran out, and ${w ? 'the enemy' : 'we'} held more sites`, army: `time ran out, and ${w ? 'the enemy' : 'our side'} had the larger army left`, draw: 'time ran out with sites and armies even' }[reason];
-  $('rText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere ends the battle</span> of ${esc(me.name)} and the ${CIVS[cfg.civ].name} against the ${CIVS[g.teams[1].civ].name}. After ${long}, ${how}.`;
+  $('rText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere ends the battle</span> of ${esc(me.name)} and the ${CIVS[cfg.civ].name} against ${g.teams[1].civ === cfg.civ ? 'a rival army of ' : ''}the ${CIVS[g.teams[1].civ].name}. After ${long}, ${how}.`;
   plumb($('rText')); me.games.push({ t: Date.now(), mode: 'ai', civ: cfg.civ, r: w === 0 ? 1 : w === 1 ? 0 : 0.5, len: Math.round(t), kills: g.teams[0].killed, lost: g.teams[0].lost }); if (me.games.length > 500) me.games.shift(); save();
   $('rStats').textContent = `We defeated ${plural(g.teams[0].killed, 'soldier')} and lost ${g.teams[0].lost}.`; show('result');
 }
@@ -2055,7 +2055,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 58';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 59';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
