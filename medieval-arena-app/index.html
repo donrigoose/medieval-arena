@@ -208,7 +208,7 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 34</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 35</p></div>
 </section>
 <section id="options" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Settings</h1></div><div id="oBody"></div>
@@ -269,10 +269,10 @@ const RULES = {
   zoneRadius: 95, zoneCapture: 8,
   // A base falls when its health runs out. Damage stays. baseReach is how close its attackers need to get, on top of their own range
   baseRadius: 105, baseHealth: 3000, baseReach: 40, baseDamage: { archer: 0.5, spear: 1, knight: 1.5 },
-  baseTowerBySites: [1, 1, 0.5, 0], baseTowerSafeUntil: 150, // tower strength when the attacker owns 0, 1, 2 or 3 sites
+  baseTowerBySites: [1, 1, 0.5, 0], baseTowerSafeUntil: 120, // tower strength when the attacker owns 0, 1, 2 or 3 sites
   formation: { link: 115, line: 44 }, // idle squads this close together line up as one army, with this much between lines
  
-  suddenDeath: 300, suddenRespawn: 26, timeLimit: 450,
+  suddenDeath: 240, suddenRespawn: 26, timeLimit: 300,
   strongholdTower: { range: 175, dmg: 30, cd: 1 }, // a team's own strong site
   zoneTower: { range: 175, dmg: 8.8, cd: 1 },
   vision: 350, baseVision: 460, // twice the range of a zone tower and a base tower
@@ -409,7 +409,7 @@ function center(g, s) {
   for (const u of g.soldiers) if (u.team === s.team && u.k === s.k) { x += u.x; y += u.y; n++; }
   return n ? { x: x / n, y: y / n, n } : null;
 }
-// Base towers stay at full strength for the first 2:30, whoever holds the sites
+// Base towers stay at full strength for the first 2:00, whoever holds the sites
 const towerStrength = (g, team) => isSudden(g) ? 0 : g.t < RULES.baseTowerSafeUntil ? 1 : RULES.baseTowerBySites[zonesOf(g, 1 - team).length];
 // A respawn site is contested when enemies on it outnumber a third of your troops there
 function siteContested(g, team, z) { const n = popIn(g, z, RULES.zoneRadius); return n[1 - team] > n[team] / 3; }
@@ -958,7 +958,7 @@ function plumb(el = document) {
 }
 const titled = (el, t) => { el.innerHTML = `<span class="cap"><i>${t[0]}</i></span>${esc(t.slice(1))}`; plumb(el); };
 document.fonts?.ready.then(() => plumb()); addEventListener('load', () => plumb());
-function openPage(id) { g = null; $('game').hidden = true; sample.n++; tuneFor(); ({ home: drawHome, options: drawOptions, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, chronicle: drawChronicle, setup: () => { looking = cfg.civ; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
+function openPage(id) { g = null; $('game').hidden = true; sample.n++; trying = ''; tuneFor(); ({ home: drawHome, options: drawOptions, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, chronicle: drawChronicle, setup: () => { looking = cfg.civ; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
 const pageName = () => { const h = location.hash.slice(1); return h === 'army' ? 'setup' : h === 'battle' || PAGES.includes(h) ? h : 'home'; };
 const go = id => { const h = id === 'setup' ? 'army' : id; if (location.hash.slice(1) === h) route_(); else location.hash = h; };
 function route_() {
@@ -977,50 +977,66 @@ $('pvp').onclick = () => { $('homeNote').textContent = "Player matches aren't re
 const KEY = 'arena.profile'; let me = { games: [], friends: [], name: '', coat: null, heroes: {}, sound: null };
 try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'object') { if (Array.isArray(p.games)) me.games = p.games; if (Array.isArray(p.friends)) me.friends = p.friends.filter(f => f && f.name && f.coat); if (typeof p.name === 'string') me.name = p.name; if (p.coat) me.coat = p.coat; if (p.heroes && typeof p.heroes === 'object') me.heroes = p.heroes; if (p.sound && typeof p.sound === 'object') me.sound = p.sound; } } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
-// Sound. Every sound and tune is our own, made by art/sound. SOUNDS lists the choices for each moment
+// Sound. The battle is made from public-domain recordings (art/sound/CREDITS.md). SOUNDS lists the choices still open
 const SOUNDS = {
-  spear: ['Spearmen attack', ['Thrust', 'Shield strike', 'Steel point']], knight: ['Knights attack', ['Sword clash', 'Heavy mace', 'Charge']], archer: ['Archers attack', ['Longbow', 'Volley', 'Bow and hit']],
-  count: ['3, 2, 1 countdown', ['War drum', 'Church bell', 'Drum roll']], start: ['Match start', ['War horn', 'War drums', 'Trumpets']], music: ['Main menu music', ['Great hall', 'Quiet garden', 'Market fair', 'By the fire']],
+  spear: ['Spearmen attack', ['Thrust and hit', 'Spear on armor', 'Thrust and shout']], knight: ['Knights attack', ['Sword on armor', 'Blade on blade', 'Horse charge']], archer: ['Archers attack', ['Longbow', 'Volley of arrows', 'Shot and hit']],
+  battle: ['Music during a match', ['War drums', 'Medieval battle', 'Epic march', 'No music']], music: ['Main menu music', ['Great hall', 'Quiet garden', 'Market fair', 'By the fire', "King's feast", "The bard's tale", 'Old tower inn']],
 };
-const LOOP = [50.5263, 70.2439, 76.8, 87.2727]; // seconds before each tune comes round again
-{ const v = me.sound || {}, n = (x, d, lo, hi) => Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; me.sound = { musicVol: n(v.musicVol, 60, 0, 100), fxVol: n(v.fxVol, 80, 0, 100) }; for (const k in SOUNDS) me.sound[k] = Math.round(n(v[k], 0, 0, SOUNDS[k][1].length - 1)); }
+const LOOP = { music1: 50.5263, music2: 70.2439, music3: 76.8, music4: 87.2727, music5: 75.1291, music6: 57.9717, music7: 58.2583, battle1: 57.6, battle2: 36.571, battle3: 43.5825, sudden2: 13.2692, field: 36, melee: 31 }; // seconds before each one comes round again
+{ const v = me.sound || {}; if (v.set !== 2) { delete v.spear; delete v.knight; delete v.archer; } const n = (x, d, lo, hi) => Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; me.sound = { musicVol: n(v.musicVol, 60, 0, 100), fxVol: n(v.fxVol, 80, 0, 100), set: 2 }; for (const k in SOUNDS) me.sound[k] = Math.round(n(v[k], 0, 0, SOUNDS[k][1].length - 1)); }
 let ac = null, fxOut, musicOut, tuneOn = null, wanted = '', lastHit = {}; const clips = {};
 function clip(name) { return clips[name] ??= fetch(`sounds/${name}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); p?.catch?.(no); })).catch(() => { delete clips[name]; return null; }); }
 const loud = v => (v / 100) ** 1.7;
 function levels() { if (!ac) return; fxOut.gain.setTargetAtTime(loud(me.sound.fxVol), ac.currentTime, 0.03); musicOut.gain.setTargetAtTime(loud(me.sound.musicVol) * 0.9, ac.currentTime, 0.05); }
 function wake() { // phones only allow sound after a touch
   if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { ac = new A(); } catch { return; }
-    const squash = ac.createDynamicsCompressor(); squash.threshold.value = -14; squash.ratio.value = 6; squash.connect(ac.destination); fxOut = ac.createGain(); musicOut = ac.createGain(); fxOut.gain.value = musicOut.gain.value = 0; fxOut.connect(squash); musicOut.connect(ac.destination); levels(); loadPicks(); tuneFor(); }
+    const squash = ac.createDynamicsCompressor(); squash.threshold.value = -14; squash.ratio.value = 6; squash.connect(ac.destination); fxOut = ac.createGain(); musicOut = ac.createGain(); fxOut.gain.value = musicOut.gain.value = 0; fxOut.connect(squash); musicOut.connect(squash); levels(); loadPicks(); tuneFor(); }
   if (ac.state !== 'running' && !document.hidden) ac.resume?.().catch(() => {});
 }
 for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend?.().catch(() => {}) : ac.resume?.().catch(() => {}); });
-const fileFor = (k, i = me.sound[k], v = '') => k + (i + 1) + v;
-function loadPicks() { for (const k of ['spear', 'knight', 'archer']) for (const v of 'abc') clip(fileFor(k, undefined, v)); clip(fileFor('count')); clip(fileFor('start')); }
+const ARMS = ['spear', 'knight', 'archer'], TAKES = 'abcde', oneOf = l => l[Math.floor(Math.random() * l.length)];
+const fileFor = (k, i = me.sound[k], v = '') => (ARMS.includes(k) ? 'hit-' : '') + k + (i + 1) + v;
+function loadPicks() { for (const v of TAKES) { for (const k of ARMS) clip(fileFor(k, undefined, v)); clip('hit-fall' + v); } for (const n of ['count1', 'start1', 'sudden', 'field', 'melee']) clip(n); }
 async function play(name, { gain = 1, pan = 0, rate = 1, wait = 0 } = {}) {
   if (!ac || !me.sound.fxVol) return; const asked = ac.currentTime, b = await clip(name); if (!b || ac.currentTime - asked > 0.6 && wait >= 0) return;
   const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; v.gain.value = gain; s.connect(v); if (ac.createStereoPanner && pan) { const p = ac.createStereoPanner(); p.pan.value = pan; v.connect(p); p.connect(fxOut); } else v.connect(fxOut); s.start(ac.currentTime + Math.max(0, wait)); return s;
 }
 // One blow in battle. A whole squad strikes at once, so only a few are heard, each a little different, quieter when far from the view
 function blow(e) {
-  if (!ac || !me.sound.fxVol || !SOUNDS[e.type || 'archer']) return; const kind = e.type || 'archer', now = performance.now(), q = lastHit[kind] ||= []; while (q.length && now - q[0] > 260) q.shift(); if (q.length >= 3) return;
+  if (!ac) return; const away = Math.hypot(Math.max(0, Math.abs(e.x - cam.x) - vw / 2), Math.max(0, Math.abs(e.y - cam.y) - vh / 2)); heat += 1 / (1 + away / 250); if (!me.sound.fxVol || !SOUNDS[e.type || 'archer']) return; const kind = e.type || 'archer', now = performance.now(), q = lastHit[kind] ||= []; while (q.length && now - q[0] > 260) q.shift(); if (q.length >= 3) return;
   const dx = Math.max(0, Math.abs(e.x - cam.x) - vw / 2), dy = Math.max(0, Math.abs(e.y - cam.y) - vh / 2), far = Math.hypot(dx, dy); if (far > 700) return; q.push(now);
-  play(fileFor(kind, undefined, 'abc'[Math.floor(Math.random() * 3)]), { gain: (e.tower ? 0.3 : 0.62) * (1 - far / 700) ** 1.5 * (0.75 + Math.random() * 0.35), pan: Math.max(-0.8, Math.min(0.8, (e.x - cam.x) / (vw || 1) * 1.3)), rate: 0.93 + Math.random() * 0.14, wait: q.length > 1 ? 0.03 + Math.random() * 0.13 : 0 });
+  play(fileFor(kind, undefined, oneOf(TAKES)), { gain: (e.tower ? 0.3 : 0.62) * (1 - far / 700) ** 1.5 * (0.75 + Math.random() * 0.35), pan: Math.max(-0.8, Math.min(0.8, (e.x - cam.x) / (vw || 1) * 1.3)), rate: 0.93 + Math.random() * 0.14, wait: q.length > 1 ? 0.03 + Math.random() * 0.13 : 0 });
 }
-// Music plays in the menus and fades away as a battle opens
+function fell(e) { const now = performance.now(); if (now - (lastHit.fall ?? 0) < 420 || Math.hypot(Math.max(0, Math.abs(e.x - cam.x) - vw / 2), Math.max(0, Math.abs(e.y - cam.y) - vh / 2)) > 200) return; lastHit.fall = now; play('hit-fall' + oneOf(TAKES), { gain: 0.42, pan: Math.max(-0.8, Math.min(0.8, (e.x - cam.x) / (vw || 1) * 1.3)), rate: 0.92 + Math.random() * 0.16 }); }
+// A track that repeats without a gap. It starts silent; its volume is set through v
+function track(b, name, out) { const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = 0.12; s.loopEnd = 0.12 + LOOP[name]; v.gain.value = 0; s.connect(v); v.connect(out); s.start(0, 0.25); return { s, v, name }; }
+const fade = (q, to, slow = 0.5) => q.v.gain.setTargetAtTime(to, ac.currentTime, slow), quit = (q, slow = 0.35) => { q.v.gain.cancelScheduledValues(ac.currentTime); fade(q, 0, slow); q.s.stop(ac.currentTime + slow * 6); };
+// Music plays in the menus and fades away as a battle opens. trying: a battle track being tried out in Settings
+let trying = '';
 async function tuneFor() {
-  if (!ac) return; const name = g ? '' : fileFor('music'); if (name === wanted) return; wanted = name; if (name) for (const k in clips) if (k.startsWith('music') && k !== name) delete clips[k]; // one tune in memory at a time
-  if (tuneOn) { const { s, v } = tuneOn; tuneOn = null; v.gain.cancelScheduledValues(ac.currentTime); v.gain.setTargetAtTime(0, ac.currentTime, 0.35); s.stop(ac.currentTime + 2); }
-  if (!name) return; const i = me.sound.music, b = await clip(name); if (!b) { if (wanted === name) wanted = ''; return; } if (wanted !== name) return;
-  const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = 0.12; s.loopEnd = 0.12 + LOOP[i]; v.gain.value = 0; v.gain.setTargetAtTime(1, ac.currentTime, 0.5); s.connect(v); v.connect(musicOut); s.start(0, 0.25); tuneOn = { s, v };
+  if (!ac) return; if (!g) hush(); const name = g ? '' : trying || fileFor('music'); if (name === wanted) return; wanted = name; for (const k in clips) if (/^music|^battle/.test(k) && k !== name && !(g && k === fileFor('battle'))) delete clips[k]; // one tune in memory at a time
+  if (tuneOn) { quit(tuneOn); tuneOn = null; } if (!name) return; const b = await clip(name); if (!b) { if (wanted === name) wanted = ''; return; } if (wanted !== name) return;
+  tuneOn = track(b, name, musicOut); fade(tuneOn, 1);
+}
+// The battlefield: armies in the distance all the time, the press of the fight as loud as the fighting you can see, and music that starts with the horn. War drums join for sudden death
+let heat = 0, war = {}, moodAt = 0;
+function hush(slow = 0.4) { for (const k in war) if (war[k]?.s) quit(war[k], slow); war = {}; heat = 0; }
+function layer(k, name, out) { if (war[k] !== undefined) return war[k]; war[k] = null; const here = war; clip(name).then(b => { if (b && here === war) war[k] = track(b, name, out); }); return null; }
+function mood(dt) {
+  heat *= Math.exp(-dt / 1.6); if (!ac || performance.now() < moodAt) return; moodAt = performance.now() + 150; if (g.over) return;
+  const down = paused && g.t > 0 ? 0.25 : 1, late = isSudden(g), set = (k, name, out, to, slow) => { const q = layer(k, name, out); if (q) fade(q, to * down, slow); };
+  set('field', 'field', fxOut, 0.75, 0.6); set('melee', 'melee', fxOut, Math.min(1, heat / 26) ** 0.7 * 0.95, 0.35);
+  if (g.t > 0 && me.sound.battle < 3) set('tune', fileFor('battle'), musicOut, late ? 1.7 : 1.4, 0.5);
+  if (late) set('drums', 'sudden2', musicOut, me.sound.battle ? 0.95 : 0.6, 0.8);
 }
 let heard = null;
-async function sample(k) { heard?.stop?.(); heard = null; const n = ++sample.n, f = fileFor(k, undefined, k === 'count' || k === 'start' ? '' : 'a'); if (k === 'count') { for (let i = 0; i < 3 && n === sample.n; i++) { heard = await play(f, { wait: -1, rate: COUNT_RATE[i] }); await new Promise(r => setTimeout(r, 1000)); } } else heard = await play(f, { gain: k === 'start' ? 1 : 0.9, wait: -1 }); }
+async function sample(k) { heard?.stop?.(); heard = null; const n = ++sample.n, b = await play(fileFor(k, undefined, oneOf(TAKES)), { gain: 0.9, wait: -1 }); if (n === sample.n) heard = b; else b?.stop(); }
 sample.n = 0; const COUNT_RATE = [1, 1.06, 1.12];
 function drawOptions() {
   const vol = (k, t) => `<div class="vol"><label for="v-${k}"><span>${t}</span><span id="n-${k}"></span></label><button data-vol="${k}" data-d="-10" aria-label="${t} down">&minus;</button><input type="range" id="v-${k}" data-k="${k}" min="0" max="100" step="5"><button data-vol="${k}" data-d="10" aria-label="${t} up">+</button></div>`;
-  $('oBody').innerHTML = `<div class="card"><h2>Volume</h2>${vol('musicVol', 'Music')}${vol('fxVol', 'Battle sounds')}</div><div class="card"><h2>Choose the sounds</h2><p style="margin:0 0 12px">Tap one to hear it. The gold frame marks the one used in the game.</p>${Object.entries(SOUNDS).map(([k, [t, list]]) => `<div class="trio" role="group" aria-label="${t}"><b>${t}</b><div>${list.map((n, i) => `<button data-snd="${k}" data-i="${i}">${n}</button>`).join('')}</div></div>`).join('')}</div>`;
-  markOptions(); if (ac) for (const k of ['spear', 'knight', 'archer', 'count', 'start']) for (let i = 0; i < 3; i++) clip(fileFor(k, i, k === 'count' || k === 'start' ? '' : 'a'));
+  $('oBody').innerHTML = `<div class="card"><h2>Volume</h2>${vol('musicVol', 'Music')}${vol('fxVol', 'Battle sounds')}</div><div class="card"><h2>Choose the sounds</h2><p style="margin:0 0 12px">Tap one to hear it. The gold frame marks the one used in the game. Tap an attack more than once: each has five versions.</p>${Object.entries(SOUNDS).map(([k, [t, list]]) => `<div class="trio" role="group" aria-label="${t}"><b>${t}</b><div>${list.map((n, i) => `<button data-snd="${k}" data-i="${i}">${n}</button>`).join('')}</div></div>`).join('')}</div>`;
+  markOptions(); if (ac) for (const k of ARMS) for (let i = 0; i < 3; i++) for (const v of TAKES) clip(fileFor(k, i, v));
 }
 function markOptions() {
   for (const k of ['musicVol', 'fxVol']) { const v = me.sound[k], i = $('v-' + k); i.value = v; i.style.setProperty('--v', v + '%'); $('n-' + k).textContent = v ? v + '%' : 'Off'; }
@@ -1032,11 +1048,11 @@ $('oBody').addEventListener('change', e => { if (e.target.dataset?.k === 'fxVol'
 $('oBody').addEventListener('click', e => {
   const v = e.target.closest('[data-vol]'), b = e.target.closest('[data-snd]');
   if (v) { setVol(v.dataset.vol, me.sound[v.dataset.vol] + +v.dataset.d); if (v.dataset.vol === 'fxVol') sample('spear'); }
-  if (b) { const k = b.dataset.snd; me.sound[k] = +b.dataset.i; markOptions(); save(); wake(); if (k === 'music') { if (!me.sound.musicVol) setVol('musicVol', 60); tuneFor(); } else { if (!me.sound.fxVol) setVol('fxVol', 80); sample(k); loadPicks(); } }
+  if (b) { const k = b.dataset.snd; me.sound[k] = +b.dataset.i; markOptions(); save(); wake(); if (k === 'music' || k === 'battle') { if (!me.sound.musicVol) setVol('musicVol', 60); trying = k === 'battle' && me.sound.battle < 3 ? fileFor('battle') : ''; tuneFor(); } else { if (!me.sound.fxVol) setVol('fxVol', 80); sample(k); loadPicks(); } }
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 34'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 35'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
@@ -1246,7 +1262,7 @@ function start() {
   g = createGame({ civs: [cfg.civ, foe], heroes: [cfg.hero, foeHero], picks: [cfg.picks, [0, 1, 2, 3, 4, 5].map(rp)], seed: Math.floor(Math.random() * 1e9) });
   COL[0] = KINGDOM[cfg.civ]; COL[1] = KINGDOM[foe]; $('game').style.setProperty('--you', COL[0]); barKey = '';
   bot = createBot(1, cfg.bot, Math.floor(Math.random() * 1e9));
-  sel = [0]; forts = []; paused = false; acc = 0; fx = []; pings = []; shownOver = false; editing = null; alarm = 0; litter = []; glide.x = glide.y = 0; told = towerNews = false; cam = { x: F.w / 2, y: F.h - 420 };
+  sel = [0]; forts = []; paused = false; acc = 0; fx = []; pings = []; shownOver = false; editing = null; alarm = 0; litter = []; glide.x = glide.y = 0; told = towerNews = warned = false; cam = { x: F.w / 2, y: F.h - 420 };
   hints = [[0, 'Tap to attack. Double-tap to move without fighting.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.'], [21, 'The card is your hero. It turns face up when the ability is ready.'], [28, `The left site is easiest for you to defend. The right is the enemy's.`], [36, `Archers and spearmen can cut through the woods. ${unitName(cfg.civ, 'knight')} can't.`]];
   { const id = g.teams[0].hero.id; $('hero').className = 'wait'; $('hero').innerHTML = `<span class="card"><span class="fc up" style="background-image:url(units/hero-${id}.webp)"><b></b></span><span class="fc bk" style="background-image:url(units/back-${cfg.civ}.webp)"><b></b></span></span>`; $('hero').style.setProperty('--hc', HERO_COL[id]); }
   clearPending(); if (location.hash !== '#battle') location.hash = 'battle'; $('types').hidden = true; $('game').hidden = false; fit(); bar();
@@ -1266,8 +1282,8 @@ function enterBattle() {
 // Nobody moves until the count is done. It can't be skipped, and the match clock starts after it
 function countdown(n) {
   if (!g || g.over || !paused) return; const c = $('count'); clearTimeout(counting);
-  if (!n) { c.hidden = true; c.innerHTML = ''; paused = false; navigator.vibrate?.(60); play(fileFor('start')); return; }
-  play(fileFor('count'), { rate: COUNT_RATE[3 - n] });
+  if (!n) { c.hidden = true; c.innerHTML = ''; paused = false; navigator.vibrate?.(60); play('start1'); return; }
+  play('count1', { rate: COUNT_RATE[3 - n] });
   c.hidden = false; c.innerHTML = `<b class="${n === 2 ? 'red' : ''}"><i>${n}</i></b>`; plumb(c); counting = setTimeout(() => countdown(n - 1), 1000);
 }
 $('start').onclick = $('again').onclick = incipit;
@@ -1549,7 +1565,7 @@ for (const [n, x, y] of [['volley', 880, 1130], ['volley2', 1105, 1320], ['helme
   ['volley', 220, 1130], ['shield', 372, 1300], ['volley2', 330, 1080], ['helmet', 225, 1310], ['sword', 430, 1120], ['volley', 420, 1450], ['shield', 465, 1500], ['volley2', 180, 1590], ['arrowA', 560, 1650], ['volley', 520, 1590], ['shield', 480, 1830], ['sword', 520, 1870], ['volley', 330, 1880], ['volley2', 560, 2010], ['volley2', 1420, 1900], ['shield', 1370, 1880], ['helmet', 1330, 1650], ['arrowC', 1500, 1700], ['volley', 1380, 1610], ['volley', 1640, 1760], ['sword', 1690, 1720], ['volley2', 1720, 2010]])
   LYING.push({ n, x, y, team: 0 }, { n, x: 2000 - x, y: 2400 - y, team: 1 });
 // What the battle leaves behind: arrows that missed, and the arms of the fallen
-let litter = []; const LASTS = 45;
+let warned = false, litter = []; const LASTS = 45;
 function leave(e) {
   if (e.e === 'death') { if (Math.random() < 0.6) litter.push({ n: e.type === 'archer' ? (Math.random() < 0.5 ? 'helmet' : 'arrowB') : Math.random() < 0.6 ? 'shield-' + g.teams[e.team].civ : Math.random() < 0.6 ? 'sword' : 'helmet', x: e.x + Math.random() * 16 - 8, y: e.y + Math.random() * 12 - 6, t: g.t + 0.35 }); }
   else if (Math.random() < 0.3) {
@@ -1677,6 +1693,7 @@ function frame(now) {
       else if (e.e === 'hero') { const h = HEROES[g.teams[e.team].hero.id]; const ms = Math.max(3500, h.duration * 1000); if (!e.team) say(`${h.name}! ${h.text}.`, ms); else if (g.soldiers.some(u => u.team && u.seen)) say(`Enemy hero: ${h.name}. ${{ charles: 'Their troops take 50% less damage.', joan: 'Their troops on the field heal 100 health.', edward: 'Their longbowmen hit harder and back up faster.', bruce: 'Their fallen squads return 10 seconds sooner.' }[g.teams[e.team].hero.id]}`, ms); }
       else if (e.e === 'lost' && e.team === 0) say(`You lost the ${g.zones[e.zone].name.toLowerCase()} site.`);
       if ((e.e === 'shot' || e.e === 'hit') && canSee(g, 0, e)) blow(e);
+      if (e.e === 'death' && canSee(g, 0, e)) fell(e);
       if ((e.e === 'shot' || e.e === 'death') && canSee(g, 0, e)) {
         const f = e.tower && forts.find(q => q.at.x === e.x && q.at.y === e.y);
         if (f && f.kind !== undefined) { const S = FORT[f.kind], n = Math.max(1, Math.min(S.men.length, f.men)), [mx, my] = S.men[f.turn = ((f.turn ?? -1) + 1) % n]; f.shot = g.t; f.look = Math.atan2(e.ty - e.y, e.tx - e.x); fx.push({ ...e, x: e.x + mx, y: e.y - S.top + my - 14 }); } // arrows leave from the archers on top
@@ -1686,8 +1703,9 @@ function frame(now) {
     }
     g.events = [];
   }
-  drift(dt); draw(now); if (now > tickAt) { tickAt = now + 150; bar(); heroButton(); status(); }
-  if (g.over && !shownOver) finish();
+  if (isSudden(g) && !g.over && !warned) { warned = true; play('sudden', { gain: 1.1 }); navigator.vibrate?.([80, 60, 160]); say(`Sudden death! The base towers are down. The battle ends at ${mmss(RULES.timeLimit)}.`, 5000); }
+  mood(dt); drift(dt); draw(now); if (now > tickAt) { tickAt = now + 150; bar(); heroButton(); status(); }
+  if (g.over && !shownOver) { hush(0.7); finish(); }
 }
 for (const h of document.querySelectorAll('.bar h1,#eNew,#pause h1')) if (h.textContent) titled(h, h.textContent);
 {

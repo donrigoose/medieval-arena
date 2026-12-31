@@ -109,4 +109,4 @@ def hearth(): # 4. evening by the fire: a lone lute, two voices, unhurried
             for j,q in enumerate([0,2,1,3,2,3,1,2] if k else [0,None,2,None,1,3,2,None]):
                 if q is not None:S.add('lute',t0+(i*4+j/2)*u+R.normal(0,.009),lute(f[q]),(1 if j==0 else .55)*R.uniform(.88,1))
     S.done('music4',{'mel':(.12,.85),'pipe':(.3,.35),'lute':(-.2,.6)},.38,2.0,.1)
-hall();garden();market();hearth()
+if __name__=="__main__":hall();garden();market();hearth()
