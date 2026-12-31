@@ -82,3 +82,24 @@
   // braziers at the head of the stairs
   for(double s:{-1.,1.}){C(V(s*25,-13,T0),V(s*25,-13,T0+5),2,3.2,STONE,W);Sp(V(s*25,-13,T0+5.4),V(2.6,2.6,1.2),ASH,V(.5,.16,.05));}
  }
+ if(n=="ming"){ // Shanhai Pass: the gate fort where the Great Wall meets the sea
+  V W(.56,.54,.50),Q(.68,.655,.60),pl(.86,.80,.68),rd(.48,.055,.035),tl(.27,.31,.28),tl2(.20,.24,.21),yl(.86,.55,.06);double H=30;
+  // the wall runs into the fort from both sides
+  for(double s:{-1.,1.}){FR(V(s*44,6,0),V(11,10,22),.98,.86,BRICK,W*.95);merl(V(s*36,-2.6,22),V(s*54,-2.6,22),3,1.1,Q,4);merl(V(s*36,14.6,22),V(s*54,14.6,22),3,1.1,Q,4);}
+  FR(V(0,0,0),V(42,33,H),.93,.90,BRICK,W);B(V(0,0,H),V(39.6,30.3,1.1),0,0,STONE,Q);BX(V(0,0,H+.6),V(37.6,28.4,.5),STONE,V(.56,.50,.41));
+  for(double s:{-1.,1.}){BX(V(0,s*29.4,H+.5),V(39,1.1,1.5),BRICK,Q);BX(V(s*38.4,0,H+.5),V(1.1,29.4,1.5),BRICK,Q);merl(V(-39,s*29.4,H+3.4),V(39,s*29.4,H+3.4),11,1.1,Q,4.6);merl(V(s*38.4,-26,H+3.4),V(s*38.4,26,H+3.4),7,1.1,Q,4.6);}
+  // gate
+  B(V(0,-32.6,8.5),V(7,2.2,8.5),0,0,HIDE,dark);C(V(0,-34.7,16),V(0,-29,16),7,7,HIDE,dark);arch(0,-32.4,16,8.2,Q*1.08);for(double s:{-1.,1.}){B(V(s*3.4,-34.0,8),V(3.2,.6,8),0,0,WOOD,V(.42,.06,.035));for(int i=0;i<3;i++)for(int j=0;j<4;j++)Sp(V(s*(1.6+i*1.8),-34.8,3+j*3.6),V(.5,.45,.5),GOLD,gild);C(V(s*13.5,-34.6,21.5),V(s*13.5,-33.6,24.5),.3,.3,ROPE,RP);Sp(V(s*13.5,-35.2,19),V(2.4,2.4,2.8),CLOTH,V(.72,.07,.04));C(V(s*13.5,-35.2,16.2),V(s*13.5,-35.2,13.6),.6,.9,CLOTH,yl);}
+  B(V(0,-31.2,26.2),V(9.5,.6,2.6),0,-0,WOOD,V(.09,.05,.04));B(V(0,-31.6,26.2),V(8.6,.5,1.8),0,0,GOLD,gild*.8);
+  // gate tower: two storeys under sweeping tiled roofs
+  double y=6,z=H+1;
+  auto roof=[&](double zz,double w,double d,double h,double sx,double sy){FR(V(0,y,zz),V(w,d,h),sx,sy,SLATE,tl);B(V(0,y,zz),V(w,d,.55),0,0,WOOD,rd*.8);for(double a:{-1.,1.})for(double b:{-1.,1.}){V e(a*w,y+b*d,zz+.4),m(a*w*(sx*.5+.5),y+b*d*(sy*.5+.5),zz+h*.5),t(a*w*sx,y+b*d*sy,zz+h);C(t,m,1.0,1.0,SLATE,tl2);C(m,e,1.0,1.1,SLATE,tl2);C(e,e+V(a*2.6,b*2.2,2.8),1.1,.35,SLATE,tl2);}};
+  BX(V(0,y,z),V(27,14,1),STONE,Q);BX(V(0,y,z+1),V(23,10.5,7),PLASTER,pl);for(int i=0;i<7;i++){double x=-25.5+i*8.5;C(V(x,y-13.2,z+1),V(x,y-13.2,z+15.4),1.05,1.0,CLOTH,rd);}for(double s:{-1.,1.})for(int i=0;i<3;i++)C(V(s*25.5,y-4+i*8.6,z+1),V(s*25.5,y-4+i*8.6,z+15.4),1.05,1.0,CLOTH,rd);
+  B(V(0,y-13.2,z+14.6),V(26.4,.8,1.1),0,0,CLOTH,V(.05,.25,.24));for(int i=0;i<6;i++){double x=-21.2+i*8.5;B(V(x,y-10.8,z+7.2),V(3,.4,5.4),0,0,WOOD,rd);B(V(x,y-11.1,z+9),V(2.3,.3,2.9),0,0,HIDE,V(.12,.08,.05));}
+  roof(z+15.4,33,19.5,6.5,.72,.56);
+  double z2=z+21.4;BX(V(0,y,z2-1),V(21,8.6,6.6),PLASTER,pl);for(int i=0;i<6;i++){double x=-21.5+i*8.6;C(V(x,y-10,z2-1),V(x,y-10,z2+12.4),.95,.9,CLOTH,rd);}B(V(0,y-10,z2+11.6),V(22.3,.7,1),0,0,CLOTH,V(.05,.25,.24));C(V(-21.5,y-10,z2+2.8),V(21.5,y-10,z2+2.8),.5,.5,CLOTH,rd);for(int i=0;i<5;i++)if(i!=2){double x=-17.2+i*8.6;B(V(x,y-8.9,z2+6),V(2.8,.4,4),0,0,WOOD,rd);}
+  B(V(0,y-9.6,z2+7),V(4.4,.6,3),0,0,WOOD,V(.09,.05,.04));B(V(0,y-10.0,z2+7),V(3.7,.5,2.3),0,0,GOLD,gild*.85);
+  roof(z2+12.4,28.5,16,6,.78,.50);GB(V(0,y,z2+17.8),8.6,22,8,M_PI/2,SLATE,tl);C(V(-22,y,z2+26),V(22,y,z2+26),1.25,1.25,SLATE,tl2);for(double s:{-1.,1.}){C(V(s*21.5,y,z2+25.8),V(s*23.6,y,z2+29.8),1.6,.7,SLATE,tl2);C(V(s*23.6,y,z2+29.8),V(s*21.4,y,z2+31.4),.8,.35,SLATE,tl2);for(double b:{-1.,1.})C(V(s*22,y,z2+25.8),V(s*22,y+b*8,z2+18),.9,.9,SLATE,tl2);}
+  // yellow banners on the front corners
+  for(double s:{-1.,1.}){C(V(s*30,-28,H),V(s*30,-28,H+19),.5,.4,WOOD,LOG);B(V(s*30+2.2,-28.2,H+12.5),V(2.2,.25,5.6),0,0,CLOTH,yl);}
+ }

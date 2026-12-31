@@ -4,7 +4,7 @@ from PIL import Image
 here=os.path.dirname(os.path.abspath(__file__));out=here+'/../../medieval-arena-app/units/'
 subprocess.run(['g++','-O3','-march=native','-ffast-math','-fopenmp',here+'/landmarks.cpp','-o','landmarks'],check=True,stderr=subprocess.DEVNULL)
 only=sys.argv[1:]
-for k in('french','english','scottish','aztec'):
+for k in('french','english','scottish','aztec','ming'):
   for dm in(0,1,2): # whole, tower at half strength, tower off. 4.4 pixels to a unit. The picture runs from -75 to 130 across and from -115 to 75 down
     if only and f'{k}{dm}' not in only and k not in only: continue
     subprocess.run(['./landmarks',k,'-75','-115','130','75','4.4','3',str(dm)],check=True)

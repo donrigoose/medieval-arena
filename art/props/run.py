@@ -2,7 +2,7 @@ import subprocess,numpy as np,json,struct,sys
 from PIL import Image
 D={'palisade':(-46,-42,70,34),'palisade2':(-46,-44,70,34),'stakes':(-40,-32,60,26),'torch':(-10,-36,40,24),'brazier':(-12,-24,30,18),'arrowA':(-14,-20,18,12),'arrowB':(-6,-20,26,12),'arrowC':(-8,-24,20,10),'arrowD':(-10,-14,18,14),'volley':(-36,-34,40,24),'volley2':(-30,-32,46,22),'tent':(-32,-34,58,34),'sword':(-12,-24,22,12),'helmet':(-9,-10,16,11),'barrel':(-10,-18,36,20),'cart':(-32,-28,52,28),'fire':(-15,-15,20,16),'catapult':(-44,-36,56,28),'stones':(-14,-18,24,14)}
 for c in('french','english','scottish'):D['shield-'+c]=(-12,-10,16,11);D['tent-'+c]=(-44,-60,90,52)
-D['shield-aztec']=(-13,-13,18,16);D['tent-aztec']=(-44,-62,90,52)
+D['shield-ming']=(-12,-12,16,14);D['tent-ming']=D['tent-french'];D['shield-aztec']=(-13,-13,18,16);D['tent-aztec']=(-44,-62,90,52)
 im={}
 for n,b in D.items():
     subprocess.run(['./props',n,*map(str,b)],check=True);d=open(n+'.rgba','rb').read();w,h=struct.unpack('ii',d[:8]);im[n]=Image.frombytes('RGBA',(w,h),d[8:])
