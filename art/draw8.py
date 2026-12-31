@@ -52,9 +52,6 @@ def volley(): # cannonballs crossing the sky from left to right, each trailing a
         for q,l in((-.62,2.6),(.05,3.7),(.68,2.4)): a,b=x-u*r*1.25-v*r*q,y-v*r*1.25+u*r*q;c,d=a-u*r*l,b-v*r*l;o+=P(f'M{a:.0f} {b:.0f}Q{(a+c)/2:.0f} {(b+d)/2-r*.12*l:.0f} {c:.0f} {d+r*.14*l:.0f}','none',INK,max(2.6,r*.26))
         o+=f'<circle cx="{x}" cy="{y}" r="{r}" fill="#2b2b30" stroke="{INK}" stroke-width="4"/>'+P(f'M{x-r*.45:.1f} {y-r*.1:.1f}Q{x-r*.35:.1f} {y-r*.5:.1f} {x+r*.1:.1f} {y-r*.52:.1f}','none','#a9adb6',max(2.4,r*.2))
     return o
-def idle(x,y): # a hand at rest on the wall, fingers over the edge, thumb outward
-    f=''.join(f'<rect x="{a}" y="{34-h}" width="17" height="{42+h}" rx="8.500" fill="url(#tan)" stroke="{INK}" stroke-width="4.500"/>' for a,h in((-32,0),(-16,0),(0,0),(16,4)))
-    return f'<g transform="translate({x} {y})">'+P('M27 8C46 14 54 34 48 56C44 66 33 62 32 50L26 40Z','url(#tan)',INK,4.500)+f+P('M-28 -4C-35 14 -36 30 -33 46Q0 58 33 44C35 26 32 10 28 -4Z','url(#tan)',INK,5)+P('M-30 44Q0 56 30 42','none','#e2b47e',8)+P('M-16 32V46M0 34V48M17 32V45','none','#a06c3c',3.400)+P('M-38 -26H38V-2H-38Z','url(#metal)')+'</g>'
 def yuan(): # on the wall of Ningyuan, a volley from his guns passing overhead
     o=IV+'<rect x="50" y="50" width="500" height="800" fill="url(#gold)"/><rect x="50" y="50" width="500" height="800" fill="url(#diaper)"/>'
     # a gate tower and the wall
@@ -76,8 +73,8 @@ def yuan(): # on the wall of Ningyuan, a volley from his guns passing overhead
     o+=face(300,404,1.2,moustache(84,5)+P('M-13 53Q1 58 16 52','none','#7a2119',3)+hel,flap)
     # red signal flag raised, hand on the sword
     o+=P('M128 840V150','none',INK,20)+P('M128 840V150','none','#8a5a2b',11)+P('M134 172H262L228 214L262 256H134Z',R)+P('M146 186H232M146 242H232','none',Y,6)+f'<circle cx="172" cy="214" r="15" fill="url(#metal)" stroke="{INK}" stroke-width="4"/>'+P('M128 150L118 126L128 104L138 126Z','url(#metal)')
-    o+=P('M96 650C80 690 82 730 92 752H166L172 676Z','#7c1a15')+P('M88 726H168V750H88Z','url(#metal)')+fist(128,762,1,1,'url(#tan)')+P('M504 650C520 690 518 730 508 752H434L428 676Z','#7c1a15')
-    o+=P('M50 806H550V850H50Z','#b5a78c')+P('M50 806H550V818H50Z','#d8ccb0')+''.join(P(f'M{x} 818V850','none','#7c6f58',4) for x in range(90,550,62))+idle(470,752)
+    o+=P('M96 650C80 690 82 730 92 752H166L172 676Z','#7c1a15')+P('M88 726H168V750H88Z','url(#metal)')+fist(128,762,1,1,'url(#tan)')+P('M504 650C520 690 518 730 508 752H434L428 676Z','#7c1a15')+P('M512 726H432V750H512Z','url(#metal)')+fist(472,762,1,-1,'url(#tan)')
+    o+=P('M50 806H550V850H50Z','#b5a78c')+P('M50 806H550V818H50Z','#d8ccb0')+''.join(P(f'M{x} 818V850','none','#7c6f58',4) for x in range(90,550,62))
     return o+aframe('#1f4a97','#b02a22')
 def qin(): # the woman general of Shizhu: white cloak, and the white ash spear with a hook and a ring
     o=IV+'<rect x="50" y="50" width="500" height="800" fill="url(#gold)"/><rect x="50" y="50" width="500" height="800" fill="url(#diaper)"/>'
