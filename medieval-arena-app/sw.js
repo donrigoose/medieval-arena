@@ -1,6 +1,6 @@
 // Made by art/tools/build_sw.py. Do not edit by hand.
 // The whole game is kept on the phone and opens from there at once. A new version downloads in the background, only the files that changed.
-const VERSION = 'Version 47', FILES = {
+const VERSION = 'Version 48', FILES = {
  "battlefield.webp": "eb54ad66d76ce42a0aae",
  "book-192.png": "c0486a13b8f4bd6a3100",
  "book-512.png": "7ff52a6e05f90d9d381e",
@@ -10,7 +10,7 @@ const VERSION = 'Version 47', FILES = {
  "fonts/sans-500.woff2": "11b7c3f477fac7d8bccb",
  "fonts/sans-700.woff2": "c5d2dd2060e0de5ad849",
  "fonts/sans-800.woff2": "33d7b4b14c24dc44e833",
- "index.html": "2a633deb75e49d914447",
+ "index.html": "90db5fc82c077653b678",
  "manifest.webmanifest": "d0bb0ed69e2376cb9cef",
  "sounds/battle3.mp3": "ebe19248256dfce9f1b9",
  "sounds/count1.mp3": "636c96d2e9b87eb98e5b",
@@ -72,7 +72,7 @@ const VERSION = 'Version 47', FILES = {
  "units/hero-edward.webp": "e122d086162e1c449e0a",
  "units/hero-guesclin.webp": "0c1fc7080185a7847577",
  "units/hero-joan.webp": "f1c870691cfdfdb95cb9",
- "units/hero-prince.webp": "73ffc2c34204d84afe31",
+ "units/hero-prince.webp": "f83005470a6f4c8f952f",
  "units/hero-william.webp": "8bf09703b4851b7625f8",
  "units/icons.webp": "865d7e998f6f48f0dcc1",
  "units/init-agnes.webp": "682debcda13f48e9dc4d",
