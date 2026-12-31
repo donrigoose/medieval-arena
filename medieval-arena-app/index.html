@@ -80,6 +80,7 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 <main id="game" hidden>
  <div id="stage"><canvas id="cv" aria-label="Battlefield"></canvas><canvas id="mini" aria-label="Map"></canvas>
   <div id="timebox"><button id="clock" aria-label="Pause">0:00</button><button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div><div id="count" aria-live="assertive" hidden></div><div id="msg" aria-live="polite"></div>
+  <div id="veil"></div><div id="coach" hidden><div class="top"><b id="cName"></b><button id="cPause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div><div id="cBar"><i></i></div><div id="cText" aria-live="polite"></div><button id="cNext" class="go">Continue</button></div>
   <button id="hero"></button>
   <div id="types" role="group" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg><div id="typeRow"></div></div>
  </div>
@@ -147,6 +148,19 @@ h1{color:var(--ink)}.sheet h1{font-size:clamp(29px,8.4vw,40px)}#result h1{font-s
 .vol input{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;padding:0;border:0!important;box-shadow:none!important;background:none!important;touch-action:pan-y}.vol input::-webkit-slider-runnable-track{height:10px;border-radius:5px;border:1.5px solid #4a2c12;background:linear-gradient(90deg,#1f4a97 var(--v),#d9c69a var(--v))}.vol input::-moz-range-track{height:10px;border-radius:5px;border:1.5px solid #4a2c12;background:linear-gradient(90deg,#1f4a97 var(--v),#d9c69a var(--v))}
 .vol input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;border:2.5px solid #4a2c12;background:radial-gradient(circle at 35% 30%,#ffe08a,#c9922a)}.vol input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;border:2.5px solid #4a2c12;background:radial-gradient(circle at 35% 30%,#ffe08a,#c9922a)}
 .trio{margin:0 0 14px}.trio b{display:block;margin-bottom:5px;font-size:18px}.trio div{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:7px}.trio button{min-height:54px;padding:6px 5px;font-size:16px;line-height:1.15}.trio button.on{outline:3px solid #d9a532;outline-offset:-4px;background:#1f4a97;color:#fff3d6}.trio button.now{filter:brightness(1.25)}
+/* Training: the teacher's note, and gold light on whatever to press next */
+#coach{position:absolute;z-index:3;left:8px;right:calc(var(--mini,92px) + 18px);top:calc(env(safe-area-inset-top,0px) + 8px);max-width:560px;padding:8px 11px 10px;color:var(--ink);font:500 17px/1.24 var(--serif);background:linear-gradient(90deg,#4a2a0c2e,#4a2a0c00 24px),url(units/parchment.webp) 0 0/420px,#efe1c0;border:1.5px solid #8d6c37;border-radius:4px;box-shadow:0 0 0 1.5px #23160f,0 4px 14px #0009}
+#coach .top{display:flex;justify-content:space-between;align-items:center;gap:8px}#cName{font:700 23px/1.05 var(--black);color:var(--rub)}#cPause{min-height:0;width:38px;height:34px;padding:0;margin:-3px -5px 0 0;border:0;background:none}#cPause svg{width:22px;height:22px;stroke:var(--mute);stroke-width:3.4;stroke-linecap:round;display:block;margin:auto}
+#cBar{height:5px;margin:4px 0 7px;border-radius:3px;background:#b3935a66;overflow:hidden}#cBar i{display:block;height:100%;background:#1f4a97;transition:width .5s}
+#cText p{margin:0}#cText p+p{margin-top:6px}#cText .do{font-weight:700}#cText .do::before{content:"\25B6\00A0";font-size:.72em;color:var(--rub);vertical-align:.12em}#cText .bad{color:#9c1f14;font-weight:700}#cText .good{color:#24612f;font:700 23px/1.2 var(--black)}
+#coach .go{width:100%;min-height:46px;margin-top:9px;font-size:23px}
+.tri{display:flex;align-items:center;justify-content:center;gap:5px;margin:2px 0 5px}.tri i.pt{flex:none;width:42px;height:42px;border-radius:6px;background-color:#3a4632}.tri svg{flex:none;width:17px;height:17px;fill:#9c1f14}.kb{display:grid;grid-template-columns:39px 1fr;gap:5px 10px;align-items:center;margin-top:5px;line-height:1.12;font-size:16px}.kb img{width:39px;height:26px;border-radius:3px;box-shadow:0 0 0 1px #0005;display:block}
+#game.drill #timebox{display:none}#game.drill #msg{top:auto;bottom:10px;right:98px;z-index:2}#game.nohero #hero{visibility:hidden}
+#bar[data-look~="0"] button[data-k="0"],#bar[data-look~="1"] button[data-k="1"],#bar[data-look~="2"] button[data-k="2"],#bar[data-look~="3"] button[data-k="3"],#bar[data-look~="4"] button[data-k="4"],#bar[data-look~="5"] button[data-k="5"],#bar[data-look~="all"] button[data-k="all"],#game.herolook #hero{animation:lookhere 1s ease-in-out infinite;z-index:2}@keyframes lookhere{0%,100%{box-shadow:0 0 0 3px #ffd75e,0 0 12px 3px #ffd75e88}50%{box-shadow:0 0 0 6px #ffd75e,0 0 24px 9px #ffd75e}}#game.herolook #hero{border-radius:8px}
+#bar[data-look]{overflow:visible}@media(prefers-reduced-motion:reduce){#bar[data-look~="0"] button[data-k="0"],#bar[data-look~="1"] button[data-k="1"],#bar[data-look~="2"] button[data-k="2"],#bar[data-look~="3"] button[data-k="3"],#bar[data-look~="4"] button[data-k="4"],#bar[data-look~="5"] button[data-k="5"],#bar[data-look~="all"] button[data-k="all"],#game.herolook #hero{box-shadow:0 0 0 5px #ffd75e}}
+#veil{position:absolute;inset:0;z-index:1;background:#120d08;opacity:0;pointer-events:none;transition:opacity .35s}#veil.on{opacity:1}
+#award{justify-items:center;text-align:center}#award h1{color:var(--rub);font-size:clamp(44px,12vw,66px)}#award #wText{font-size:20px;line-height:1.3}#award .go,#tutorial .go{width:100%}#wPic svg{width:min(46vw,30vh,210px);display:block;filter:drop-shadow(0 6px 8px #0007)}#wPic{animation:glow2 2.6s ease-in-out infinite;border-radius:50%}@keyframes glow2{50%{filter:drop-shadow(0 0 16px #e9b93c)}}#wGo{margin-top:4px}
+@media(max-height:430px){#coach{right:auto;width:min(40vw,330px);max-height:calc(100% - 14px);overflow-y:auto;scrollbar-width:none;font-size:15.5px;line-height:1.16;padding:5px 10px 7px}#cName{font-size:19px}#cBar{margin:2px 0 4px}#coach .go{min-height:40px;margin-top:5px;font-size:20px}.tri i.pt{width:34px;height:34px}#award{grid-template-columns:auto minmax(0,420px);column-gap:30px;gap:8px 30px;align-items:center}#award h1{font-size:44px}#wPic{grid-area:1/1/4/2}#wPic svg{width:130px}#award #wText{font-size:17px}}
 .cap i,.init2 i,#count i{display:block;font-style:normal}
 .tale2{font-size:clamp(20px,5.4vw,25px);line-height:1.32}.tale2 .cap{float:left;width:3.5em;height:3.5em;font-size:1.25em;margin:4px 10px 2px 0}.tale2 .cap i{font:700 2.5em/1 var(--black)}.tale2 .rub{font-size:1.4em}
 button{border-color:#8d6c37;background:#fbf2d8;border-radius:5px}button[aria-pressed=true]{background:#7e261b;border-color:#4e130c;color:#fff3d6}
@@ -208,8 +222,10 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 38</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 39</p></div>
 </section>
+<section id="tutorial" class="sheet" hidden><h1 id="uTitle"></h1><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
+<section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
 <section id="options" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Settings</h1></div><div id="oBody"></div>
 </section>
@@ -218,7 +234,7 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
 </section>
 <section id="edit" class="sheet page" hidden>
  <div class="bar" id="eBar"><button class="back" data-go="profile" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Edit profile</h1></div>
- <h1 id="eNew">Create your profile</h1>
+ <h1 id="eNew">Your coat of arms</h1>
  <div id="eTop"><div id="ePic"></div><div><label for="eName"><b>Name</b></label><input id="eName" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button id="eRandom">Random coat of arms</button></div></div>
  <div id="eRows"></div><button class="go" id="eSave">Save</button>
 </section>
@@ -402,7 +418,7 @@ function seenCenter(g, s) {
   for (const u of g.soldiers) if (u.seen && u.team === s.team && u.k === s.k) { x += u.x; y += u.y; n++; }
   return n ? { x: x / n, y: y / n, n } : null;
 }
-const isSudden = g => g.t >= RULES.suddenDeath;
+const isSudden = g => !g.drill && g.t >= RULES.suddenDeath; // drill: a training field, with no clock and no base towers
 
 function center(g, s) {
   let x = 0, y = 0, n = 0;
@@ -410,7 +426,7 @@ function center(g, s) {
   return n ? { x: x / n, y: y / n, n } : null;
 }
 // Base towers stay at full strength for the first 2:00, whoever holds the sites
-const towerStrength = (g, team) => isSudden(g) ? 0 : g.t < RULES.baseTowerSafeUntil ? 1 : RULES.baseTowerBySites[zonesOf(g, 1 - team).length];
+const towerStrength = (g, team) => isSudden(g) || g.drill ? 0 : g.t < RULES.baseTowerSafeUntil ? 1 : RULES.baseTowerBySites[zonesOf(g, 1 - team).length];
 // A respawn site is contested when enemies on it outnumber a third of your troops there
 function siteContested(g, team, z) { const n = popIn(g, z, RULES.zoneRadius); return n[1 - team] > n[team] / 3; }
 // Squads respawn at the chosen site. If it is lost or contested, they respawn at the base.
@@ -753,7 +769,7 @@ function step(g, dt = 0.05) {
       }
     }
   }
-  if (g.t >= RULES.timeLimit) {
+  if (g.t >= RULES.timeLimit && !g.drill) {
     const z = [0, 1].map(i => zonesOf(g, i).length), k = g.teams.map(T => T.killed * 1);
     if (z[0] !== z[1]) end(g, z[0] > z[1] ? 0 : 1, 'zones');
     else if (Math.abs(g.teams[0].base.hp - g.teams[1].base.hp) >= 1) end(g, g.teams[0].base.hp > g.teams[1].base.hp ? 0 : 1, 'health');
@@ -923,8 +939,8 @@ $('setup').addEventListener('click', e => {
   const d = e.target.closest('button')?.dataset; if (!d?.t) return;
   cfg.picks[+d.pick] = d.t; drawSetup();
 });
-const PAGES = ['options', 'home', 'profile', 'edit', 'friends', 'shop', 'kingdoms', 'setup', 'chronicle'], ALL = [...PAGES, 'incipit', 'pause', 'result'];
-const DEPTH = { home: 0, options: 1, profile: 1, friends: 1, shop: 1, setup: 1, edit: 2, kingdoms: 2, chronicle: 2, pause: 2.5, result: 2.5, incipit: 3 }; // how far into the book each page is
+const PAGES = ['tutorial', 'options', 'home', 'profile', 'edit', 'friends', 'shop', 'kingdoms', 'setup', 'chronicle'], ALL = [...PAGES, 'incipit', 'pause', 'result', 'award'];
+const DEPTH = { tutorial: 1, award: 2.5, home: 0, options: 1, profile: 1, friends: 1, shop: 1, setup: 1, edit: 2, kingdoms: 2, chronicle: 2, pause: 2.5, result: 2.5, incipit: 3 }; // how far into the book each page is
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Turn a whole page around the spine. `top` is the page that moves: the old one going forward, the new one coming back
 let leafing = null;
@@ -958,13 +974,13 @@ function plumb(el = document) {
 }
 const titled = (el, t) => { el.innerHTML = `<span class="cap"><i>${t[0]}</i></span>${esc(t.slice(1))}`; plumb(el); };
 document.fonts?.ready.then(() => plumb()); addEventListener('load', () => plumb());
-function openPage(id) { g = null; $('game').hidden = true; sample.n++; trying = ''; tuneFor(); ({ home: drawHome, options: drawOptions, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, chronicle: drawChronicle, setup: () => { looking = cfg.civ; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
+function openPage(id) { g = null; endLesson(); $('game').hidden = true; sample.n++; trying = ''; tuneFor(); ({ tutorial: drawTutorial, home: drawHome, options: drawOptions, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, chronicle: drawChronicle, setup: () => { looking = cfg.civ; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
 const pageName = () => { const h = location.hash.slice(1); return h === 'army' ? 'setup' : h === 'battle' || PAGES.includes(h) ? h : 'home'; };
 const go = id => { const h = id === 'setup' ? 'army' : id; if (location.hash.slice(1) === h) route_(); else location.hash = h; };
 function route_() {
   const id = pageName();
   if (id === 'battle') { if (!g) go('home'); return; }
-  clearTimeout(opening); clearTimeout(counting); if (!me.name && id !== 'edit') return go('edit'); // first time: make a profile
+  clearTimeout(opening); clearTimeout(counting); { const first = me.trained ? 'edit' : 'tutorial'; if (!me.name && id !== first && !(g && !g.over)) return go(first); } // first time: the training, then a name and coat of arms
   if (g && !g.over) { location.hash = 'battle'; if (!paused) $('clock').click(); return; } // back during a match pauses it
   openPage(id);
 }
@@ -974,8 +990,8 @@ $('play').onclick = () => go('setup');
 $('pvp').onclick = () => { $('homeNote').textContent = "Player matches aren't ready yet. Try an AI match."; };
 
 // Your profile and match results, kept on this phone. Rating will only exist for matches between players.
-const KEY = 'arena.profile'; let me = { games: [], friends: [], name: '', coat: null, heroes: {}, sound: null };
-try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'object') { if (Array.isArray(p.games)) me.games = p.games; if (Array.isArray(p.friends)) me.friends = p.friends.filter(f => f && f.name && f.coat); if (typeof p.name === 'string') me.name = p.name; if (p.coat) me.coat = p.coat; if (p.heroes && typeof p.heroes === 'object') me.heroes = p.heroes; if (p.sound && typeof p.sound === 'object') me.sound = p.sound; } } catch {}
+const KEY = 'arena.profile'; let me = { games: [], friends: [], name: '', coat: null, heroes: {}, sound: null, trained: false };
+try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'object') { if (Array.isArray(p.games)) me.games = p.games; if (Array.isArray(p.friends)) me.friends = p.friends.filter(f => f && f.name && f.coat); if (typeof p.name === 'string') me.name = p.name; if (p.coat) me.coat = p.coat; if (p.heroes && typeof p.heroes === 'object') me.heroes = p.heroes; if (p.sound && typeof p.sound === 'object') me.sound = p.sound; me.trained = !!(p.trained || p.name); } } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 // Sound. The battle is made from public-domain recordings (art/sound/CREDITS.md). SOUNDS lists the choices still open
 const SOUNDS = {
@@ -1028,7 +1044,7 @@ function mood(dt) {
   heat *= Math.exp(-dt / 1.6); if (!ac || performance.now() < moodAt) return; moodAt = performance.now() + 150; if (g.over) return;
   const down = paused && g.t > 0 ? 0.25 : 1, late = isSudden(g), set = (k, name, out, to, slow) => { const q = layer(k, name, out); if (q) fade(q, to * down, slow); };
   set('field', 'field', fxOut, 0.75, 0.6); set('melee', 'melee', fxOut, Math.min(1, heat / 26) ** 0.7 * 0.95, 0.35);
-  if (g.t > 0 && me.sound.battle < 3) set('tune', fileFor('battle'), musicOut, late ? 1.7 : 1.4, 0.5);
+  if (g.t > 0 && me.sound.battle < 3) set('tune', fileFor('battle'), musicOut, lesson ? 0.55 : late ? 1.7 : 1.4, 0.5);
   if (late) set('drums', 'sudden2', musicOut, me.sound.battle ? 0.95 : 0.6, 0.8);
 }
 let heard = null;
@@ -1043,7 +1059,7 @@ function endQuiet() { const s = ending?.s; ending = null; if (s && ac) quit({ s,
 sample.n = 0; const COUNT_RATE = [1, 1.06, 1.12];
 function drawOptions() {
   const vol = (k, t) => `<div class="vol"><label for="v-${k}"><span>${t}</span><span id="n-${k}"></span></label><button data-vol="${k}" data-d="-10" aria-label="${t} down">&minus;</button><input type="range" id="v-${k}" data-k="${k}" min="0" max="100" step="5"><button data-vol="${k}" data-d="10" aria-label="${t} up">+</button></div>`;
-  $('oBody').innerHTML = `<div class="card"><h2>Volume</h2>${vol('musicVol', 'Music')}${vol('fxVol', 'Battle sounds')}</div><div class="card"><h2>Choose the sounds</h2><p style="margin:0 0 12px">Tap one to hear it. The gold frame marks the one used in the game. Tap an attack more than once: each has five versions.</p>${Object.entries(SOUNDS).map(([k, [t, list]]) => `<div class="trio" role="group" aria-label="${t}"><b>${t}</b><div>${list.map((n, i) => `<button data-snd="${k}" data-i="${i}">${n}</button>`).join('')}</div></div>`).join('')}</div>`;
+  $('oBody').innerHTML = `<div class="card"><h2>Volume</h2>${vol('musicVol', 'Music')}${vol('fxVol', 'Battle sounds')}</div><div class="card"><h2>Tutorial</h2><p style="margin:0 0 10px">Learn the rules again on the training field.</p><button data-go="tutorial" style="width:100%">Play the tutorial</button></div><div class="card"><h2>Choose the sounds</h2><p style="margin:0 0 12px">Tap one to hear it. The gold frame marks the one used in the game. Tap an attack more than once: each has five versions.</p>${Object.entries(SOUNDS).map(([k, [t, list]]) => `<div class="trio" role="group" aria-label="${t}"><b>${t}</b><div>${list.map((n, i) => `<button data-snd="${k}" data-i="${i}">${n}</button>`).join('')}</div></div>`).join('')}</div>`;
   markOptions(); if (ac) for (const k of ARMS) for (let i = 0; i < 3; i++) for (const v of TAKES) clip(fileFor(k, i, v)); if (ac) for (const k of ['win', 'loss']) for (let i = 0; i < 3; i++) clip(fileFor(k, i));
 }
 function markOptions() {
@@ -1060,7 +1076,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 38'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 39'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
@@ -1206,7 +1222,7 @@ function randomCoat() { const c = {}; for (const k in PARTS) c[k] = pickOf(PARTS
 
 let draft = null;
 const ROWS = [['pattern', 'Pattern'], ['one', 'First color'], ['two', 'Second color'], ['symbol', 'Symbol'], ['three', 'Symbol color'], ['count', 'Symbol layout'], ['shield', 'Shield shape']];
-function startEdit() { draft = me.coat ? tidyCoat(me.coat) : { ...PLAIN }; $('eName').value = me.name; const fresh = !me.name; $('eBar').hidden = fresh; $('eNew').hidden = !fresh; $('eSave').textContent = fresh ? 'Continue' : 'Save'; drawEdit(true); }
+function startEdit() { draft = me.coat ? tidyCoat(me.coat) : { ...PLAIN }; $('eName').value = me.name; const fresh = !me.name; $('eBar').hidden = fresh; $('eNew').hidden = !fresh; $('eSave').textContent = fresh ? 'Raise my banner' : 'Save'; drawEdit(true); }
 function drawEdit(all) {
   $('ePic').innerHTML = coat(draft); const dull = k => (k === 'two' && draft.pattern === 'plain') || ((k === 'three' || k === 'count') && draft.symbol === 'none');
   if (all) $('eRows').innerHTML = ROWS.map(([k, t]) => `<div id="r-${k}"><h2>${t}</h2><div class="opts" data-k="${k}" role="group" aria-label="${t}"></div></div>`).join('');
@@ -1298,9 +1314,131 @@ $('start').onclick = $('again').onclick = incipit;
 $('change').onclick = () => { g = null; go('setup'); };
 $('menu').onclick = $('quit').onclick = () => { g = null; go('home'); };
 $('clock').onclick = $('pauseBtn').onclick = () => { if (g && !g.over && !paused) { paused = true; show('pause'); } };
+$('cPause').onclick = () => $('pauseBtn').click();
 $('resume').onclick = () => { paused = false; show(null); };
 $('speed').onclick = () => { speed = speed === 4 ? 1 : speed * 2; $('speed').textContent = `Test speed: ${speed}x`; };
 document.addEventListener('visibilitychange', () => { if (document.hidden && g && !g.over && !paused) $('clock').click(); });
+
+// Training. Nine short lessons on the real battlefield, each finished by doing it. Played before anything else the first time, and again from Settings
+let lesson = null;
+const HOMES = { 0: ['spear', 850, 1690], 1: ['knight', 1000, 1690], 2: ['archer', 1150, 1690] }, BEATS = { archer: 'spear', spear: 'knight', knight: 'archer' }, LOW = { archer: 'archers', spear: 'spearmen', knight: 'knights' };
+const mine = k => g.teams[0].squads[k], where = k => mine(k).state === 'alive' && center(g, mine(k)), upper = t => t[0].toUpperCase() + t.slice(1);
+const triangle = () => `<div class="tri" role="img" aria-label="Archers beat spearmen, spearmen beat knights, knights beat archers">${['archer', 'spear', 'knight', 'archer'].map(icon).join('<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7h8V2l8 8-8 8v-5H2z"/></svg>')}</div>`;
+function muster(k, type, x, y) { // put a full, rested squad here
+  const s = mine(k); g.marches = []; g.soldiers = g.soldiers.filter(u => u.team || u.k !== k); s.type = s.next = type; s.state = 'alive'; s.timer = s.refill = 0; s.combat = -99; s.block = s.post = null; const n = squadSize(type); for (let i = 0; i < n; i++) addSoldier(g, s, { x, y }, slot(type, i, n, 1)); s.order = { kind: 'hold', x, y };
+}
+function enemy(type, n, x, y) { // a weakened enemy squad that waits here
+  const s = g.teams[1].squads[0]; g.soldiers = g.soldiers.filter(u => !u.team); s.type = s.next = type; s.state = 'alive'; s.timer = 0; s.combat = -99; s.block = s.post = null; for (let i = 0; i < n; i++) { addSoldier(g, s, { x, y }, slot(type, i, n, -1)); g.soldiers.at(-1).hp *= 0.6; } s.order = { kind: 'hold', x, y }; updateVision(g);
+}
+const line = () => { for (const k in HOMES) muster(+k, ...HOMES[k]); };
+const spot = { x: 1000, y: 1420 }, aimed = s => { const o = s.order; return s.state === 'alive' && o && (o.kind === 'attack' || ((o.kind === 'advance' || o.kind === 'march') && dist(o, spot) < 150)); };
+// One round of the triangle: the enemy waits, and only the right squad may go
+const duel = (foe, n, right, words) => ({
+  say: `<p>${words}</p><p class="do">Tap the card of the squad that beats ${LOW[foe]}, then tap the enemy.</p>`, at: { x: 1000, y: 1550 }, mark: () => seenCenter(g, g.teams[1].squads[0]) || spot,
+  on() { const k = [0, 1, 2].find(k => HOMES[k][0] === right); lesson.right = k; for (const q of [0, 1, 2]) if (!where(q) || dist(where(q), { x: HOMES[q][1], y: HOMES[q][2] }) > 90 || members(g, mine(q)).length < squadSize(HOMES[q][0])) muster(q, ...HOMES[q]); enemy(foe, n, spot.x, spot.y); lesson.fought = false; },
+  done() {
+    if ([0, 1, 2, 3].some(k => aimed(mine(k)) && mine(k).type === right)) $('cText').querySelector('.bad')?.remove();
+    const sent = [0, 1, 2, 3].filter(k => aimed(mine(k))), wrong = sent.filter(k => mine(k).type !== right);
+    if (wrong.length) { g.marches = []; for (const k of sent) { const c = where(k); mine(k).order = { kind: 'hold', x: c.x, y: c.y }; mine(k).block = null; } scold(sent.length > 1 ? 'Send only one squad this time.' : `${upper(LOW[mine(wrong[0]).type])} don't beat ${LOW[foe]}. Look at the pictures and try another squad.`); }
+    if (!where(lesson.right)) { muster(lesson.right, ...HOMES[lesson.right]); enemy(foe, n, spot.x, spot.y); }
+    return !g.soldiers.some(u => u.team);
+  },
+  end() { const k = lesson.right; if (where(k)) command(g, 0, { type: 'move', squad: k, x: HOMES[k][1], y: HOMES[k][2] }); }, rest: 2600, good: `${upper(LOW[right])} beat ${LOW[foe]}!`,
+});
+const LESSONS = [
+  ['Look around', [
+    { say: '<p>Welcome, Commander. This is your army.</p><p class="do">Drag the battlefield with your finger to look around.</p>', at: { x: 1000, y: 1800 }, on() { lesson.from = null; }, done: () => { if (lesson.pan) return false; lesson.from ||= { ...cam }; return dist(cam, lesson.from) > 240; } },
+    { say: '<p>The small map shows the whole field. Tap it to jump anywhere. You only see enemies that are near your troops, sites, or base.</p>', next: true },
+  ]],
+  ['Give orders', [
+    { say: '<p>Every card below is a squad. The blue shows how many soldiers are left.</p><p class="do">Tap card 1 to pick your spearmen.</p>', at: { x: 940, y: 1740 }, look: '0', on() { sel = [1]; bar(); }, done: () => sel.length === 1 && sel[0] === 0 },
+    { say: '<p class="do">Now tap the gold ring to send them there.</p>', at: { x: 900, y: 1720 }, look: '0', mark: () => ({ x: 790, y: 1600 }), done: () => near2(0, { x: 790, y: 1600 }, 70) },
+    { say: '<p>After one tap, troops fight anyone they meet. After a double-tap, they run and ignore enemies. That is how you escape.</p><p class="do">Double-tap the gold ring.</p>', look: '0', mark: () => ({ x: 960, y: 1590 }), done: () => g.teams[0].squads.some(s => s.order && (s.order.kind === 'move' || s.order.then === 'move')), rest: 1500 },
+  ]],
+  ['Claim a site', [
+    { say: '<p>Three sites lie across the middle of the field. Claim them to grow your army.</p><p class="do">Tap All, then tap the site.</p>', at: { x: 1000, y: 1400 }, look: 'all', mark: () => ({ x: 1000, y: 1200 }), done: () => g.zones[1].owner === 0 || [0, 1, 2].some(k => near2(k, g.zones[1], 90)), rest: 300, good: '' },
+    { say: '<p>Stay inside the circle until the ring is full. If enemies stand in it too, nobody can claim it.</p>', at: { x: 1000, y: 1260 }, mark: () => null, done: () => g.zones[1].owner === 0, good: 'The site is yours!' },
+    { say: '<p>Each site you own gives you <b>one more squad</b>, up to 6. Card 4 is counting down to its arrival. Your site also has a tower that shoots at enemies.</p>', look: '3', next: true },
+    { say: '<p>Beaten squads come back at the yellow flag. You choose where it stands.</p><p class="do">Hold your finger on the site to move the flag there.</p>', mark: () => ({ x: 1000, y: 1200 }), done: () => g.teams[0].spawnPref === 1, good: 'New squads now arrive here.' },
+  ]],
+  ['Cliffs and forests', [
+    { say: '<p><b>Cliffs</b> stop everyone. So do stakes, carts, and tents. Arrows fly over stakes, but not over cliffs or trees.</p>', at: { x: 740, y: 1100 }, next: true },
+    { say: '<p><b>Forests</b> are shortcuts through a cliff. Archers and spearmen fit through. Knights must ride around.</p><p class="do">Pick card 1, then tap the gold ring behind the trees.</p>', at: { x: 700, y: 1080 }, look: '0', on() { if (!where(0) || where(0).x < 700) veil(() => muster(0, 'spear', 900, 1130)); sel = [1]; bar(); }, mark: () => ({ x: 455, y: 1010 }), done: () => near2(0, { x: 455, y: 1010 }, 75), good: 'Straight through the trees!' },
+  ]],
+  ['Who beats whom', [
+    { say: () => triangle() + '<p><b>Archers</b> beat spearmen. <b>Spearmen</b> beat knights. <b>Knights</b> beat archers. Pick the right squad and you win even when the numbers are equal.</p>', on() { veil(line, { x: 1000, y: 1550 }); }, next: true },
+    duel('knight', 4, 'spear', triangle() + 'Enemy knights!'), duel('archer', 8, 'knight', triangle() + 'Enemy archers!'), duel('spear', 7, 'archer', triangle() + 'Enemy spearmen!'),
+  ]],
+  ['Respawning', [
+    { say: '<p>Your knights have fallen! A beaten squad comes back by itself after <b>20 seconds</b>, at full strength.</p>', at: { x: 1000, y: 1560 }, look: '1', on() { if (!where(1)) muster(1, ...HOMES[1]); for (const u of g.soldiers) if (!u.team && u.k === 1) g.events.push({ e: 'death', x: u.x, y: u.y, team: 0, type: u.type, look: u.look, t: g.t }); for (const e of g.events) if (e.e === 'death') { fx.push(e); leave(e); } g.events = []; play('hit-fallb', { gain: 0.7 }); g.marches = []; g.soldiers = g.soldiers.filter(u => u.team || u.k !== 1); lesson.wait = 1; }, next: true },
+    { say: '<p>While it waits, you can change what it comes back as. This is how you answer the enemy\'s army.</p><p class="do">Tap card 2 and choose another troop.</p>', look: '1', on() { mine(1).next = 'knight'; }, done: () => mine(1).next !== 'knight', good: 'Good choice.' },
+    { say: '<p>You can also plan ahead for a squad that is still fighting. It changes the next time it returns.</p><p class="do">Hold card 1 and choose another troop.</p>', look: '0', on() { mine(0).next = mine(0).type; }, done: () => mine(0).state === 'alive' && mine(0).next !== mine(0).type, good: 'The small picture shows what comes next.' },
+    { say: '<p>Here they come, at your yellow flag.</p>', at: { x: 1000, y: 1260 }, look: '1', on() { lesson.wait = 0; mine(1).timer = Math.min(mine(1).timer, 3); }, done: () => mine(1).state === 'alive', rest: 1800, good: 'Your new squad has arrived.' },
+  ]],
+  ['Your hero', [
+    { say: () => `<p>The card in the corner is your hero. <b>${HEROES[cfg.hero].name}</b>: ${heroText(HEROES[cfg.hero]).replace(/\.$/, '')}.</p><p class="do">Tap the hero card.</p>`, hero: true, on() { g.teams[0].hero.readyAt = g.t; heroButton(); }, done: () => g.teams[0].hero.uses > 0, rest: 1600, good: 'Your hero answers the call!' },
+    { say: '<p>The card turns over while the power recharges. When its painting shows again, you can use it. Every hero has a different power, and you choose yours before a battle.</p>', next: true },
+  ]],
+  ['Kingdoms', [
+    { say: () => `<p>You also choose a kingdom. Each one makes one kind of troop stronger:</p>${Object.keys(CIVS).map(k => `<div class="kb"><img src="${FLAGS[k]}" alt=""><span><b>${CIVS[k].name.replace('Kingdom of ', '')}.</b> ${CIVS[k].note}</span></div>`).join('')}`, next: true },
+  ]],
+  ['Win the battle', [
+    { say: '<p>Destroy the enemy base to win. Its tower is strong, but <b>2 sites</b> cut its strength in half and <b>3 sites</b> turn it off, from minute 2 on.</p>', next: true },
+    { say: '<p>At <b>4:00</b>, sudden death begins and both base towers go silent. At <b>5:00</b> the battle ends, and whoever holds more sites wins.</p>', next: true },
+    { say: '<p>This enemy base is badly damaged. Finish it, Commander!</p><p class="do">Tap All, then tap the enemy base.</p>', look: 'all', on() { veil(() => { muster(0, 'spear', 850, 640); muster(1, 'knight', 1000, 640); muster(2, 'archer', 1150, 640); g.teams[1].base.hp = 700; g.teams[1].base.shown = undefined; lesson.last = true; }, { x: 1000, y: vh < 700 ? 310 : 400 }); g.teams[0].hero.readyAt = Math.min(g.teams[0].hero.readyAt, g.t + 1); }, mark: () => ({ x: 1000, y: 170 }), done: () => false },
+  ]],
+];
+const near2 = (k, p, r) => { const c = where(k); return !!c && dist(c, p) < r; };
+function drawTutorial() {
+  titled($('uTitle'), 'Vanward'); $('uText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere begins your training,</span> Commander. Take the field with your first army and learn how battles are won. ${me.name ? 'It takes a few minutes.' : 'When you are done, you will receive your own coat of arms.'}`; plumb($('uText')); $('uBack').hidden = !me.name;
+}
+$('uGo').onclick = () => {
+  const keep = JSON.stringify(cfg); Object.assign(cfg, { civ: 'french', hero: 'charles', picks: ['spear', 'knight', 'archer'] }); start(); tuneFor(); loadPicks();
+  g.drill = true; bot = null; hints = []; towerNews = true; speed = 1; g.soldiers = []; for (const s of g.teams[1].squads.slice(0, 3)) { s.state = 'respawning'; s.timer = 1e9; } command(g, 0, { type: 'spawn', zone: -1 }); updateForts(0);
+  muster(0, 'spear', 870, 1800); muster(1, 'knight', 1000, 1800); muster(2, 'archer', 1130, 1800); updateVision(g); lesson = { keep, n: 0, i: -1, ok: 0, since: 0, wait: 0, pan: null, right: 0, last: false };
+  $('game').classList.add('drill', 'nohero'); $('coach').hidden = false; show(null); fit(); cam = { x: 1000, y: 1800 }; clampCam(); play('start1', { gain: 0.6 }); stepOn();
+};
+function endLesson() { if (!lesson) return; Object.assign(cfg, JSON.parse(lesson.keep)); lesson = null; clearTimeout(veil.timer); $('veil').className = ''; $('coach').hidden = true; $('game').classList.remove('drill', 'nohero', 'herolook'); delete $('bar').dataset.look; }
+const nowStep = () => LESSONS[lesson.n][1][lesson.i];
+// The camera glides to a place, keeping it clear of the teacher's note
+// How much of the screen the note takes, in field units: from the left on a short wide screen, from the top otherwise
+function covered() { const c = $('coach'); if (!lesson || c.hidden) return { x: 0, y: 0 }; return matchMedia('(max-height:430px)').matches ? { x: (c.offsetLeft + c.offsetWidth) / scale, y: 0 } : { x: 0, y: Math.min(vh * 0.55, (c.offsetTop + c.offsetHeight) / scale) }; }
+const inView = (at, p, m = 60) => { const o = covered(); return p.x > at.x - vw / 2 + o.x + m && p.x < at.x + vw / 2 - m && p.y > at.y - vh / 2 + o.y + m + 30 && p.y < at.y + vh / 2 - m; };
+const panTo = p => { if (!p) return; const o = covered(); lesson.pan = { x: p.x - o.x / 2, y: p.y - o.y / 2 }; glide.x = glide.y = 0; };
+function veil(change, at) { const v = $('veil'), L = lesson; v.className = 'on'; clearTimeout(veil.timer); veil.timer = setTimeout(() => { if (lesson !== L) return; change(); if (at) { panTo(at); cam = { ...lesson.pan }; lesson.pan = null; clampCam(); } bar(); v.className = ''; }, 380); }
+function stepOn() {
+  const L = lesson; if (++L.i >= LESSONS[L.n][1].length) { L.n++; L.i = 0; } const [name] = LESSONS[L.n], q = nowStep(); L.ok = 0; L.since = performance.now(); L.warned = 0;
+  $('cName').textContent = `${L.n + 1}. ${name}`; $('cBar').firstElementChild.style.width = (L.n + (L.i + 1) / LESSONS[L.n][1].length) / LESSONS.length * 100 + '%';
+  $('cText').innerHTML = typeof q.say === 'function' ? q.say() : q.say; $('cNext').hidden = !q.next; if (q.look) $('bar').dataset.look = q.look; else delete $('bar').dataset.look;
+  $('game').classList.toggle('nohero', L.n < 6); $('game').classList.toggle('herolook', !!q.hero); closeTypes(); clearPending(); note = null; q.on?.(); if (q.at) panTo(q.at); const m = q.mark?.(); if (m && !L.last && !(L.n === LESSONS.length - 1) && !inView(L.pan || cam, m)) panTo(m);
+}
+const well = t => { $('cText').innerHTML = `<p class="good">${t}</p>`; $('cNext').hidden = true; delete $('bar').dataset.look; $('game').classList.remove('herolook'); };
+function scold(t) { const L = lesson; if (performance.now() - L.warned < 600) return; L.warned = performance.now(); $('cText').querySelector('.bad')?.remove(); $('cText').insertAdjacentHTML('beforeend', `<p class="bad">${t}</p>`); navigator.vibrate?.(40); }
+$('cNext').onclick = () => { if (lesson && nowStep().next && performance.now() - lesson.since > 350) stepOn(); };
+function teach(now, dt) {
+  const L = lesson, q = nowStep();
+  if (L.pan) { if (fingers.size) L.pan = null; else { const x = cam.x, y = cam.y, k = 1 - Math.exp(-dt * 4.5); cam.x += (L.pan.x - x) * k; cam.y += (L.pan.y - y) * k; clampCam(); if (Math.hypot(cam.x - x, cam.y - y) < 0.6) L.pan = null; } }
+  for (const s of g.teams[1].squads) if (s.state === 'respawning') s.timer = 1e9; // enemies only come when a lesson calls them
+  if (!L.last) g.teams[1].base.hp = RULES.baseHealth; if (L.wait && mine(1).state === 'respawning') mine(1).timer = Math.max(mine(1).timer, 6);
+  if (L.last && !g.over && ![0, 1, 2].some(k => where(k))) { L.i--; stepOn(); return; }
+  if (L.ok) { if (now > L.ok) stepOn(); return; }
+  if (q.next || performance.now() - L.since < 450 || !q.done()) return;
+  q.end?.(); if (q.good === '') return stepOn(); L.ok = now + (q.rest ?? 1300); well(q.good || 'Well done!'); navigator.vibrate?.(25);
+}
+// A gold ring and an arrow on the place to tap. When it is out of sight, the arrow waits at the edge and points the way
+function pointOut(now) {
+  const q = nowStep(), p = !lesson.ok && q.mark?.(); if (!p) return; const t = calm() ? 0 : now / 1000, o = covered(), m = 46;
+  const x0 = cam.x - vw / 2 + o.x + m, x1 = cam.x + vw / 2 - m, y0 = cam.y - vh / 2 + o.y + m, y1 = cam.y + vh / 2 - m, ex = Math.max(x0, Math.min(x1, p.x)), ey = Math.max(y0, Math.min(y1, p.y)), off = Math.hypot(ex - p.x, ey - p.y) > 40;
+  cx.save(); cx.lineJoin = 'round';
+  if (!off) { const r = 44 + 7 * Math.sin(t * 5); cx.beginPath(); cx.ellipse(p.x, p.y, r, r * 0.8, 0, 0, 7); cx.lineWidth = 9; cx.strokeStyle = '#23160fcc'; cx.stroke(); cx.lineWidth = 5; cx.strokeStyle = '#ffd75e'; cx.stroke(); }
+  const a = off ? Math.atan2(p.y - ey, p.x - ex) : Math.PI / 2, bob = 8 * Math.sin(t * 6); cx.translate(off ? ex : p.x, off ? ey : p.y - 62); cx.rotate(a); cx.translate(bob, 0); cx.beginPath(); cx.moveTo(26, 0); cx.lineTo(-4, -24); cx.lineTo(-4, -10); cx.lineTo(-32, -10); cx.lineTo(-32, 10); cx.lineTo(-4, 10); cx.lineTo(-4, 24); cx.closePath(); cx.fillStyle = '#ffd75e'; cx.fill(); cx.lineWidth = 4; cx.strokeStyle = '#23160f'; cx.stroke(); cx.restore();
+}
+function graduate() {
+  shownOver = true; closeTypes(); const fresh = !me.name; me.trained = true; save(); titled($('wTitle'), 'Victory'); $('wPic').innerHTML = coat(fresh ? { ...PLAIN } : me.coat);
+  $('wText').textContent = fresh ? 'Your training is complete, Commander. You have earned the right to carry your own coat of arms. Choose its colors and symbol, and tell us your name.' : `Your training is complete, ${me.name}. Your coat of arms flies over the field again.`;
+  $('wGo').textContent = fresh ? 'Design my coat of arms' : 'Main menu'; $('coach').hidden = true; show('award');
+}
+$('wGo').onclick = () => { g = null; go(me.name ? 'home' : 'edit'); };
 
 // Squad bar: tap one, swipe across several, hold to change its next troop type
 const alive = k => g.teams[0].squads[k].state === 'alive';
@@ -1459,8 +1597,8 @@ mini.addEventListener('pointermove', e => { if (e.buttons) lookMini(e); });
 let MW = 92, ms = MW / F.w, dpr = 1;
 const fog = document.createElement('canvas'), fc = fog.getContext('2d'), mfog = document.createElement('canvas'), mf = mfog.getContext('2d');
 function clampCam() {
-  const lim = (v, half, max) => half * 2 >= max + 160 ? max / 2 : Math.max(half - 80, Math.min(max - half + 80, v));
-  cam.x = lim(cam.x, vw / 2, F.w); cam.y = lim(cam.y, vh / 2, F.h);
+  const lim = (v, half, max, note) => half * 2 >= max + 160 + note ? max / 2 : Math.max(half - 80 - note, Math.min(max - half + 80, v)), over = covered(); // the teacher's note may hang over the edge of the map, never over a target
+  cam.x = lim(cam.x, vw / 2, F.w, over.x); cam.y = lim(cam.y, vh / 2, F.h, over.y);
 }
 function fit() {
   const r = $('stage').getBoundingClientRect(); if (!r.width) return; dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.2e6 / (r.width * r.height)));
@@ -1518,7 +1656,7 @@ function draw(now) {
   for (const s of g.teams[0].squads) { const c = s.state === 'alive' && center(g, s); if (c) label(s.k + 1, c.x, c.y - (s.type === 'knight' ? 50 : 46), 17, sel.includes(s.k) ? '#ffd75e' : '#fff'); }
   for (const z of g.zones) if (!canSee(g, 0, z)) label(z.name, z.x, z.y + RULES.zoneRadius + 34);
   const chosen = g.teams[0].spawnPref; if (chosen !== null && chosen >= 0 && home === g.teams[0].base) label('Respawn blocked', g.zones[chosen].x, g.zones[chosen].y - 112, 14, '#ff9d8f');
-  const weak = i => { const s = towerStrength(g, i); return s === 0 ? ': tower off' : s < 1 ? ': tower at half' : ''; };
+  const weak = i => { if (g.drill) return ''; const s = towerStrength(g, i); return s === 0 ? ': tower off' : s < 1 ? ': tower at half' : ''; };
   label('Enemy base' + weak(1), F.w / 2, BAR_TOP - 9); label('Your base' + weak(0), F.w / 2, BAR_LOW - 9);
   for (const T of g.teams) { // health bars, always visible. The pale part shows what was just lost
     const b = T.base, q = b.hp / RULES.baseHealth, w = 190, x = b.x - w / 2, y = T.i ? BAR_TOP : BAR_LOW; b.shown = Math.max(q, (b.shown ?? 1) - frameDt * 0.12);
@@ -1526,6 +1664,7 @@ function draw(now) {
     cx.fillStyle = q > 0.5 ? '#58b04a' : q > 0.25 ? '#e5a52c' : '#d8392b'; cx.fillRect(x, y, w * q, 16); cx.fillStyle = '#ffffff30'; cx.fillRect(x, y, w * q, 5); label(Math.ceil(b.hp), b.x, y + 13, 13);
   }
   pings = pings.filter(p => now - p.t < 500); for (const p of pings) { cx.beginPath(); cx.arc(p.x, p.y, 12 + (now - p.t) / 12, 0, 7); cx.lineWidth = 5; cx.strokeStyle = p.foe ? '#ff8f80' : '#fff'; cx.stroke(); }
+  if (lesson) pointOut(now);
   drawMini(home);
 }
 // The battlefield is one rendered picture (render_map.py), 120 units larger than the field on every side
@@ -1692,7 +1831,7 @@ let tickAt = 0, frameDt = 0;
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; frameDt = dt; if (!g) return;
   if (!paused && !g.over) {
-    acc += dt * speed; while (acc >= 0.05 && !g.over) { acc -= 0.05; botThink(g, bot); step(g, 0.05); }
+    acc += dt * speed; while (acc >= 0.05 && !g.over) { acc -= 0.05; if (bot) botThink(g, bot); step(g, 0.05); }
     for (const e of g.events) {
       if (e.e === 'capture') {
         const n = zonesOf(g, 0).length, early = g.t < RULES.baseTowerSafeUntil;
@@ -1712,8 +1851,9 @@ function frame(now) {
     g.events = [];
   }
   if (isSudden(g) && !g.over && !warned) { warned = true; play('sudden', { gain: 1.1 }); navigator.vibrate?.([80, 60, 160]); say(`Sudden death! The base towers are down. The battle ends at ${mmss(RULES.timeLimit)}.`, 5000); }
+  if (lesson && !paused) teach(now, dt); if (!g) return;
   mood(dt); drift(dt); draw(now); if (now > tickAt) { tickAt = now + 150; bar(); heroButton(); status(); }
-  if (g.over && !shownOver) { hush(0.25); endSound(g.over.winner); finish(); }
+  if (g.over && !shownOver) { hush(0.25); endSound(g.over.winner); lesson ? graduate() : finish(); }
 }
 for (const h of document.querySelectorAll('.bar h1,#eNew,#pause h1')) if (h.textContent) titled(h, h.textContent);
 {
