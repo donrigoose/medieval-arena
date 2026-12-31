@@ -60,30 +60,21 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 @media(min-width:560px){.swipe{padding:8px 29%}}
 @media(max-height:520px){.swipe{padding:8px 32%}}
 #sBody{display:grid;gap:14px;position:relative}#sSoon{display:none;position:absolute;inset:14px 0 auto;text-align:center}#sBody.soon>div{visibility:hidden}#sBody.soon #sSoon{display:block}.soonText{font-size:24px;font-weight:800;text-align:center}#start:disabled{opacity:.35}
-#heroes #heroNow{grid-template-columns:56px 1fr 24px;padding:6px 12px 6px 6px}#heroNow .chev{width:24px;height:24px}
-.face{display:block;width:56px;height:56px;border-radius:6px;background:50% 37%/215% auto no-repeat;box-shadow:0 0 0 1.5px #23160f}.item .face{margin:auto}
+/* Four hero cards. The chosen one stands out, the others are grey, and a card that isn't yours has a lock */
+#heroes{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(13px,4vw,18px);padding:9px clamp(9px,2.6vw,12px) 9px}#heroes button{position:relative;aspect-ratio:2/3;min-height:0;padding:0;border:0;border-radius:6px;background:#2b120b;box-shadow:0 0 0 1.5px #23160f,0 3px 7px #0006;transition:scale .18s,box-shadow .18s}#heroes button::before{content:"";position:absolute;inset:0;border-radius:6px;background:var(--art) 50%/100% 100% no-repeat;filter:grayscale(1) brightness(.86);transition:filter .18s}
+#heroes button[aria-pressed=true]{scale:1.13;z-index:1;background:#2b120b;box-shadow:0 0 0 1.5px #23160f,0 0 0 4px #ffd75e,0 6px 13px #0009}#heroes button[aria-pressed=true]::before{filter:none}#heroes button:disabled{opacity:1}#heroes button:disabled::before{filter:grayscale(1) brightness(.6)}
+#heroes svg{position:absolute;inset:0;margin:auto;width:46%;height:auto;fill:#f3cf62;stroke:#23160f;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #000a)}#heroWhat{min-height:3.9em;text-align:center;line-height:1.22}#heroWhat b{display:block;font:700 25px/1.1 var(--black);color:var(--rub);margin-bottom:2px}
+#sBody{gap:10px}#sBody>div:has(#bonus){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}#sBody h2{margin-bottom:3px}#setup{gap:10px}#setup .swipe{padding:5px 25%}#setup .dots{margin-top:0}#setup .three{margin-top:4px}#picks button{min-height:41px;padding:2px}#setup .civname{margin-top:0}
+@media(min-width:560px){#setup .swipe{padding:8px 33%}#sBody>div:has(#heroes){display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);column-gap:16px;align-items:center}#sBody>div:has(#heroes) h2{grid-column:1/-1}#heroWhat{text-align:left;min-height:0}}
+@media(max-height:520px){#setup .swipe{padding:6px 38%}}
+
 /* A hero's page looks like an open illuminated manuscript: miniature on the left leaf, story on the right, ability below */
 .book{--rub:#a3241c;display:grid;grid-template-columns:44% minmax(0,1fr);margin:0 -8px;border-radius:5px;color:#2a1a10;font:500 16px/1.24 Alegreya,"Alegreya Sans",Georgia,serif;background:linear-gradient(90deg,#6b451f00 34%,#6b451f42 44%,#6b451f00 53%) top/100% 100% no-repeat,radial-gradient(120% 90% at 50% 45%,#f4e8cb 45%,#dcc497 88%,#c3a26c);box-shadow:0 0 0 1px #8a6a3c,3px 3px 0 -1px #e2cfa5}
 .book+.book{margin-top:18px}.book .pic{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;padding:10px 9px 0 10px;box-sizing:border-box}.tale{padding:10px 11px 0 13px}.tale p{margin:0}
 .init{float:left;width:76px;height:76px;margin:0 8px 3px 0}.rub{color:var(--rub);font:700 23px/1 "Grenze Gotisch",Alegreya,serif;letter-spacing:.01em}
 .abil{grid-column:1/-1;margin:10px 11px 11px;padding-top:9px;border-top:2px solid var(--rub);box-shadow:0 -3px 0 -1px #1f4a9780;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
 .abil .rub{font-size:21px}.abil p{font-size:17px;grid-column:1}
-#chronicle{align-content:start;grid-template-columns:minmax(0,1fr);gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px))}#chronicle *{touch-action:pan-y}
-/* Choosing a hero: an open book. Left leaf painting, right leaf story and ability. See turnTo() for the turning page */
-.tome{position:relative;margin:0 auto;padding:7px 9px 9px;border-radius:8px;background:linear-gradient(90deg,#4a1d12,#7c3420 6%,#6a2a1a 48%,#35130b 50%,#6a2a1a 52%,#7c3420 94%,#4a1d12);box-shadow:inset 0 0 0 1.5px #d9a53299,0 8px 18px #0006}
-.pages{position:relative;perspective:1700px;box-shadow:-2px 1px 0 #e9d9b2,-3px 2px 0 #a98a55,-5px 3px 0 #e9d9b2,-6px 4px 0 #a98a55,2px 1px 0 #e9d9b2,3px 2px 0 #a98a55,5px 3px 0 #e9d9b2,6px 4px 0 #a98a55}
-.leaf{--rub:#a3241c;position:absolute;top:0;width:50%;height:100%;overflow:hidden;color:#2a1a10;font:500 var(--fs,16px)/1.24 Alegreya,"Alegreya Sans",Georgia,serif}.leaf p{margin:0}
-.leaf.l{left:0;padding:11px 12px 11px 9px;background:linear-gradient(90deg,#6b451f00 72%,#6b451f5c),radial-gradient(130% 90% at 70% 45%,#f4e8cb 45%,#dcc497 90%,#c9aa74);display:flex;flex-direction:column;gap:14px}.leaf.r{left:50%;padding:11px 9px 11px 12px;background:linear-gradient(270deg,#6b451f00 72%,#6b451f5c),radial-gradient(130% 90% at 30% 45%,#f4e8cb 45%,#dcc497 90%,#c9aa74)}
-.leaf .mini{flex:1 1 0;min-height:0;position:relative;overflow:hidden;border:calc(var(--lw)*.094) solid;border-image:var(--art) 62 stretch;container-type:size;background:#d9a532}.leaf .fig{position:absolute;left:0;bottom:0;width:100%;display:block}
-/* When the page is tall enough, stone arches fill the gold above the hero */
-.leaf .arch{display:none;position:absolute;left:0;top:0;width:100%}@container (max-aspect-ratio:.505){.leaf .arch{display:block}}
-.leaf .init{width:4.7em;height:4.7em;margin-right:.42em}.leaf .rub{font-size:1.42em}
-.leaf .power{clear:both;margin-top:11px;padding-top:9px;border-top:2px solid var(--rub);box-shadow:0 -3px 0 -1px #1f4a9780}.leaf .power .rub{display:block;margin-bottom:3px}
-.leaf button{font:700 17px/1 "Alegreya Sans",sans-serif;background:#1f4a97;color:#fff;border:2px solid #d9a532;width:100%;min-height:48px}.leaf button[aria-pressed=true]{background:#f0c552;color:#2a1a10;border-color:#8a5a14}
-.turn{position:absolute;top:0;left:50%;height:100%;pointer-events:none;perspective:1700px;perspective-origin:0 50%}
-.side{position:absolute;left:0;top:0;height:100%;transform-origin:0 50%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}.side .leaf{left:auto;right:auto}.side u,.pages>u{position:absolute;inset:0;background:#1d0d04;opacity:0;pointer-events:none}
-.pages>u{width:50%}.pages>u.ul{right:auto;background:linear-gradient(270deg,#1d0d04,#1d0d0400)}.pages>u.ur{left:50%;background:linear-gradient(90deg,#1d0d04,#1d0d0400)}
-@media(min-width:560px){.book{font-size:20px}.init{width:112px;height:112px;margin-right:10px}.leaf.l{padding:16px 18px 16px 14px}.leaf.r{padding:16px 14px 16px 18px}.rub{font-size:30px}.abil .rub{font-size:25px}.abil p{font-size:19px}}
+@media(min-width:560px){.book{font-size:20px}.init{width:112px;height:112px;margin-right:10px}.rub{font-size:30px}.abil .rub{font-size:25px}.abil p{font-size:19px}}
 #setup{align-content:start}#start{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 10px #f3efe2,0 34px 0 10px #f3efe2}
 </style>
 <main id="game" hidden>
@@ -102,8 +93,7 @@ h1{margin:0;font-size:32px;line-height:1.05;font-weight:800}h2{margin:0 0 5px;fo
 .flags button{padding:0;border:0;border-radius:8px;overflow:hidden;background:none;line-height:0;box-shadow:0 0 0 1.5px #0003;opacity:.45}
 .flags button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--panel),0 0 0 7px var(--gold);background:none}.flags{gap:18px;padding:7px}
 .flags img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
-#heroes{display:grid;gap:6px}#heroes button{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;text-align:left;padding:8px 12px;width:100%}
-#heroes svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}#heroes b{display:block;font-size:17px}#heroes small{display:block;font-size:14px;line-height:1.25}
+
 #picks button{font-size:clamp(13px,3.8vw,16px);white-space:nowrap}
 #ver{font-size:14px;color:var(--mute);text-align:center}
 .two,.three{display:grid;grid-template-columns:1fr 1fr;gap:6px}.three{grid-template-columns:18px 1fr 1fr 1fr;align-items:center;margin-top:6px}
@@ -130,7 +120,6 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
 #eRows h2{margin-top:8px}#eSave{position:sticky;bottom:10px;z-index:2;box-shadow:0 0 0 10px #f3efe2,0 34px 0 10px #f3efe2}.who{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center}.who svg{width:96px;display:block;filter:drop-shadow(0 3px 4px #0005)}.who b{font-size:27px;line-height:1.1;overflow-wrap:anywhere}
 .addrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}#fMine{font-family:ui-monospace,monospace;font-size:15px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .fr{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.fr svg{width:40px;display:block}.fr b{overflow-wrap:anywhere}
-.item{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;margin-top:8px;padding:10px}.item img,.item>svg{width:84px;height:56px;border-radius:5px;display:block;box-shadow:0 0 0 1px #0003}.item .hr{width:52px;height:52px;box-shadow:none;margin:auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}.item b{display:block;font-size:18px;line-height:1.15}.item small{font-size:14px;color:var(--mute)}.tag{font-size:14px;font-weight:700;white-space:nowrap}.later{opacity:.72}
 #home p{text-align:center;margin:10px 0 0;font-size:14px;opacity:.85}
 .page{align-content:start!important}.sheet,#home{z-index:5}.two.flags{gap:18px}.two.flags button{padding:0}
 .card{background:#fffdf5;border:1.5px solid var(--line);border-radius:10px;padding:12px}
@@ -150,9 +139,9 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
  background:linear-gradient(90deg,#4a2a0c8c,#4a2a0c38 9px,#4a2a0c14 26px,#4a2a0c00 60px,#4a2a0c00 calc(100% - 26px),#8a5a1c2e),url(units/parchment.webp) 0 0/420px,#efe1c0;
  box-shadow:1.5px 1px 0 #e6d5ab,2.5px 1px 0 #96794a,4px 2px 0 #e6d5ab,5px 2px 0 #96794a,6.5px 3px 0 #e6d5ab,7.5px 3px 0 #96794a,0 6px 14px #0008;transform-origin:0 50%}
 .sheet{padding:16px 18px 18px 22px;scrollbar-width:none}.sheet::-webkit-scrollbar{display:none}
-h1{color:var(--ink)}.sheet h1{font-size:clamp(29px,8.4vw,40px)}#result h1{font-size:clamp(50px,14vw,74px);color:var(--rub);text-align:center}#kingdoms,#kingdoms *{touch-action:pan-y}@media(min-width:620px){.sheet{grid-template-columns:minmax(0,540px)}}.leaf button{font-family:var(--black);font-size:23px}.sheet h2{font-family:var(--black);font-weight:700;font-size:22px;line-height:1.1;color:var(--rub)}
+h1{color:var(--ink)}.sheet h1{font-size:clamp(29px,8.4vw,40px)}#result h1{font-size:clamp(50px,14vw,74px);color:var(--rub);text-align:center}.kpage,.kpage *{touch-action:pan-y}@media(min-width:620px){.sheet{grid-template-columns:minmax(0,540px)}}.sheet h2{font-family:var(--black);font-weight:700;font-size:22px;line-height:1.1;color:var(--rub)}
 .cap{display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin-right:.09em;vertical-align:-.04em;background:url(units/init-blue.webp) 0 0/100% 100%;color:#f6cf5a;font-family:var(--black);line-height:1;text-shadow:1.5px 0 #23160f,-1.5px 0 #23160f,0 1.5px #23160f,0 -1.5px #23160f,1.2px 1.2px #23160f,-1.2px -1.2px #23160f,1.2px -1.2px #23160f,-1.2px 1.2px #23160f}
-.bar::after{content:"";grid-column:1/-1;height:17px;background:url(units/vinebar.webp) 0 50%/255px 17px repeat-x}#chronicle .bar::after{display:none}
+.bar::after{content:"";grid-column:1/-1;height:17px;background:url(units/vinebar.webp) 0 50%/255px 17px repeat-x}
 .vol{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px 10px;align-items:center;margin:0 0 16px}.vol label{grid-column:1/4;display:flex;justify-content:space-between;font-weight:700;font-size:18px}.vol button{min-height:44px;padding:0;font:700 26px/1 var(--serif)}
 .vol input{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;padding:0;border:0!important;box-shadow:none!important;background:none!important;touch-action:pan-y}.vol input::-webkit-slider-runnable-track{height:10px;border-radius:5px;border:1.5px solid #4a2c12;background:linear-gradient(90deg,#1f4a97 var(--v),#d9c69a var(--v))}.vol input::-moz-range-track{height:10px;border-radius:5px;border:1.5px solid #4a2c12;background:linear-gradient(90deg,#1f4a97 var(--v),#d9c69a var(--v))}
 .vol input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;border:2.5px solid #4a2c12;background:radial-gradient(circle at 35% 30%,#ffe08a,#c9922a)}.vol input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;border:2.5px solid #4a2c12;background:radial-gradient(circle at 35% 30%,#ffe08a,#c9922a)}
@@ -175,10 +164,10 @@ h1{color:var(--ink)}.sheet h1{font-size:clamp(29px,8.4vw,40px)}#result h1{font-s
 button{border-color:#8d6c37;background:#fbf2d8;border-radius:5px}button[aria-pressed=true]{background:#7e261b;border-color:#4e130c;color:#fff3d6}
 button.go,#play{background:#1f4a97;color:#fff6dc;border:2.5px solid #d9a532;box-shadow:0 0 0 1.5px #23160f;font-family:var(--black);font-size:27px;font-weight:700;border-radius:4px}
 .card{background:#fff8e280;border:1.5px solid #a98850;border-radius:3px;box-shadow:inset 0 0 0 3px #efe1c0,inset 0 0 0 4px #a9885066}input{background:#fffaeb;font-family:var(--serif);border-color:#8d6c37}
-#start,#eSave{box-shadow:0 0 0 1.5px #23160f,0 0 0 10px #f0e2c4,0 34px 0 10px #f0e2c4}
+#start,#eSave{box-shadow:0 0 0 1.5px #23160f,0 -5px 9px 5px #f0e2c4}#eSave{box-shadow:0 0 0 1.5px #23160f,0 0 0 10px #f0e2c4,0 34px 0 10px #f0e2c4}#start::after{content:"";position:absolute;z-index:-1;inset:100% -10px -14px;margin-top:3px;background:linear-gradient(#f0e2c4,#f0e2c400)}
 #eTop{--pt:16px;margin:-8px -18px 0 -22px;padding:10px 18px 12px 22px;background:linear-gradient(90deg,#4a2a0c8c,#4a2a0c38 9px,#4a2a0c00 60px),url(units/parchment.webp) 0 0/420px}
-.opts button[aria-pressed=true]{background:#f0c552;color:var(--ink);border-color:#4e130c}.nums b{font-family:var(--black);font-size:29px}.tag{font-family:"Alegreya Sans",sans-serif}
-dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15px}
+.opts button[aria-pressed=true]{background:#f0c552;color:var(--ink);border-color:#4e130c}.nums b{font-family:var(--black);font-size:29px}
+dt{color:var(--rub)}
 /* Title page */
 #home{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;justify-items:center;gap:0;padding:0 18px 12px 22px;overflow:hidden}
 #home>div,#home>div+div{padding:0;background:none}#home>#tabs{display:flex;justify-self:end;width:auto;margin:0 -6px 0 0;gap:5px;align-self:start;z-index:1}
@@ -198,20 +187,14 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
 @media(max-height:560px){#cover{border-width:70px}#cover>div{grid-template-columns:auto auto;column-gap:26px;margin:0}#cover img{grid-area:1/1/4/2;width:38vh}}
 /* A corner that lifts means this page can be turned */
 .corner{position:absolute;z-index:6;bottom:0;width:86px;height:86px;min-height:0;padding:0;border:0;border-radius:0;background:var(--curl) 0 0/100% 100% no-repeat;cursor:pointer}
-.corner.cr{right:0;transform-origin:100% 100%;animation:lift 4.5s ease-in-out infinite}.corner.cl{left:0;transform-origin:0 100%;transform:scaleX(-1);transform-origin:50% 100%;animation:liftl 4.5s ease-in-out infinite}
-@keyframes lift{0%,55%,100%{transform:scale(1)}72%{transform:scale(1.2)}84%{transform:scale(1.06)}}@keyframes liftl{0%,55%,100%{transform:scaleX(-1)}72%{transform:translateX(9px) scale(-1.2,1.2)}84%{transform:translateX(3px) scale(-1.06,1.06)}}
-#kPrev,#kNext{bottom:calc(9px + env(safe-area-inset-bottom,0px))}#kNext{right:11px}#kPrev{left:5px}#kingdoms{padding-bottom:96px}
-.leaf{padding-bottom:0}.leaf.l,.leaf.r{border-bottom:var(--fold,0) solid #0000;background-clip:border-box;background-origin:border-box}
+.corner.cr{right:0;transform-origin:100% 100%;animation:lift 4.5s ease-in-out infinite}
+@keyframes lift{0%,55%,100%{transform:scale(1)}72%{transform:scale(1.2)}84%{transform:scale(1.06)}}
+#kNext{bottom:calc(9px + env(safe-area-inset-bottom,0px))}#kNext{right:11px}.kpage{padding-bottom:96px}
 .off{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#chronicle{display:block;padding:0;left:11px;box-shadow:1.5px 1px 0 #e6d5ab,2.5px 1px 0 #96794a,4px 2px 0 #e6d5ab,5px 2px 0 #96794a,6.5px 3px 0 #e6d5ab,7.5px 3px 0 #96794a,-1.5px 1px 0 #e6d5ab,-2.5px 1px 0 #96794a,-4px 2px 0 #e6d5ab,-5px 2px 0 #96794a,-6.5px 3px 0 #e6d5ab,-7.5px 3px 0 #96794a,0 6px 14px #0008}#chronicle[hidden]{display:none}
-#chronicle .tome{padding:0;margin:0;border-radius:0;background:none;box-shadow:none}#chronicle .pages{box-shadow:none}
-#chronicle .leaf.l{padding:8px 16px 8px 12px;background:linear-gradient(90deg,#8a5a1c2e,#8a5a1c00 26px,#4a2a0c00 78%,#4a2a0c26 92%,#4a2a0c80),url(units/parchment.webp) 0 0/420px,#efe1c0;border-radius:5px 0 0 5px;gap:10px}#chronicle .leaf.r{padding:8px 12px 8px 16px;background:linear-gradient(270deg,#8a5a1c2e,#8a5a1c00 26px,#4a2a0c00 78%,#4a2a0c26 92%,#4a2a0c80),url(units/parchment.webp) 0 0/420px,#efe1c0;border-radius:0 5px 5px 0}#chronicle .leaf.l,#chronicle .leaf.r{border-bottom:var(--fold,0) solid #0000;background-origin:border-box;background-clip:border-box}
-.head{display:flex;align-items:center;gap:4px;height:46px;flex:none;font:700 clamp(17px,4.4vw,31px)/1 var(--black);color:var(--ink);white-space:nowrap}.leaf.r .head{justify-content:flex-end;color:var(--rub);margin-bottom:8px}.leaf .head .back{width:36px;min-height:44px;border:0;background:none;color:inherit;flex:none;margin-left:-6px}
-#chronicle .mini{width:100%;max-height:var(--ph,none);max-width:var(--pw,100%);align-self:center}
 /* On a kingdom's page its heroes are printed straight on the parchment */
-#kBody .book{background:none;box-shadow:none;margin:0;border-top:2px solid var(--rub);padding-top:4px}#kBody .book+.book{margin-top:16px}#kBody .book .pic{padding-left:0}
+.kbody .book{background:none;box-shadow:none;border-radius:0;margin:0;border-top:2px solid var(--rub);padding-top:4px}.kbody .book+.book{margin-top:16px}.kbody .book .pic{padding-left:0}
 .kflag{display:block;width:min(100%,330px);margin:2px auto 10px;aspect-ratio:3/2;object-fit:cover;box-shadow:0 0 0 3px #23160f,0 0 0 8px #d9a532,0 0 0 10px #23160f}.kname{text-align:center;font:700 34px/1.05 var(--black);margin:20px 0 12px!important}
-#kBody .init2{float:left;width:2.6em;height:2.6em;margin:3px 8px 0 0}#kBody .init2 i,.tale2 .cap i{font-style:normal}#kBody .init2 i{font-size:1.9em}
+.kbody .init2{float:left;width:2.6em;height:2.6em;margin:3px 8px 0 0}.kbody .init2 i,.tale2 .cap i{font-style:normal}.kbody .init2 i{font-size:1.9em}
 /* Battle page: opens like a hole burning through the parchment into history */
 #incipit{align-content:center;gap:24px;z-index:8}#incipit.burn{pointer-events:none;-webkit-mask:radial-gradient(circle at 50% 52%,#0000 var(--hole),#000 calc(var(--hole) + 9%));mask:radial-gradient(circle at 50% 52%,#0000 var(--hole),#000 calc(var(--hole) + 9%));animation:burn 1.1s ease-in forwards}@keyframes burn{to{--hole:110%}}
 #iFlags{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;text-align:center;font:700 30px/1 var(--black);color:var(--rub)}#iFlags img{width:100%;aspect-ratio:3/2;object-fit:cover;box-shadow:0 0 0 2px #23160f,0 0 0 6px #d9a532,0 0 0 8px #23160f}
@@ -225,13 +208,13 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
 <section id="home">
  <button id="gear" data-go="options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.800v3M12 18.200v3M2.800 12h3M18.200 12h3M5.500 5.500l2.100 2.100M16.400 16.400l2.100 2.100M18.500 5.500l-2.100 2.100M7.600 16.400l-2.100 2.100"/><circle cx="12" cy="12" r="6.300"/></svg>Settings</button>
  <div id="tabs">
-  <button data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg>Shop</button>
+  <button data-go="kingdoms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9M21 21V9M3 21h18M3 9V6h2.500v1.500h2V6H9v5h6V6h1.500v1.500h2V6H21v3M9 11V4.500l3-2.500 3 2.500V11M10 21v-4a2 2 0 0 1 4 0v4"/></svg>Kingdoms</button>
   <button data-go="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.500-6.500s6.500 2.500 6.500 6.500M16 5a3.200 3.200 0 0 1 0 6.200M18 14c2.200.8 3.500 3 3.500 6"/></svg>Friends</button>
   <button data-go="profile" id="meTab"></button></div>
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 44</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 45</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -254,27 +237,22 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
  <div id="fList"></div>
  <p style="color:var(--mute);font-size:15px">Finding people by name, seeing who's online and inviting friends to a match will come with online play.</p>
 </section>
-<section id="shop" class="sheet page" hidden>
- <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Shop</h1></div><p>Nothing is for sale yet. This is a look at what's coming.</p><div id="shBody"></div>
-</section>
-<section id="kingdoms" class="sheet page" hidden>
- <div class="bar"><button class="back" data-go="shop" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Kingdoms</h1></div>
- <div id="kBody"></div>
+<section id="kingdoms" class="sheet page kpage" hidden>
+ <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Kingdoms</h1></div>
+ <div id="kBody" class="kbody"></div>
 </section>
 <section id="setup" class="sheet" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Choose your army</h1></div>
  <div id="civs"></div>
  <div id="sBody"><p id="sSoon" class="soonText">Coming soon</p>
  <div><h2>Kingdom bonus</h2><p id="bonus"></p></div>
- <div><h2>Hero</h2><div id="heroes" role="group" aria-label="Hero"></div></div>
+ <div><h2>Hero</h2><div id="heroes" role="group" aria-label="Hero"></div><p id="heroWhat" aria-live="polite"></p></div>
  <div><h2>Starting squads</h2><div id="picks"></div></div></div>
  <button class="go" id="start">Start battle</button>
 </section>
-<section id="chronicle" class="sheet page" hidden><h1 class="off" id="chTitle"></h1><div id="chBody"></div>
-</section>
 <section id="incipit" class="sheet over" hidden><p id="iText" class="tale2"></p><div id="iFlags"></div></section>
 <div id="board" hidden></div><div id="shade" hidden></div>
-<button class="corner cl" id="kPrev" hidden aria-label="Previous kingdom"></button><button class="corner cr" id="kNext" hidden aria-label="Next kingdom"></button>
+<button class="corner cr" id="kNext" hidden aria-label="Next kingdom"></button>
 <div id="cover" role="button" tabindex="0" aria-label="Open the book"><div><h1>Vanward</h1><img src="units/cover-medal.webp" alt="" draggable="false"><p>The book of our battles</p><small>Tap to open</small></div><span class="corner cr"></span></div>
 <section id="pause" class="sheet over" hidden>
  <h1>Paused</h1>
@@ -917,14 +895,14 @@ const WHEEL = [...Object.keys(CIVS), ...Object.keys(COMING)], civName = k => CIV
 // Endless wheel of kingdoms. The row holds the whole list five times. Whenever it comes to rest outside the middle copy, it
 // moves by whole lists back to the same kingdom in the middle copy, which looks identical, so there is never an end to reach.
 // Built once, then only the highlight changes, so a redraw never interrupts a swipe
-const COPIES = 5, HOME = 2 * WHEEL.length, offCenter = (row, b) => { const q = b.getBoundingClientRect(), w = row.getBoundingClientRect(); return q.left + q.width / 2 - w.left - w.width / 2; };
+const COPIES = 5, HOME = 2 * WHEEL.length, offCenter = (row, b) => b.offsetLeft - row.offsetLeft + b.offsetWidth / 2 - row.scrollLeft - row.clientWidth / 2;
 function drawSwipe(id, now, pick) {
   const el = $(id), arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; let row = el.firstElementChild;
   if (!row) {
     el.innerHTML = `<div class="swipe" role="group" aria-label="Kingdom">${Array.from({ length: COPIES }, (_, c) => WHEEL.map(k => `<button data-k="${k}" aria-label="${civName(k)}"${c === 2 ? '' : ' tabindex="-1" aria-hidden="true"'}><img src="${FLAGS[k]}" alt="" draggable="false"></button>`).join('')).join('')}</div><div class="civname"><button data-by="-1" aria-label="Previous kingdom">${arrow('M15 4 7 12l8 8')}</button><b aria-live="polite"></b><button data-by="1" aria-label="Next kingdom">${arrow('M9 4l8 8-8 8')}</button></div><div class="dots">${WHEEL.map(() => '<i></i>').join('')}</div>`;
     row = el.firstElementChild; let aim = null, held = false, timer = 0; const all = [...row.children];
     const nearest = () => { let best = 0, gap = 1e9; all.forEach((b, i) => { const d = Math.abs(offCenter(row, b)); if (d < gap) { gap = d; best = i; } }); return best; };
-    const home = () => { const i = nearest(), j = HOME + i % WHEEL.length; if (i !== j) row.scrollLeft += all[j].getBoundingClientRect().left - all[i].getBoundingClientRect().left; return j; };
+    const home = () => { const i = nearest(), j = HOME + i % WHEEL.length; if (i !== j) row.scrollLeft += all[j].offsetLeft - all[i].offsetLeft; return j; };
     const rest = () => { clearTimeout(timer); timer = setTimeout(() => { if (held || !row.clientWidth) return; aim = null; home(); }, 160); };
     const to = i => { if (i < 1 || i > all.length - 2) i = home() + Math.sign(i - HOME); aim = i; row.scrollTo({ left: row.scrollLeft + offCenter(row, all[i]), behavior: 'smooth' }); };
     row.addEventListener('touchstart', () => { held = true; aim = null; }, { passive: true });
@@ -938,22 +916,28 @@ function drawSwipe(id, now, pick) {
 function centerSwipe() { for (const id of ['civs']) { const el = $(id), row = el.firstElementChild; if (!row || el.closest('section').hidden) continue; row.scrollLeft += offCenter(row, row.children[HOME + WHEEL.indexOf(el.dataset.now)]); } }
 let turning = 0; addEventListener('resize', () => { cancelAnimationFrame(turning); turning = requestAnimationFrame(centerSwipe); });
 
-const recallHero = () => { const mine = heroesOf(cfg.civ); cfg.hero = mine.includes(me.heroes[cfg.civ]) ? me.heroes[cfg.civ] : mine[0]; }; // each kingdom remembers its own hero
+const LOCKED = new Set(), owned = k => !LOCKED.has(k); // heroes a player still has to earn. None yet
+const recallHero = () => { const mine = heroesOf(cfg.civ).filter(owned); cfg.hero = mine.includes(me.heroes[cfg.civ]) ? me.heroes[cfg.civ] : mine[0]; }; // each kingdom remembers its own hero
 let looking = cfg.civ; // the kingdom in the middle of the wheel. cfg.civ only ever holds one that can be played
 function drawSetup() {
   drawSwipe('civs', looking, k => { looking = k; if (CIVS[k]) cfg.civ = k; drawSetup(); });
   const soon = !CIVS[looking]; $('sBody').classList.toggle('soon', soon); $('start').disabled = soon; if (soon) return;
   $('bonus').textContent = CIVS[cfg.civ].note;
-  recallHero(); const H = HEROES[cfg.hero];
-  $('heroes').innerHTML = `<button id="heroNow" data-go="chronicle">${face(cfg.hero)}<span><b>${H.name}</b><small>${heroText(H)}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;
+  recallHero(); const H = HEROES[cfg.hero], list = heroesOf(cfg.civ), now = $('heroes').dataset.of === cfg.civ;
+  if (!now) { // four places: this kingdom's heroes, then card backs for heroes still to come
+    $('heroes').dataset.of = cfg.civ; const lock = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V8a4.500 4.500 0 0 1 9 0v3h-2.400V8a2.100 2.100 0 0 0-4.200 0v3z"/><rect x="5" y="10.500" width="14" height="10.500" rx="2"/><path d="M12 14v3.500" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    $('heroes').innerHTML = Array.from({ length: Math.max(4, list.length) }, (_, i) => { const k = list[i], mine = k && owned(k); return `<button ${mine ? `data-hero="${k}"` : 'disabled'} aria-label="${k ? HEROES[k].name + (mine ? '' : ', locked') : 'A hero still to come, locked'}" style="--art:url(units/${k ? 'hero-' + k : 'back-' + cfg.civ}.webp)">${mine ? '' : lock}</button>`; }).join('');
+  }
+  for (const b of $('heroes').children) press(b, b.dataset.hero === cfg.hero);
+  $('heroWhat').innerHTML = `<b>${H.name}</b>${heroText(H)}`;
   $('picks').innerHTML = [0, 1, 2].map(i => `<div class="three"><b>${i + 1}</b>${TYPES.map(t => `<button data-pick="${i}" data-t="${t}" aria-pressed="${cfg.picks[i] === t}" style="padding:4px 2px">${unitName(cfg.civ, t)}</button>`).join('')}</div>`).join('');
 }
 $('setup').addEventListener('click', e => {
-  const d = e.target.closest('button')?.dataset; if (!d?.t) return;
+  const d = e.target.closest('button')?.dataset; if (d?.hero) { me.heroes[cfg.civ] = d.hero; save(); return drawSetup(); } if (!d?.t) return;
   cfg.picks[+d.pick] = d.t; drawSetup();
 });
-const PAGES = ['tutorial', 'options', 'home', 'profile', 'edit', 'friends', 'shop', 'kingdoms', 'setup', 'chronicle'], ALL = [...PAGES, 'incipit', 'pause', 'result', 'award'];
-const DEPTH = { tutorial: 1, award: 2.5, home: 0, options: 1, profile: 1, friends: 1, shop: 1, setup: 1, edit: 2, kingdoms: 2, chronicle: 2, pause: 2.5, result: 2.5, incipit: 3 }; // how far into the book each page is
+const PAGES = ['tutorial', 'options', 'home', 'profile', 'edit', 'friends', 'kingdoms', 'setup'], ALL = [...PAGES, 'incipit', 'pause', 'result', 'award'];
+const DEPTH = { tutorial: 1, award: 2.5, home: 0, options: 1, profile: 1, friends: 1, kingdoms: 1, setup: 1, edit: 2, pause: 2.5, result: 2.5, incipit: 3 }; // how far into the book each page is
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Turn a whole page around the spine. `top` is the page that moves: the old one going forward, the new one coming back
 let leafing = null;
@@ -974,8 +958,7 @@ function show(id) {
 }
 // The curled corner is one drawing, used wherever a page can be turned
 document.documentElement.style.setProperty('--curl', `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="u" gradientUnits="userSpaceOnUse" x1="61" y1="61" x2="100" y2="100"><stop offset="0" stop-color="#3a1f08" stop-opacity=".78"/><stop offset=".45" stop-color="#3a1f08" stop-opacity=".28"/><stop offset="1" stop-color="#3a1f08" stop-opacity=".05"/></linearGradient><linearGradient id="f" gradientUnits="userSpaceOnUse" x1="34" y1="34" x2="61" y2="61"><stop offset="0" stop-color="#fff6dc"/><stop offset=".42" stop-color="#e9d6a8"/><stop offset=".72" stop-color="#fdf1d0"/><stop offset="1" stop-color="#b8965a"/></linearGradient><filter id="b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs><path d="M100 22L22 100H100Z" fill="#e8d6ab"/><path d="M100 22L22 100H100Z" fill="url(#u)"/><path d="M100 18C74 20 48 24 29 31C24 52 19 76 17 100L30 100L100 30Z" fill="#1d0d04" opacity=".62" filter="url(#b)"/><path d="M100 22C78 23 54 27 36 36C28 55 23 78 22 100Z" fill="url(#f)" stroke="#7d5c2a" stroke-width="1.300" stroke-linejoin="round"/></svg>')}")`);
-const corner = (d, what) => `<button class="corner ${d > 0 ? 'cr' : 'cl'}" data-turn="${d}" aria-label="${d > 0 ? 'Next' : 'Previous'} ${what}"></button>`;
-function corners() { const on = !$('kingdoms').hidden && !leafing; $('kPrev').hidden = $('kNext').hidden = !on; }
+function corners() { const on = !$('kingdoms').hidden && !leafing; $('kNext').hidden = !on; }
 // Page titles open with a painted letter
 // Letters rarely sit in the middle of their own line, so measure the ink and nudge each one to the centre of its square
 const inkPen = document.createElement('canvas').getContext('2d');
@@ -987,7 +970,7 @@ function plumb(el = document) {
 }
 const titled = (el, t) => { el.innerHTML = `<span class="cap"><i>${t[0]}</i></span>${esc(t.slice(1))}`; plumb(el); };
 document.fonts?.ready.then(() => plumb()); addEventListener('load', () => plumb());
-function openPage(id) { g = null; endLesson(); $('game').hidden = true; sample.n++; tuneFor(); ({ tutorial: drawTutorial, home: drawHome, options: drawOptions, profile: drawProfile, edit: startEdit, friends: drawFriends, shop: drawShop, kingdoms: drawKingdoms, chronicle: drawChronicle, setup: () => { looking = cfg.civ; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
+function openPage(id) { g = null; endLesson(); $('game').hidden = true; sample.n++; tuneFor(); ({ tutorial: drawTutorial, home: drawHome, options: drawOptions, profile: drawProfile, edit: startEdit, friends: drawFriends, kingdoms: drawKingdoms, setup: () => { looking = cfg.civ; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
 const pageName = () => { const h = location.hash.slice(1); return h === 'army' ? 'setup' : h === 'battle' || PAGES.includes(h) ? h : 'home'; };
 const go = id => { const h = id === 'setup' ? 'army' : id; if (location.hash.slice(1) === h) route_(); else location.hash = h; };
 function route_() {
@@ -1082,7 +1065,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 44'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 45'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1092,11 +1075,11 @@ const LORE = {
 // Each story opens with the hero's name, whose first letter is the painted initial. Paintings: units/hero-*.webp and units/init-*.webp
 // Turning to the next kingdom: a copy of the page being left keeps the old picture while the real page moves on underneath
 function turnKingdom(d) {
-  leafing?.end(); const page = $('kingdoms'), old = page.cloneNode(true), was = shown, at = page.scrollTop, n = WHEEL.length; old.removeAttribute('id'); for (const e of old.querySelectorAll('[id]')) e.removeAttribute('id'); old.style.paddingBottom = '96px';
+  leafing?.end(); const page = $('kingdoms'), old = page.cloneNode(true), was = shown, at = page.scrollTop, n = WHEEL.length; old.removeAttribute('id'); for (const e of old.querySelectorAll('[id]')) e.removeAttribute('id');
   page.before(old); old.scrollTop = at; shown = WHEEL[(WHEEL.indexOf(shown) + d + n) % n]; drawKingdoms(); page.scrollTop = 0;
   const L = leafOver(d > 0 ? old : page, d, ok => { old.remove(); if (!ok) { shown = was; drawKingdoms(); page.scrollTop = at; } corners(); }); corners(); return L;
 }
-$('kPrev').onclick = () => turnKingdom(-1).glide(1, calm() ? 1 : 620); $('kNext').onclick = () => turnKingdom(1).glide(1, calm() ? 1 : 620);
+$('kNext').onclick = () => turnKingdom(1).glide(1, calm() ? 1 : 620);
 {
   let G = null; const page = $('kingdoms');
   page.addEventListener('pointerdown', e => { if (e.isPrimary) G = { id: e.pointerId, x: e.clientX, y: e.clientY, L: null }; });
@@ -1115,86 +1098,10 @@ const HERO_LORE = {
   edward: ['Edward I', ', called Longshanks for his great height, conquered Wales and then marched on Scotland. At Falkirk in 1298 his massed longbowmen broke the Scottish spear rings.'],
   bruce: ['Robert the Bruce', ' lost his first battles as king and went into hiding. At Bannockburn in 1314 he felled a charging knight with one blow of his axe, and his spearmen beat a larger English army.'],
 };
-const face = k => `<i class="face" style="background-image:url(units/hero-${k}.webp)"></i>`;
 function book(k) {
   const H = HEROES[k], [name, story] = HERO_LORE[k];
   return `<article class="book"><img class="pic" src="units/hero-${k}.webp" alt="Painting of ${H.name}" draggable="false"><div class="tale"><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p></div><div class="abil"><b class="rub">Ability</b><p>${H.text}${H.duration ? ` for ${H.duration} seconds` : ''}. ${H.cooldown} second cooldown.</p></div></article>`;
 }
-// The hero book. `open` is the hero whose two leaves lie flat. While a page turns, `turning` holds the leaf between
-// two neighbours: t runs from 0 (flat on the right) to 1 (flat on the left). A finger moves t directly, then it glides home.
-const tome = { list: [], open: 0, turn: null, glide: 0 };
-function leaf(k, side) {
-  const H = HEROES[k], [name, story] = HERO_LORE[k];
-  return side === 'l' ? `<div class="leaf l"><div class="head"><button class="back" data-go="setup" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><span>${tome.list.length > 1 ? 'Choose your hero' : 'Your hero'}</span></div><div class="mini" style="--art:url(units/hero-${k}.webp)"><img class="fig" src="units/tall-${k}.webp" alt="Painting of ${H.name}" draggable="false"><img class="arch" src="units/canopy.webp" alt="" draggable="false"></div>${tome.list.length > 1 ? `<button data-hero="${k}" aria-pressed="${cfg.hero === k}">${cfg.hero === k ? 'Chosen' : 'Choose'}</button>` : ''}</div>`
-    : `<div class="leaf r"><div class="head"><span>${CIVS[H.civ].name}</span></div><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p><div class="power"><b class="rub">Ability</b><p>${H.text}${H.duration ? ` for ${H.duration} seconds` : ''}. ${H.cooldown} second cooldown.</p></div></div>`;
-}
-function drawChronicle() {
-  recallHero(); cancelAnimationFrame(tome.glide); tome.turn = null; tome.list = heroesOf(cfg.civ); tome.open = tome.list.indexOf(cfg.hero);
-  const n = tome.list.length; $('chTitle').textContent = n > 1 ? 'Choose your hero' : 'Your hero'; layPages();
-}
-// Two leaves lying flat, both as tall as the longest page in the book
-const flat = (l, r) => `${leaf(tome.list[l], 'l')}${leaf(tome.list[r], 'r')}<u class="ul"></u><u class="ur"></u>${l === r && l > 0 ? corner(-1, 'hero') : ''}${l === r && r < tome.list.length - 1 ? corner(1, 'hero') : ''}`;
-function layPages() {
-  $('chBody').innerHTML = `<div class="tome"><div class="pages">${flat(tome.open, tome.open)}</div></div>`;
-  requestAnimationFrame(sizePages);
-}
-function sizePages() {
-  const box = $('chBody').querySelector('.pages'), book = box?.parentElement; if (!box?.offsetWidth || tome.turn) return;
-  // The two leaves are the whole page
-  const room = Math.max(430, $('chronicle').clientHeight), w = box.offsetWidth / 2, tall = room; book.style.setProperty('--lw', w + 'px'); book.style.setProperty('--fold', tome.list.length > 1 ? '58px' : '0px'); $('chronicle').style.overflow = room > $('chronicle').clientHeight ? '' : 'visible';
-  const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;inset:0;visibility:hidden'; probe.innerHTML = tome.list.map(k => leaf(k, 'r')).join(''); box.append(probe); for (const b of probe.children) b.style.height = 'auto';
-  const longest = f => { book.style.setProperty('--fs', f + 'px'); return Math.max(...[...probe.children].map(b => b.offsetHeight)); };
-  let f = Math.min(29, w / 10.4), need = longest(f); while (need > tall && f > 14.5) need = longest(f -= 0.5); // the largest lettering that fits the page
-  probe.remove(); const high = Math.max(tall, need); box.style.height = high + 'px'; const pic = high - (tome.list.length > 1 ? 58 + 58 : 0) - 16 - 46 - 10; // what is left for the painting
-  book.style.setProperty('--pw', pic * 0.655 + 'px'); book.style.setProperty('--ph', w * 2.45 + 'px');
-}
-// Lift the leaf between hero a and hero a + 1. It is cut into strips that follow a curve, so the page can bend
-const STRIPS = 10;
-function lift(a, t) {
-  const box = $('chBody').querySelector('.pages'), w = box.offsetWidth / 2, sw = w / STRIPS, page = (k, side, x) => leaf(tome.list[k], side).replace('class="leaf', `style="width:${w}px;left:${x}px" class="leaf`);
-  const cut = (k, side, x) => `<div class="side ${side === 'l' ? 'b' : ''}" style="width:${sw + 0.8}px">${page(k, side, x)}<u></u></div>`; let html = '';
-  for (let j = 0; j < STRIPS; j++) html += cut(a, 'r', -j * sw) + cut(a + 1, 'l', -(w - (j + 1) * sw));
-  box.innerHTML = flat(a, a + 1) + `<div class="turn" aria-hidden="true" style="width:${w}px">${html}</div>`;
-  const all = [...box.querySelectorAll('.side')]; tome.turn = { a, t, box, sw, strips: Array.from({ length: STRIPS }, (_, j) => [all[2 * j], all[2 * j + 1]]) }; bend(t);
-}
-function bend(t) {
-  const T = tome.turn; T.t = t; const curl = Math.sin(t * Math.PI) * 34; let at = 0;
-  let x = 0, z = 0; // where each strip starts, worked out along the curve from the spine
-  T.strips.forEach(([f, b], j) => {
-    at += j ? -2 * curl / (STRIPS - 1) : curl - 180 * t; const r = at * Math.PI / 180, x2 = x + T.sw * Math.cos(r), z2 = z - T.sw * Math.sin(r), up = Math.max(0, -Math.sin(r)), seen = Math.round(z + z2);
-    f.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${at}deg)`; b.style.transform = `translate3d(${x2}px,0,${z2}px) rotateY(${at + 180}deg)`; f.style.zIndex = b.style.zIndex = seen; f.lastChild.style.opacity = up * 0.34; b.lastChild.style.opacity = up * 0.22; x = x2; z = z2;
-  });
-  T.box.querySelector(':scope>.ur').style.opacity = t < 1 ? 0.5 * Math.min(1, (1 - t) * 1.6) * Math.min(1, t * 8) : 0; T.box.querySelector(':scope>.ul').style.opacity = 0.42 * Math.max(0, Math.sin(Math.max(0, t - 0.35) / 0.65 * Math.PI));
-}
-function glideTo(end) {
-  const T = tome.turn, from = T.t, t0 = performance.now(), ms = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 260 + 560 * Math.abs(end - from); cancelAnimationFrame(tome.glide);
-  const tick = now => {
-    if (tome.turn !== T) return; const q = Math.min(1, Math.max(0, (now - t0) / ms)), e = from === 0 || from === 1 ? (q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) ** 2) : 1 - (1 - q) ** 2;
-    bend(from + (end - from) * e); if (q < 1) tome.glide = requestAnimationFrame(tick); else land(end);
-  }; tome.glide = requestAnimationFrame(tick); T.end = end;
-}
-function land(end) { const T = tome.turn; cancelAnimationFrame(tome.glide); tome.open = T.a + end; tome.turn = null; T.box.innerHTML = flat(tome.open, tome.open); }
-function turnBy(d) { if (tome.turn) land(tome.turn.end ?? Math.round(tome.turn.t)); const to = tome.open + d; if (to < 0 || to >= tome.list.length) return; lift(Math.min(tome.open, to), d > 0 ? 0 : 1); glideTo(d > 0 ? 1 : 0); }
-let grab = null, dropped = 0;
-$('chBody').addEventListener('pointerdown', e => { if (e.isPrimary && !grab) grab = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, v: 0, lx: e.clientX, lt: e.timeStamp }; });
-$('chBody').addEventListener('pointermove', e => {
-  const G = grab; if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x;
-  if (!G.on) {
-    if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - G.y)) return;
-    if (tome.turn) land(tome.turn.end ?? Math.round(tome.turn.t)); G.dir = dx < 0 ? 1 : -1; const to = tome.open + G.dir; if (to < 0 || to >= tome.list.length) { grab = null; return; }
-    G.on = true; G.x = e.clientX; G.w = $('chBody').offsetWidth * 0.78; try { $('chBody').setPointerCapture(e.pointerId); } catch {} lift(Math.min(tome.open, to), G.dir > 0 ? 0 : 1); return;
-  }
-  if (e.timeStamp > G.lt) { G.v = 0.6 * G.v + 0.4 * (e.clientX - G.lx) / (e.timeStamp - G.lt); G.lx = e.clientX; G.lt = e.timeStamp; }
-  if (tome.turn) bend(Math.max(0, Math.min(1, (G.dir > 0 ? 0 : 1) - dx / G.w)));
-});
-const letGo = e => {
-  const G = grab; if (!G || e.pointerId !== G.id) return; grab = null; if (!G.on || !tome.turn) return; dropped = performance.now();
-  const t = tome.turn.t, moved = G.dir > 0 ? t : 1 - t, flick = -G.v * G.dir > 0.35, back = -G.v * G.dir < -0.35, go = e.type !== 'pointercancel' && !back && (moved > 0.35 || flick);
-  glideTo(go === G.dir > 0 ? 1 : 0);
-};
-$('chBody').addEventListener('pointerup', letGo); $('chBody').addEventListener('pointercancel', letGo);
-$('chBody').onclick = e => { if (e.target.closest('.back')) return; const k = e.target.closest('[data-hero]')?.dataset.hero; if (k && performance.now() - dropped > 80) { me.heroes[cfg.civ] = k; save(); go('setup'); return; }
-  const side = !k && performance.now() - dropped > 80 && (e.target.closest('.pages>.corner') || e.target.closest('.pages>.leaf')); if (side) turnBy(+side.dataset.turn || (side.classList.contains('r') ? 1 : -1)); }; // tapping a page turns it too
 let shown = 'french';
 function drawKingdoms() {
   const plate = `<img class="kflag" src="${FLAGS[shown]}" alt="" draggable="false"><p class="kname">${civName(shown)}</p>`;
@@ -1280,14 +1187,6 @@ const copy = async (t, done) => { try { await navigator.clipboard.writeText(t); 
 $('fCopy').onclick = () => copy(codeOf(me), 'Your code was copied.');
 $('fShare').onclick = async () => { const t = `Play Vanward with me: https://donrigoose.github.io/medieval-arena/medieval-arena-app/\nMy player code: ${codeOf(me)}`; try { await navigator.share({ text: t }); } catch (e) { if (e?.name !== 'AbortError') copy(t, 'Your invite was copied. Paste it into a message.'); } };
 
-// Shop: what you own, and what is planned. Nothing can be bought yet.
-const SOON_HEROES = [['Charlemagne', 'french'], ['William the Conqueror', 'english'], ['Henry V', 'english']];
-function drawShop() {
-  const helm = '<svg class="hr" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 18C9 9 14 5 20 5s11 4 11 13v13l-7 4h-8l-7-4zM9 19h22M20 5v30M13 25h3M24 25h3"/></svg>';
-  $('shBody').innerHTML = `<h2>Kingdoms</h2>${Object.keys(CIVS).map(k => `<button class="item" data-civ="${k}"><img src="${FLAGS[k]}" alt="" draggable="false"><span><b>${CIVS[k].name}</b><small>See its troops and hero</small></span><span class="tag">Owned</span></button>`).join('')}${Object.keys(COMING).map(k => `<button class="item" data-civ="${k}"><img src="${FLAGS[k]}" alt="" draggable="false"><b>${COMING[k]}</b><span class="tag">Coming soon</span></button>`).join('')}
-   <h2 style="margin-top:20px">Heroes</h2>${Object.entries(HEROES).map(([k, h]) => `<button class="item" data-civ="${h.civ}">${face(k)}<span><b>${h.name}</b><small>${CIVS[h.civ].name}</small></span><span class="tag">Owned</span></button>`).join('')}${SOON_HEROES.map(([n, c]) => `<div class="card item later">${helm}<span><b>${n}</b><small>${CIVS[c].name}</small></span><span class="tag">Coming later</span></div>`).join('')}`;
-}
-$('shBody').onclick = e => { const b = e.target.closest('[data-civ]'); if (b) { shown = b.dataset.civ; go('kingdoms'); } };
 function start() {
   const others = Object.keys(CIVS).filter(k => k !== cfg.civ), foe = others[Math.floor(Math.random() * others.length)], foeHeroes = heroesOf(foe), foeHero = foeHeroes[Math.floor(Math.random() * foeHeroes.length)], rp = () => botPick(foe, Math.random());
   g = createGame({ civs: [cfg.civ, foe], heroes: [cfg.hero, foeHero], picks: [cfg.picks, [0, 1, 2, 3, 4, 5].map(rp)], seed: Math.floor(Math.random() * 1e9) });
@@ -1699,8 +1598,8 @@ for (const f of ['700 20px "Grenze Gotisch"', '500 20px Alegreya', '500 16px "Al
 const SHEET = { archer: 96, spear: 140, knight: 148 }, PX = 2, SIZE = { archer: 1.42, spear: 1.42, knight: 1.32 }, art = {}, TALL = { archer: 29, spear: 29, knight: 43 };
 for (const c in CIVS) for (const k in SHEET) { const im = picture(`units/${c}-${k}.webp`, 2); im.decode?.().catch(() => {}); art[c + k] = im; }
 for (const c in CIVS) { const im = picture(`units/${c}-cards.webp`); art[c + 'cards'] = im; }
-for (const f of ['icons', 'battle', 'cover-frame', 'cover-medal', 'vinebar', 'parchment', 'leather', 'init-blue', 'towers', 'flags', 'props', 'canopy', ...Object.keys(CIVS).map(c => 'back-' + c)]) { const im = picture(`units/${f}.webp`); art[f] = im; } // loaded up front, so menus work offline
-for (const k in HEROES) for (const f of ['hero', 'init', 'tall']) { const im = picture(`units/${f}-${k}.webp`); art[f + '-' + k] = im; }
+for (const f of ['icons', 'battle', 'cover-frame', 'cover-medal', 'vinebar', 'parchment', 'leather', 'init-blue', 'towers', 'flags', 'props', ...Object.keys(CIVS).map(c => 'back-' + c)]) { const im = picture(`units/${f}.webp`); art[f] = im; } // loaded up front, so menus work offline
+for (const k in HEROES) for (const f of ['hero', 'init']) { const im = picture(`units/${f}-${k}.webp`); art[f + '-' + k] = im; }
 for (const k in COMING) { const im = picture(FLAGS[k]); art[k + 'flag'] = im; }
 const still = team => team ? Math.PI / 2 : -Math.PI / 2, turn = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
 function pose(u, dt) {
@@ -1907,7 +1806,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 44';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 45';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
