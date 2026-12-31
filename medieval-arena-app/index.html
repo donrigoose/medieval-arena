@@ -47,11 +47,11 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 #hero b{position:relative;font-size:26px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;min-width:46px;height:46px;border-radius:23px;display:grid;place-items:center;background:#17100ad9;box-shadow:0 0 0 2px #e6b03a}
 #hero .bk::before{content:"";position:absolute;inset:0 0 auto;height:calc(100% - var(--p,0%));background:#0c0805a6}
 #hero.ready .up{box-shadow:0 0 0 2px #23160f,0 0 0 5px var(--gold),0 0 18px 5px #ffd75e99}#hero.on .up{box-shadow:0 0 0 2px #23160f,0 0 0 5px #fff,0 0 20px 7px var(--hc)}#hero .up b{align-self:end;margin-bottom:5px;font-size:19px;min-width:32px;height:32px}#hero:not(.on) .up b{display:none}
-#hero:active .card{scale:.95}
+#hero:active .card{scale:.95}#hero.aim .up{animation:aim .7s ease-in-out infinite alternate}@keyframes aim{to{box-shadow:0 0 0 2px #23160f,0 0 0 7px #fff,0 0 24px 9px #ffd75e}}
 #types{position:absolute;bottom:6px;width:112px;background:var(--panel);border-radius:10px;padding:5px 6px 6px;display:grid;gap:4px;justify-items:center;box-shadow:0 2px 10px #0008}
 #types>svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #typeRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}#typeRow button{height:52px;padding:0;display:grid;place-items:center;background:var(--you);border-color:var(--you)}#typeRow .pt{width:46px;height:46px}#typeRow button{overflow:hidden;background:#3a4632}
-#bar .nx{position:absolute;top:3px;right:3px;width:25px;height:25px;border-radius:5px;overflow:hidden;background:var(--gold);display:grid;place-items:center}#bar .nx .pt{width:21px;height:21px;margin:0}
+#bar .won{position:absolute;top:3px;left:3px;font:800 14px/1 'Alegreya Sans',sans-serif;color:#17100a;background:#fff;border-radius:5px;padding:3px 4px;box-shadow:0 0 0 1.5px #17100a}#bar .hid .pt{opacity:.45}#bar .nx{position:absolute;top:3px;right:3px;width:25px;height:25px;border-radius:5px;overflow:hidden;background:var(--gold);display:grid;place-items:center}#bar .nx .pt{width:21px;height:21px;margin:0}
 .swipe{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:8px 14%;scrollbar-width:none;overscroll-behavior-x:contain}.swipe::-webkit-scrollbar{display:none}
 .swipe button{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0;border:0;border-radius:10px;overflow:hidden;background:none;line-height:0;box-shadow:0 0 0 1.5px #0003;opacity:.45;transition:opacity .15s}
 .swipe button[aria-pressed=true]{opacity:1;background:none;box-shadow:0 0 0 4px var(--gold)}.swipe img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 45</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 46</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -279,6 +279,7 @@ const RULES = {
   suddenDeath: 240, suddenRespawn: 26, timeLimit: 300,
   strongholdTower: { range: 175, dmg: 30, cd: 1 }, // a team's own strong site
   zoneTower: { range: 175, dmg: 8.8, cd: 1 },
+  keep: { site: 155, home: 180, foe: 420, foot: 25, reach: 30 }, // William's tower: how far it stays from sites and bases, its size, and how close attackers get
   vision: 350, baseVision: 460, // twice the range of a zone tower and a base tower
   baseTower: { range: 230, dmg: 45, cd: 0.6 },
 };
@@ -298,9 +299,27 @@ const HEROES = {
   joan: { name: 'Joan of Arc', civ: 'french', duration: 0, cooldown: 90, heal: 100, text: 'All your troops on the field heal 100 health' },
   edward: { name: 'Edward I', civ: 'english', duration: 8, cooldown: 40, archerDamage: 2, kiteSpeed: 1, text: 'Longbowmen do +2 damage and step back at full speed' },
   bruce: { name: 'Robert the Bruce', civ: 'scottish', duration: 0, cooldown: 75, rally: 10, text: 'All respawning squads return 10 seconds sooner' },
+  guesclin: { name: 'Bertrand du Guesclin', civ: 'french', duration: 15, cooldown: 60, ride: true, text: 'Your knights can ride through forests' },
+  william: { name: 'William the Conqueror', civ: 'english', duration: 0, cooldown: 60, keep: 1000, text: 'Build a tower anywhere you can see. It has 1,000 health, and a new one replaces the old one' },
+  prince: { name: 'The Black Prince', civ: 'english', duration: 15, cooldown: 75, turn: 2, lead: true, text: 'The next 2 enemies your troops kill join the squad that killed them at full health' },
+  douglas: { name: 'The Black Douglas', civ: 'scottish', duration: 10, cooldown: 75, hide: true, lead: true, text: 'Your archers and spearmen are invisible until they fight' },
+  agnes: { name: 'Black Agnes', civ: 'scottish', duration: 12, cooldown: 75, rate: { site: 2, base: 1.5 }, text: 'Your sites shoot twice as fast and your base 1.5 times as fast' },
 };
 const heroesOf = civ => Object.keys(HEROES).filter(h => HEROES[h].civ === civ);
 const heroFor = civ => Object.keys(HEROES).find(h => HEROES[h].civ === civ);
+// Black Prince: soldiers who changed sides follow the squad that beat them, as a band of their own (k is the squad's number + 10). Nobody replaces or heals them
+const squadOf = (g, u) => u.k > 9 ? g.teams[u.team].bands[u.k - 10] : g.teams[u.team].squads[u.k];
+// Black Douglas: a hidden squad can't be seen, chased or shot at until it fights
+const hid = (g, u) => { const s = squadOf(g, u); return s.hidden > g.t && s.combat <= s.hideAt; };
+// Bertrand du Guesclin: knights ride through forests. A knight still among the trees when it ends rides on to the edge
+const legsOf = (g, team, type) => type === 'knight' && heroOn(g, team)?.ride ? 'rider' : type, legs = (g, u) => u.thru ? 'rider' : legsOf(g, u.team, u.type);
+// William the Conqueror: why a tower can't stand here, or nothing when it can
+function noKeep(g, team, p) {
+  const { w, h } = RULES.field; if (p.x < 40 || p.y < 40 || p.x > w - 40 || p.y > h - 40 || TERRAIN.some(o => p.x > o.x0 - 34 && p.x < o.x1 + 34 && p.y > o.y0 - 34 && p.y < o.y1 + 34)) return 'ground';
+  if (g.zones.some(z => dist(p, z) < RULES.keep.site)) return 'site';
+  if (dist(p, g.teams[team].base) < RULES.keep.home || dist(p, g.teams[1 - team].base) < RULES.keep.foe) return 'base';
+  return canSee(g, team, p) ? '' : 'fog';
+}
 const heroOn = (g, team) => { const h = g.teams[team].hero; return h && g.t < h.until ? HEROES[h.id] : null; };
 // Terrain. Cliffs stop everyone. Woods are thin shortcuts through a cliff that stop mounted troops only. Both block arrows.
 // Blue's strong site is the left one: cliffs shield it from red's side and it is open toward blue's base.
@@ -374,11 +393,11 @@ function statsFor(civ, t) {
 function createGame({ civs, picks, seed = 1, heroes = civs.map(heroFor) }) {
   const { w, h } = RULES.field;
   const g = {
-    t: 0, seed, over: null, soldiers: [], events: [], marches: [], nextId: 1,
+    t: 0, seed, over: null, soldiers: [], events: [], marches: [], turned: [], nextId: 1,
     zones: [{ id: 0, name: 'Left', x: 300, y: h / 2 }, { id: 1, name: 'Middle', x: w / 2, y: h / 2 }, { id: 2, name: 'Right', x: w - 300, y: h / 2 }]
       .map(z => ({ ...z, owner: null, taker: null, progress: 0, cd: 0, contested: false })),
     teams: [0, 1].map(i => ({
-      i, civ: civs[i], hero: heroes[i] ? { id: heroes[i], readyAt: HEROES[heroes[i]].cooldown, until: -1, uses: 0 } : null, base: { x: w / 2, y: i ? 170 : h - 170, hp: RULES.baseHealth, hitAt: -99, cd: 0 }, spawnPref: null, lost: 0, killed: 0, killedPop: 0,
+      i, civ: civs[i], hero: heroes[i] ? { id: heroes[i], readyAt: HEROES[heroes[i]].cooldown, until: -1, uses: 0 } : null, base: { x: w / 2, y: i ? 170 : h - 170, hp: RULES.baseHealth, hitAt: -99, cd: 0 }, keep: null, bands: [0, 1, 2, 3, 4, 5].map(k => ({ k: k + 10, team: i, state: 'gone', order: null, combat: -99 })), spawnPref: null, lost: 0, killed: 0, killedPop: 0,
       stats: Object.fromEntries(TYPES.map(t => [t, statsFor(civs[i], t)])),
       squads: [0, 1, 2, 3, 4, 5].map(k => ({ k, team: i, type: picks[i][k] || 'spear', next: picks[i][k] || 'spear', state: 'locked', timer: 0, order: null, refill: 0, combat: -99 })),
     })),
@@ -397,10 +416,11 @@ const popOf = (g, team) => g.soldiers.reduce((n, u) => n + (u.team === team ? UN
 function canSee(g, team, p) {
   if (dist(p, g.teams[team].base) < RULES.baseVision) return true;
   for (const z of g.zones) if (z.owner === team && dist(p, z) < RULES.vision) return true;
+  const K = g.teams[team].keep; if (K && dist(p, K) < RULES.vision) return true;
   for (const u of g.soldiers) if (u.team === team && dist(p, u) < RULES.vision) return true;
   return false;
 }
-function updateVision(g) { g.lookAt = g.t + 0.2; for (const u of g.soldiers) u.seen = canSee(g, 1 - u.team, u); }
+function updateVision(g) { g.lookAt = g.t + 0.2; for (const u of g.soldiers) u.seen = !hid(g, u) && canSee(g, 1 - u.team, u); }
 function seenCenter(g, s) {
   let x = 0, y = 0, n = 0;
   for (const u of g.soldiers) if (u.seen && u.team === s.team && u.k === s.k) { x += u.x; y += u.y; n++; }
@@ -439,13 +459,13 @@ function archerBlock(g, s, c, dt) {
   if (gap > 25) { b.x += (c.x - mean.x - b.x) * (1 - 25 / gap); b.y += (c.y - mean.y - b.y) * (1 - 25 / gap); }
   b.cd -= dt;
   const focus = s.order.kind === 'attack' ? s.order.target : null, reach = v => dist(c, v) <= st.range + UNITS[v.type].r && clearShot(c, v);
-  if (b.prey && (b.prey.dead || !reach(b.prey) || (focus !== null && b.prey.k !== focus))) b.prey = null;
+  if (b.prey && (b.prey.dead || hid(g, b.prey) || !reach(b.prey) || (focus !== null && b.prey.k !== focus))) b.prey = null;
   const pick = () => {
     let best = null, bd = 1e9;
-    for (const v of g.soldiers) if (v.team !== s.team && !v.dead && reach(v) && (focus === null || v.k === focus)) { const d = dist(c, v); if (d < bd) { bd = d; best = v; } }
+    for (const v of g.soldiers) if (v.team !== s.team && !v.dead && !hid(g, v) && reach(v) && (focus === null || v.k === focus)) { const d = dist(c, v); if (d < bd) { bd = d; best = v; } }
     return best;
   };
-  b.prey ||= pick(); const keep = b.prey ? null : atBase(g, s);
+  b.prey ||= pick(); const keep = b.prey ? null : siege(g, s, c);
   let mx = 0, my = 0;
   if (b.prey) {
     if (b.cd <= 0) {
@@ -454,23 +474,28 @@ function archerBlock(g, s, c, dt) {
         if (!b.prey || b.prey.dead) b.prey = pick(); // spare arrows go to the next target, none are wasted
         if (!b.prey) break;
         u.swing = g.t; u.face = Math.atan2(b.prey.y - u.y, b.prey.x - u.x);
-        hurt(g, b.prey, (st.dmg + (hero?.archerDamage || 0)) * (0.8 + 0.4 * rnd(g)), 'archer', s.team);
+        hurt(g, b.prey, (st.dmg + (hero?.archerDamage || 0)) * (0.8 + 0.4 * rnd(g)), 'archer', s.team, s);
         g.events.push({ e: 'shot', x: u.x, y: u.y, tx: b.prey.x, ty: b.prey.y, team: s.team, type: 'archer', t: g.t });
       }
     } else if (b.cd > RULES.kite.aim) {
-      for (const v of g.soldiers) if (v.team !== s.team && !v.dead && v.type !== 'archer' && men.some(u => dist(u, v) < RULES.kite.range)) { const d = dist(c, v) || 1; mx += (c.x - v.x) / d; my += (c.y - v.y) / d; }
+      for (const v of g.soldiers) if (v.team !== s.team && !v.dead && !hid(g, v) && v.type !== 'archer' && men.some(u => dist(u, v) < RULES.kite.range)) { const d = dist(c, v) || 1; mx += (c.x - v.x) / d; my += (c.y - v.y) / d; }
       const a = Math.hypot(mx, my); if (a > 0.01) { mx *= st.speed * kite / a; my *= st.speed * kite / a; } else mx = my = 0;
     }
-  } else if (keep && dist(c, keep) <= st.range + RULES.baseReach && clearShot(c, keep)) {
+  } else if (keep && dist(c, keep) <= st.range + (keep.reach ?? RULES.baseReach) && clearShot(c, keep)) {
     if (b.cd <= 0) { b.cd = st.cd; s.combat = g.t; for (const u of men) { hitBase(g, keep, u, st.dmg + (hero?.archerDamage || 0)); g.events.push({ e: 'shot', x: u.x, y: u.y, tx: keep.x + (rnd(g) - 0.5) * 60, ty: keep.y + (rnd(g) - 0.5) * 50, team: s.team, type: 'archer', t: g.t }); } }
   } else {
-    const goal = post(s), far = Math.hypot(goal.x - b.x, goal.y - b.y), to = far > 2 ? walkTo(g, b, 'archer', goal) : goal, d = Math.hypot(to.x - b.x, to.y - b.y);
+    const goal = keep?.reach ? keep : post(s), far = Math.hypot(goal.x - b.x, goal.y - b.y), to = far > 2 ? walkTo(g, b, 'archer', goal) : goal, d = Math.hypot(to.x - b.x, to.y - b.y);
     if (d > 2) { const v = Math.min(st.speed, d / dt); mx = (to.x - b.x) / d * v; my = (to.y - b.y) / d * v; }
   }
   b.x = Math.max(45, Math.min(RULES.field.w - 45, b.x + mx * dt)); b.y = Math.max(30, Math.min(RULES.field.h - 30, b.y + my * dt)); pushOut(b, 'archer', 9);
 }
 // Attackers strike a base when no enemy soldier is in reach
 const atBase = (g, s) => { const b = g.teams[1 - s.team].base; return !running(s.order) && s.order.kind !== 'attack' && s.order.kind !== 'march' && dist(s.order, b) < 240 ? b : null; };
+// What a squad with nobody left to fight should strike: the enemy base it was sent to, or an enemy tower beside it
+function siege(g, s, c) {
+  const b = atBase(g, s), K = g.teams[1 - s.team].keep; if (b || !K || !c || running(s.order) || s.order.kind === 'attack' || s.order.kind === 'march') return b;
+  return dist(c, K) < (s.order.kind === 'hold' ? 215 : 260) && canSee(g, s.team, K) ? K : null;
+}
 function hitBase(g, b, u, dmg) { b.hp = Math.max(0, b.hp - dmg * RULES.baseDamage[u.type] * (0.8 + 0.4 * rnd(g))); b.hitAt = g.t; u.swing = g.t; u.face = Math.atan2(b.y - u.y, b.x - u.x); }
 // Squads resting close together stand as one army: knights in front, then spearmen, then archers, two squads to a line.
 // Each squad gets its own post, so nobody fights over the same spot. A post only changes when the group does.
@@ -525,8 +550,8 @@ function contact(g, M) {
   for (const s of M.army) if (s.state === 'alive' && g.t - s.combat < 1) return true;
   if (!eager) return false;
   for (const u of g.soldiers) if (u.team === M.team && !u.dead && M.army.some(s => s.k === u.k)) {
-    const see = u.type === 'archer' ? UNITS.archer.range : 125; if (dist(M.goal, b) < 240 && dist(u, b) < see + 60) return true;
-    for (const v of g.soldiers) if (v.team !== u.team && !v.dead && dist(u, v) < see && !overCliff(u, v)) return true;
+    const see = u.type === 'archer' ? UNITS.archer.range : 125, K = g.teams[1 - M.team].keep; if (K && dist(u, K) < see + 60 && canSee(g, M.team, K)) return true; if (dist(M.goal, b) < 240 && dist(u, b) < see + 60) return true;
+    for (const v of g.soldiers) if (v.team !== u.team && !v.dead && !hid(g, v) && dist(u, v) < see && !overCliff(u, v)) return true;
   }
   return false;
 }
@@ -539,7 +564,7 @@ function stepMarches(g, dt) {
     const army = inMarch(M); if (army.length < 2) { breakMarch(g, M); continue; }
     if (M.then === 'attack') { const p = seenCenter(g, g.teams[1 - M.team].squads[M.target]); if (p) M.goal = { x: p.x, y: p.y }; for (const s of army) { s.order.x = M.goal.x; s.order.y = M.goal.y; } }
     if (g.t >= (M.look ?? 0)) { M.look = g.t + 0.15; if (contact(g, M)) { breakMarch(g, M); continue; } }
-    const type = army.some(s => s.type === 'knight') ? 'knight' : 'spear', to = route(type, M, M.goal), d = Math.hypot(to.x - M.x, to.y - M.y), want = d > 4 ? Math.atan2(to.y - M.y, to.x - M.x) : M.dir ?? 0;
+    const type = legsOf(g, M.team, army.some(s => s.type === 'knight') ? 'knight' : 'spear'), to = route(type, M, M.goal), d = Math.hypot(to.x - M.x, to.y - M.y), want = d > 4 ? Math.atan2(to.y - M.y, to.x - M.x) : M.dir ?? 0;
     if (M.dir === null) M.dir = want; else { let q = (want - M.dir) % (Math.PI * 2); if (q > Math.PI) q -= Math.PI * 2; if (q < -Math.PI) q += Math.PI * 2; M.dir += Math.max(-1.6 * dt, Math.min(1.6 * dt, q)); }
     const fx = Math.cos(M.dir), fy = Math.sin(M.dir), key = army.map(s => s.k + s.type).join();
     if (key !== M.key) { // give out places again when the army changes
@@ -551,7 +576,7 @@ function stepMarches(g, dt) {
     let lag = 0; for (const s of army) { const p = M.place.get(s), c = center(g, s), n = slot(s.type, squadSize(s.type) - 1, squadSize(s.type), 1).y / 2; lag = Math.max(lag, (M.x - c.x) * fx + (M.y - c.y) * fy + p.ahead - n, p.x === undefined ? 0 : dist(c, p) - 60); if (p.x !== undefined && dist(c, p) > 420) s.order = p.order; } // someone cut off goes on alone
     const v = M.speed * Math.max(lag > 90 ? 0 : 0.25, Math.min(1, 1 - (lag - 22) / 60)), go = Math.min(d, v * dt); if (d > 0.01) { M.x += (to.x - M.x) / d * go; M.y += (to.y - M.y) / d * go; } M.vx = d > 0.01 ? (to.x - M.x) / d * go / dt : 0; M.vy = d > 0.01 ? (to.y - M.y) / d * go / dt : 0;
     for (const s of army) { // where each squad belongs now. Beside a cliff it closes in on the leading point instead of ending up across it
-      const p = M.place.get(s); for (const k of [1, 0.6, 0.3, 0]) { p.k = k; p.x = M.x + fx * p.ahead - fy * p.side * k; p.y = M.y + fy * p.ahead + fx * p.side * k; if (clearWalk(s.type, M, p)) break; if (!k) { p.x = M.x; p.y = M.y; } }
+      const p = M.place.get(s); for (const k of [1, 0.6, 0.3, 0]) { p.k = k; p.x = M.x + fx * p.ahead - fy * p.side * k; p.y = M.y + fy * p.ahead + fx * p.side * k; if (clearWalk(legsOf(g, M.team, s.type), M, p)) break; if (!k) { p.x = M.x; p.y = M.y; } }
     }
     if (dist(M, M.goal) < 12 && (lag < 45 || g.t > (M.end ??= g.t + 12))) breakMarch(g, M, true);
   }
@@ -560,7 +585,7 @@ function stepMarches(g, dt) {
 function marchOn(g, u, S, i, n, st) {
   const M = S.order.march, p = M.place.get(S); if (p.x === undefined) { u.vx = u.vy = 0; return; }
   const q = slot(u.type, i, n, 1), fx = Math.cos(M.dir), fy = Math.sin(M.dir), goal = { x: p.x - fx * q.y - fy * q.x, y: p.y - fy * q.y + fx * q.x }, d = dist(u, goal);
-  let vx, vy; if (d < 160 && clearWalk(u.type, u, goal)) { vx = M.vx + (goal.x - u.x) * 2.5; vy = M.vy + (goal.y - u.y) * 2.5; } else { const to = walkTo(g, u, u.type, goal), e = dist(u, to) || 1; vx = (to.x - u.x) / e * st.speed; vy = (to.y - u.y) / e * st.speed; }
+  let vx, vy; if (d < 160 && clearWalk(legs(g, u), u, goal)) { vx = M.vx + (goal.x - u.x) * 2.5; vy = M.vy + (goal.y - u.y) * 2.5; } else { const to = walkTo(g, u, legs(g, u), goal), e = dist(u, to) || 1; vx = (to.x - u.x) / e * st.speed; vy = (to.y - u.y) / e * st.speed; }
   const v = Math.hypot(vx, vy), m = v > st.speed ? st.speed / v : 1; u.vx = vx * m; u.vy = vy * m;
 }
 function addSoldier(g, s, p, off) {
@@ -568,7 +593,7 @@ function addSoldier(g, s, p, off) {
   g.soldiers.push({ id: g.nextId++, team: s.team, k: s.k, type: s.type, x: p.x + off.x, y: p.y + off.y, hp: st.hp, cd: rnd(g) * st.cd, hit: -99 });
 }
 function spawnSquad(g, s) {
-  s.type = s.next; s.state = 'alive'; s.timer = 0; s.refill = 0; s.combat = -99; s.block = null; s.post = null;
+  s.type = s.next; s.state = 'alive'; s.timer = 0; s.refill = 0; s.combat = -99; s.block = null; s.post = null; s.hidden = -1;
   const p = spawnPoint(g, s.team), face = s.team ? -1 : 1, n = squadSize(s.type);
   const spread = p === g.teams[s.team].base ? (s.k % 3 - 1) * 105 : (s.k - 2.5) * 22;
   const c = { x: Math.max(60, Math.min(RULES.field.w - 60, p.x + spread)), y: p.y - face * 30 };
@@ -576,7 +601,7 @@ function spawnSquad(g, s) {
   s.order = { kind: 'hold', x: c.x, y: c.y };
 }
 function settle(g, u, dt) {
-  const S = g.teams[u.team].squads[u.k], w = u.wait ||= { x: u.x, y: u.y, t: g.t, order: null, rest: false }, busy = Math.hypot(u.vx, u.vy) > 5, post_ = post(S);
+  const S = squadOf(g, u), w = u.wait ||= { x: u.x, y: u.y, t: g.t, order: null, rest: false }, busy = Math.hypot(u.vx, u.vy) > 5, post_ = post(S);
   if (S.order.kind !== 'hold' || g.t - S.combat < 1.5 || (u.aim && !u.aim.dead) || w.order !== S.order || w.px !== post_.x || w.py !== post_.y) { u.wait = { x: u.x, y: u.y, t: g.t, order: S.order, px: post_.x, py: post_.y, rest: false }; return; }
   if (g.t - w.t > 0.8) { const gone = Math.hypot(u.x - w.x, u.y - w.y); if (w.rest ? gone > 26 : true) w.rest = !w.rest && busy && gone < 9; w.x = u.x; w.y = u.y; w.t = g.t; }
   if (w.rest) u.vx = u.vy = 0;
@@ -592,14 +617,25 @@ function refuge(g, team, from) {
   const safe = zonesOf(g, team).filter(z => !g.soldiers.some(u => u.team !== team && dist(u, z) < RULES.zoneRadius + 60));
   return [...safe, g.teams[team].base].sort((a, b) => dist(a, from) - dist(b, from))[0];
 }
-const wounded = (g, team) => g.soldiers.filter(u => u.team === team && !u.dead && u.hp < g.teams[team].stats[u.type].hp - 0.01);
+const wounded = (g, team) => g.soldiers.filter(u => u.team === team && u.k < 10 && !u.dead && u.hp < g.teams[team].stats[u.type].hp - 0.01);
 // Every player or bot action goes through here. Returns false when the action is not allowed.
 function command(g, team, c) {
   const s = g.teams[team].squads[c.squad];
   if (g.over) return false;
   if (c.type === 'hero') {
     const h = g.teams[team].hero; if (!h || g.t < h.readyAt) return false;
-    const { rally, heal } = HEROES[h.id];
+    const { rally, heal, turn, hide, ride, keep } = HEROES[h.id], T = g.teams[team];
+    if (keep) {
+      if (!Number.isFinite(c.x) || !Number.isFinite(c.y) || noKeep(g, team, c)) return false;
+      if (T.keep) g.events.push({ e: 'keepdown', x: T.keep.x, y: T.keep.y, team, swap: true, t: g.t });
+      T.keep = { x: c.x, y: c.y, hp: keep, max: keep, cd: 1, team, hitAt: -99, reach: RULES.keep.reach }; g.lookAt = 0;
+    }
+    if (turn) h.left = turn;
+    if (ride && !T.squads.some(q => q.state === 'alive' && q.type === 'knight')) return false;
+    if (hide) { // squads already in a fight can't slip away
+      const calm = T.squads.filter(q => q.state === 'alive' && q.type !== 'knight' && g.t - q.combat > 1); if (!calm.length) return false;
+      for (const q of calm) { q.hidden = g.t + HEROES[h.id].duration; q.hideAt = g.t; } g.lookAt = 0;
+    }
     if (heal) { // works at once on everyone standing, never above full health, and is never wasted when nobody is hurt
       const hurtOnes = wounded(g, team); if (!hurtOnes.length) return false;
       for (const u of hurtOnes) { u.hp = Math.min(g.teams[team].stats[u.type].hp, u.hp + heal); u.healed = g.t; }
@@ -622,24 +658,38 @@ function command(g, team, c) {
   else return false;
   return true;
 }
-function hurt(g, u, dmg, type, team) {
+function hurt(g, u, dmg, type, team, by) { // by: the squad that struck. Towers have none
   // Armor is a percentage. Arrow defense then takes a flat amount off each archer hit.
   const flat = type === 'archer' ? UNITS[u.type].arrowDefense || 0 : 0;
   u.hp -= Math.max(1, dmg * (1 - UNITS[u.type].armor) * (UNITS[type]?.bonus[u.type] || 1) - flat) * (heroOn(g, u.team)?.damageTaken ?? 1);
-  u.hit = g.t; g.teams[u.team].squads[u.k].combat = g.t;
-  if (u.hp <= 0 && !u.dead) { u.dead = true; g.teams[u.team].lost++; g.teams[team].killed++; g.teams[team].killedPop += UNITS[u.type].pop; g.events.push({ e: 'death', x: u.x, y: u.y, team: u.team, type: u.type, look: u.look, t: g.t }); }
+  u.hit = g.t; squadOf(g, u).combat = g.t;
+  if (u.hp <= 0 && !u.dead) { u.dead = true; g.teams[u.team].lost++; g.teams[team].killed++; g.teams[team].killedPop += UNITS[u.type].pop;
+    const h = g.teams[team].hero; if (by && heroOn(g, team)?.turn && h.left > 0) { h.left--; if (!h.left) h.until = g.t; g.turned.push({ team, k: by.k % 10, type: u.type, x: u.x, y: u.y }); return; } // the squad that lost him refills as usual
+    g.events.push({ e: 'death', x: u.x, y: u.y, team: u.team, type: u.type, look: u.look, t: g.t }); }
 }
 const homeSite = team => team ? 2 : 0; // each player's own left
 function tower(g, p, team, spec, dt) {
   p.cd -= dt; if (p.cd > 0) return;
   let best = null, bd = spec.range;
-  for (const u of g.soldiers) if (u.team !== team && !u.dead) { const d = dist(u, p); if (d < bd) { bd = d; best = u; } }
+  for (const u of g.soldiers) if (u.team !== team && !u.dead && !hid(g, u)) { const d = dist(u, p); if (d < bd) { bd = d; best = u; } }
   if (best && spec.dmg > 0.01) { p.cd = spec.cd; hurt(g, best, spec.dmg, null, team); g.events.push({ e: 'shot', x: p.x, y: p.y, tx: best.x, ty: best.y, team, tower: true, t: g.t }); }
 }
 function popIn(g, p, r) {
   const n = [0, 0];
   for (const u of g.soldiers) if (!u.dead && dist(u, p) < r) n[u.team] += UNITS[u.type].pop;
   return n;
+}
+// Men who changed sides go where their squad goes, just behind it. When the squad is wiped out they hold their ground
+function leadBands(g, cs) {
+  for (const T of g.teams) for (const B of T.bands) {
+    const c = B.state === 'alive' && center(g, B); if (!c) { B.state = 'gone'; B.order = null; continue; }
+    const S = T.squads[B.k - 10], pc = cs[T.i][S.k], back = T.i ? -46 : 46; cs[T.i][B.k] = c; let o;
+    if (S.state === 'alive' && pc) {
+      const q = S.order; if (q.kind === 'attack') o = { kind: 'attack', target: q.target, x: q.x, y: q.y };
+      else { const at = q.kind === 'march' ? pc : q.kind === 'hold' ? post(S) : q; o = { kind: q.kind === 'march' ? (q.then === 'move' ? 'move' : 'advance') : q.kind, ...pushOut({ x: at.x, y: at.y + back }, 'knight', 14) }; }
+    } else o = B.order?.kind === 'hold' ? B.order : { kind: 'hold', x: c.x, y: c.y };
+    if (B.order && B.order.kind === o.kind) Object.assign(B.order, o); else B.order = o;
+  }
 }
 function step(g, dt = 0.05) {
   if (g.over) return;
@@ -653,13 +703,14 @@ function step(g, dt = 0.05) {
     const p = seenCenter(g, g.teams[1 - T.i].squads[s.order.target]);
     if (p) { s.order.x = p.x; s.order.y = p.y; } else s.order = { kind: 'advance', x: s.order.x, y: s.order.y };
   }
+  leadBands(g, cs);
   if (g.marches.length) stepMarches(g, dt);
   if (g.t >= (g.formAt ?? 0)) formUp(g);
   for (const T of g.teams) for (const s of T.squads) if (s.state === 'alive' && s.type === 'archer' && cs[T.i][s.k]) archerBlock(g, s, cs[T.i][s.k], dt);
   const idx = {};
   for (const u of g.soldiers) {
-    const S = g.teams[u.team].squads[u.k], st = g.teams[u.team].stats[u.type], c = cs[u.team][u.k], face = u.team ? -1 : 1;
-    const key = u.team * 10 + u.k, i = idx[key] = (idx[key] ?? -1) + 1;
+    const S = squadOf(g, u), st = g.teams[u.team].stats[u.type], c = cs[u.team][u.k], face = u.team ? -1 : 1;
+    const key = u.team * 100 + u.k, i = idx[key] = (idx[key] ?? -1) + 1;
     u.cd -= dt;
     if (S.order.kind === 'march') { marchOn(g, u, S, i, c.n, st); continue; }
     if (S.block) { // archers just keep their place in the block
@@ -674,11 +725,11 @@ function step(g, dt = 0.05) {
     const so = slot(u.type, i, c.n, face);
     if (!goal) { const p = post(S); goal = { x: p.x + so.x, y: p.y + so.y }; }
     const ranged = st.range > 60;
-    let target = u.aim && !u.aim.dead && u.aimOrder === o && g.t < u.aimUntil ? u.aim : null;
+    let target = u.aim && !u.aim.dead && !hid(g, u.aim) && u.aimOrder === o && g.t < u.aimUntil ? u.aim : null;
     if (!running(o) && !target && !(u.aimOrder === o && g.t < u.aimUntil)) {
       const see = ranged ? st.range : 125; let bd = 1e9;
       for (const v of g.soldiers) {
-        if (v.team === u.team || v.dead) continue;
+        if (v.team === u.team || v.dead || hid(g, v)) continue;
         const d = dist(u, v);
         // Squads that are holding a spot do not chase far from it.
         if (focus === null && d > st.range + UNITS[v.type].r && dist(v, S.order) > 190 && dist(u, S.order) < 190) continue;
@@ -693,16 +744,16 @@ function step(g, dt = 0.05) {
     let mx = 0, my = 0;
     // Woods are a way through, not a hiding place: knights beside them can strike anyone inside
     const reach = target ? st.range + UNITS[target.type].r + (u.type === 'knight' && inWoods(target) ? 45 : 0) : 0;
-    const keep = target || focus !== null ? null : atBase(g, S), wall = keep && dist(u, keep) < 280;
-    if (wall && dist(u, keep) <= st.range + RULES.baseReach) {
+    const keep = target || focus !== null ? null : siege(g, S, c), wall = keep && dist(u, keep) < 300;
+    if (wall && dist(u, keep) <= st.range + (keep.reach ?? RULES.baseReach)) {
       if (u.cd <= 0) { u.cd = st.cd; S.combat = g.t; hitBase(g, keep, u, st.dmg); g.events.push({ e: 'hit', x: u.x, y: u.y, tx: keep.x, ty: keep.y, team: u.team, type: u.type, t: g.t }); }
     } else if (target && dist(u, target) <= reach) {
       if (u.cd <= 0) {
-        u.cd = st.cd; S.combat = g.t; u.swing = g.t; u.face = Math.atan2(target.y - u.y, target.x - u.x); hurt(g, target, st.dmg * (0.8 + 0.4 * rnd(g)), u.type, u.team);
+        u.cd = st.cd; S.combat = g.t; u.swing = g.t; u.face = Math.atan2(target.y - u.y, target.x - u.x); hurt(g, target, st.dmg * (0.8 + 0.4 * rnd(g)), u.type, u.team, S);
         g.events.push({ e: ranged ? 'shot' : 'hit', x: u.x, y: u.y, tx: target.x, ty: target.y, team: u.team, type: u.type, t: g.t });
       }
     } else {
-      const end = target || (wall ? keep : goal), to = dist(u, end) > 3 ? walkTo(g, u, u.type, end) : end, d = dist(u, to);
+      const end = target || (wall ? keep : goal), to = dist(u, end) > 3 ? walkTo(g, u, legs(g, u), end) : end, d = dist(u, to);
       if (d > 3) { const v = Math.min(st.speed, d / dt); mx = (to.x - u.x) / d * v; my = (to.y - u.y) / d * v; }
     }
     u.vx = mx; u.vy = my;
@@ -717,11 +768,21 @@ function step(g, dt = 0.05) {
     if (d < 0.01) { dx = rnd(g) - 0.5; dy = rnd(g) - 0.5; d = Math.hypot(dx, dy) || 1; }
     const f = (min - d) * 0.25 / d; p.x -= dx * f; p.y -= dy * f; q.x += dx * f; q.y += dy * f;
   }
-  for (const u of L) { pushOut(u, u.type, UNITS[u.type].r); u.x = Math.max(8, Math.min(RULES.field.w - 8, u.x)); u.y = Math.max(8, Math.min(RULES.field.h - 8, u.y)); }
+  for (const T of g.teams) if (T.keep) for (const u of L) { // nobody walks through a tower
+    const K = T.keep, min = RULES.keep.foot + UNITS[u.type].r, dx = u.x - K.x, dy = u.y - K.y, d = Math.hypot(dx, dy); if (d >= min) continue;
+    const a = (d > 0.01 ? Math.atan2(dy, dx) : u.id) + (u.id % 2 ? 0.07 : -0.07); u.x = K.x + Math.cos(a) * min; u.y = K.y + Math.sin(a) * min;
+  }
+  for (const u of L) { if (u.type === 'knight') u.thru = !!(u.thru || heroOn(g, u.team)?.ride) && inWoods(u); pushOut(u, legs(g, u), UNITS[u.type].r); u.x = Math.max(8, Math.min(RULES.field.w - 8, u.x)); u.y = Math.max(8, Math.min(RULES.field.h - 8, u.y)); }
   // Towers
-  for (const z of g.zones) if (z.owner !== null) tower(g, z, z.owner, z.id === homeSite(z.owner) ? RULES.strongholdTower : RULES.zoneTower, dt);
-  if (!isSudden(g)) for (const T of g.teams) tower(g, T.base, T.i, { ...RULES.baseTower, dmg: RULES.baseTower.dmg * towerStrength(g, T.i) }, dt);
+  for (const z of g.zones) if (z.owner !== null) tower(g, z, z.owner, z.id === homeSite(z.owner) ? RULES.strongholdTower : RULES.zoneTower, dt * (heroOn(g, z.owner)?.rate?.site ?? 1));
+  for (const T of g.teams) if (T.keep) { if (T.keep.hp > 0) tower(g, T.keep, T.i, RULES.zoneTower, dt); else { g.events.push({ e: 'keepdown', x: T.keep.x, y: T.keep.y, team: T.i, t: g.t }); T.keep = null; } }
+  if (!isSudden(g)) for (const T of g.teams) tower(g, T.base, T.i, { ...RULES.baseTower, dmg: RULES.baseTower.dmg * towerStrength(g, T.i) }, dt * (heroOn(g, T.i)?.rate?.base ?? 1));
   g.soldiers = g.soldiers.filter(u => !u.dead);
+  for (const q of g.turned.splice(0)) {
+    const st = g.teams[q.team].stats[q.type], B = g.teams[q.team].bands[q.k]; if (B.state !== 'alive') { B.state = 'alive'; B.order = { kind: 'hold', x: q.x, y: q.y }; B.combat = g.t; }
+    const c = center(g, g.teams[q.team].squads[q.k]); if (c && dist(c, q) > 90) { const p = pushOut({ x: c.x + (rnd(g) - 0.5) * 50, y: c.y + (q.team ? -40 : 40) }, 'knight', 12); q.x = p.x; q.y = p.y; } // beaten from afar: he crosses over to them
+    g.soldiers.push({ id: g.nextId++, team: q.team, k: B.k, type: q.type, x: q.x, y: q.y, hp: st.hp, cd: st.cd, hit: -99, turned: g.t }); g.events.push({ e: 'turn', team: q.team, k: q.k, x: q.x, y: q.y, type: q.type, t: g.t });
+  }
   // Zones: an enemy zone must be cleared to neutral first, then captured
   for (const z of g.zones) {
     const n = popIn(g, z, RULES.zoneRadius); z.contested = n[0] > 0 && n[1] > 0;
@@ -739,6 +800,8 @@ function step(g, dt = 0.05) {
       if (z.owner !== null) g.events.push({ e: 'lost', zone: z.id, team: z.owner, t: g.t }); z.owner = null; z.taker = who; z.progress = 0; }
     }
   }
+  // Taking a site gives hidden squads away
+  for (const T of g.teams) for (const s of T.squads) if (s.state === 'alive' && s.hidden > g.t && g.zones.some(z => z.owner !== T.i && members(g, s).some(u => dist(u, z) < RULES.zoneRadius))) s.hidden = -1;
   for (const T of g.teams) if (T.base.hp <= 0) return end(g, 1 - T.i, 'base');
   // Squads: deaths, respawns, unlocks, refills
   for (const T of g.teams) {
@@ -751,10 +814,11 @@ function step(g, dt = 0.05) {
       if (s.state === 'respawning' && (s.timer -= dt) <= 0) spawnSquad(g, s);
       else if (s.state === 'alive') {
         const c = center(g, s);
-        if (c && c.n < squadSize(s.type) && g.t - s.combat > 4 && safeGround(g, T.i, c)) {
+        const home = c && (safeGround(g, T.i, c) || (s.order.kind === 'hold' && dist(c, s.order) < 230 && safeGround(g, T.i, s.order)));
+        if (home && c.n < squadSize(s.type) && g.t - s.combat > 4) {
           s.refill += dt; if (s.refill >= RULES.soldierRefill * UNITS[s.type].pop) { s.refill = 0; addSoldier(g, s, c, { x: 10, y: 10 }); }
         } else s.refill = 0;
-        if (c && g.t - s.combat >= RULES.mend.after && safeGround(g, T.i, c)) for (const u of members(g, s)) {
+        if (home && g.t - s.combat >= RULES.mend.after) for (const u of members(g, s)) {
           const max = T.stats[u.type].hp; if (u.hp < max) { u.hp = Math.min(max, u.hp + max * RULES.mend.rate * dt); u.mend = g.t; }
         }
       }
@@ -786,8 +850,19 @@ function botHero(g, me) {
     const back = wounded(g, me).reduce((n, u) => { const max = g.teams[me].stats[u.type].hp; return n + Math.min(heal, max - u.hp) / max * UNITS[u.type].pop; }, 0);
     if (back >= 7 || (back >= 4.5 && g.t > h.readyAt + 15)) command(g, me, { type: 'hero' }); return;
   }
+  const H = HEROES[h.id], T = g.teams[me], late = g.t - h.readyAt, up = T.squads.filter(s => s.state === 'alive'), foes = g.soldiers.filter(u => u.team !== me && u.seen);
+  if (H.keep) { // beside the site or the fight that matters most, and never swapped for no reason
+    const K = T.keep, dir = me ? 1 : -1, busy = p => foes.filter(u => dist(u, p) < 420).length, spots = [];
+    for (const z of g.zones) if (z.owner === me) spots.push([busy(z) + 2, { x: z.x, y: z.y + dir * 165 }], [busy(z) + 1, { x: z.x + 165, y: z.y }], [busy(z) + 1, { x: z.x - 165, y: z.y }]);
+    for (const s of up) { const c = center(g, s); spots.push([busy(c), { x: c.x, y: c.y - dir * 70 }]); }
+    if (K && K.hp > 350 && late < 45 && busy(K)) return;
+    const best = spots.filter(q => (q[0] > 4 || late > 12) && !noKeep(g, me, q[1]) && (!K || dist(K, q[1]) > 200 || K.hp < 350)).sort((a, b) => b[0] - a[0])[0]; if (best) command(g, me, { type: 'hero', ...best[1] }); return;
+  }
+  if (H.rate) { const near = [T.base, ...zonesOf(g, me)].reduce((n, p) => Math.max(n, foes.filter(u => dist(u, p) < 200).reduce((m, u) => m + UNITS[u.type].pop, 0)), 0); if (near >= 8) command(g, me, { type: 'hero' }); return; }
+  if (H.hide) { if (up.filter(s => s.type !== 'knight' && s.order.kind === 'advance' && g.t - s.combat > 1 && dist(center(g, s), s.order) > 260).length >= (late > 15 ? 1 : 2)) command(g, me, { type: 'hero' }); return; }
+  if (H.ride) { if (up.some(s => { const c = center(g, s), o = s.order; return s.type === 'knight' && o.kind !== 'hold' && route('knight', c, o).len - route('rider', c, o).len > (late > 15 ? 120 : 220); })) command(g, me, { type: 'hero' }); return; }
   const fighting = g.teams[me].squads.filter(s => s.state === 'alive' && g.t - s.combat < 1.2), pop = t => fighting.filter(s => !t || s.type === t).reduce((n, s) => n + members(g, s).length * UNITS[s.type].pop, 0);
-  if (h.id === 'edward' ? pop('archer') >= 7 : pop() >= Math.min(16, popOf(g, me) * 0.6) && pop() >= 7) command(g, me, { type: 'hero' });
+  if (h.id === 'edward' ? pop('archer') >= 7 : H.turn ? pop() >= 8 : pop() >= Math.min(16, popOf(g, me) * 0.6) && pop() >= 7) command(g, me, { type: 'hero' });
 }
 function createBot(team, level, seed = 7) { return { team, ...BOTS[level], at: 0.5, r: { seed } }; }
 function botThink(g, b) {
@@ -854,7 +929,7 @@ function botThink(g, b) {
   want.forEach((w, i) => { for (const m of take(w.z, i === want.length - 1 ? 9 : Math.max(1, Math.min(free.length - 1, w.foes + 1)))) send(m, w.z); });
   if (free.length) for (const m of free.splice(0)) send(m, zonesOf(g, me)[m.s.k % Math.max(1, held)] || T.base);
 }
-if (typeof module !== 'undefined') module.exports = { homeSite, TERRAIN, clearWalk, NAV, route, pushOut, HEROES, heroOn, heroFor, heroesOf, wounded, botPick, siteContested, towerStrength, canSee, updateVision, RULES, UNITS, CIVS, TYPES, createGame, step, command, createBot, botThink, popOf, zonesOf, center, spawnPoint, squadCap, popCap };
+if (typeof module !== 'undefined') module.exports = { squadOf, hid, noKeep, legs, homeSite, TERRAIN, clearWalk, NAV, route, pushOut, HEROES, heroOn, heroFor, heroesOf, wounded, botPick, siteContested, towerStrength, canSee, updateVision, RULES, UNITS, CIVS, TYPES, createGame, step, command, createBot, botThink, popOf, zonesOf, center, spawnPoint, squadCap, popCap };
 
 </script>
 <script>
@@ -874,8 +949,10 @@ const HERO_ICON = {
   bruce: '<path d="M33 20a13 13 0 1 1-4-9.400"/><path d="M30 4v7.500h-7.500"/><path d="M20 12.500v8l5.500 3.500"/>',
   edward: '<path d="M11 4c14 6 14 26 0 32"/><path d="M11 4v32"/><path d="M5 20h29M28 14l6 6-6 6"/>',
 };
-const HERO_COL = { charles: '#bfe3ff', edward: '#ffb03a', bruce: '#ffd75e', joan: '#fff3c4' };
-const heroText = h => h.duration ? `${h.text} for ${h.duration}s. ${h.cooldown}s cooldown.` : `${h.text}. ${h.cooldown}s cooldown.`;
+const HERO_COL = { charles: '#bfe3ff', edward: '#ffb03a', bruce: '#ffd75e', joan: '#fff3c4', guesclin: '#9be07a', william: '#ffd75e', prince: '#ffffff', douglas: '#b9a7ff', agnes: '#ffb03a' };
+const FOE_HERO = { charles: 'Their troops take 50% less damage.', joan: 'Their troops on the field heal 100 health.', edward: 'Their longbowmen hit harder and back up faster.', bruce: 'Their fallen squads return 10 seconds sooner.', guesclin: 'Their knights can ride through forests.', william: 'They built a tower. Destroy it or stay away.', prince: 'The next 2 soldiers they kill will join them.', douglas: 'Their archers and spearmen are hidden. Stay alert!', agnes: 'Their sites and base shoot faster.' };
+const heroLine = (h, s = 's') => h.lead ? `For ${h.duration}${s}, ${h.text[0].toLowerCase()}${h.text.slice(1)}.` : h.duration ? `${h.text} for ${h.duration}${s}.` : `${h.text}.`;
+const heroText = h => `${heroLine(h)} ${h.cooldown}s cooldown.`;
 const cfg = { civ: 'french', bot: 'normal', hero: 'charles', picks: ['spear', 'knight', 'archer', 'spear', 'knight', 'archer'] };
 let g = null, bot = null, sel = [0], paused = false, speed = 1, acc = 0, last = 0, fx = [], pings = [], note = null, alarm = 0, told = false, towerNews = false, editing = null, shownOver = false;
 let cam = { x: 0, y: 0 }, scale = 1, vw = 0, vh = 0, hints = [];
@@ -1065,7 +1142,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 45'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 46'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1097,10 +1174,15 @@ const HERO_LORE = {
   joan: ['Joan of Arc', ', a farmer\'s daughter, said saints had told her to save France. Still in her teens, she helped break the siege of Orléans in 1429. Two years later she was burned at the stake.'],
   edward: ['Edward I', ', called Longshanks for his great height, conquered Wales and then marched on Scotland. At Falkirk in 1298 his massed longbowmen broke the Scottish spear rings.'],
   bruce: ['Robert the Bruce', ' lost his first battles as king and went into hiding. At Bannockburn in 1314 he felled a charging knight with one blow of his axe, and his spearmen beat a larger English army.'],
+  guesclin: ['Bertrand du Guesclin', ' was a plain-looking knight from Brittany who rose to command the armies of France. He avoided big battles and won back most of the land England had taken with ambushes, raids, and sieges.'],
+  william: ['William the Conqueror', ', Duke of Normandy, landed in England in 1066 and won the crown at Hastings. He then held the country by building castles all across it.'],
+  prince: ['Prince Edward', ', known as the Black Prince, fought at Crécy when he was 16. At Poitiers in 1356 he captured the king of France himself.'],
+  douglas: ['Douglas', ', feared in England as the Black Douglas, was a master of the night raid. His men are said to have taken Roxburgh Castle in 1314 by creeping up to it disguised as cattle.'],
+  agnes: ['Agnes Randolph', ', called Black Agnes for her dark hair, held Dunbar Castle against an English army for about five months in 1338. After each attack she sent her maids to dust the walls.'],
 };
 function book(k) {
   const H = HEROES[k], [name, story] = HERO_LORE[k];
-  return `<article class="book"><img class="pic" src="units/hero-${k}.webp" alt="Painting of ${H.name}" draggable="false"><div class="tale"><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p></div><div class="abil"><b class="rub">Ability</b><p>${H.text}${H.duration ? ` for ${H.duration} seconds` : ''}. ${H.cooldown} second cooldown.</p></div></article>`;
+  return `<article class="book"><img class="pic" src="units/hero-${k}.webp" alt="Painting of ${H.name}" draggable="false"><div class="tale"><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p></div><div class="abil"><b class="rub">Ability</b><p>${heroLine(H, ' seconds')} ${H.cooldown} second cooldown.</p></div></article>`;
 }
 let shown = 'french';
 function drawKingdoms() {
@@ -1192,7 +1274,7 @@ function start() {
   g = createGame({ civs: [cfg.civ, foe], heroes: [cfg.hero, foeHero], picks: [cfg.picks, [0, 1, 2, 3, 4, 5].map(rp)], seed: Math.floor(Math.random() * 1e9) });
   COL[0] = KINGDOM[cfg.civ]; COL[1] = KINGDOM[foe]; $('game').style.setProperty('--you', COL[0]); barKey = '';
   bot = createBot(1, cfg.bot, Math.floor(Math.random() * 1e9));
-  sel = [0]; forts = []; paused = false; acc = 0; fx = []; pings = []; shownOver = false; editing = null; alarm = 0; litter = []; glide.x = glide.y = 0; told = towerNews = warned = false; cam = { x: F.w / 2, y: F.h - 420 };
+  sel = [0]; forts = []; turns = []; paused = false; acc = 0; fx = []; pings = []; shownOver = false; aiming = false; editing = null; alarm = 0; litter = []; glide.x = glide.y = 0; told = towerNews = warned = false; cam = { x: F.w / 2, y: F.h - 420 };
   hints = [[0, 'Tap to attack. Double-tap to move without fighting.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.'], [21, 'The card is your hero. It turns face up when the ability is ready.'], [28, `The left site is easiest for you to defend. The right is the enemy's.`], [36, 'Hurt squads recover at your base and your sites when they are out of combat.'], [44, `Archers and spearmen can cut through the woods. ${unitName(cfg.civ, 'knight')} can't.`]];
   { const id = g.teams[0].hero.id; $('hero').className = 'wait'; $('hero').innerHTML = `<span class="card"><span class="fc up" style="background-image:url(units/hero-${id}.webp)"><b></b></span><span class="fc bk" style="background-image:url(units/back-${cfg.civ}.webp)"><b></b></span></span>`; $('hero').style.setProperty('--hc', HERO_COL[id]); }
   clearPending(); if (location.hash !== '#battle') location.hash = 'battle'; $('types').hidden = true; $('game').hidden = false; fit(); bar();
@@ -1376,11 +1458,12 @@ function bar() {
     const b = $('bar').children[i], up = s.state === 'alive', n = up ? members(g, s).length / squadSize(s.type) : 0;
     b.classList.toggle('on', sel.includes(s.k)); b.classList.toggle('out', !up); press(b, sel.includes(s.k));
     b.querySelector('u').style.height = n * 100 + '%'; b.querySelector('b').textContent = up ? s.k + 1 : Math.ceil(s.timer) + 's';
+    const won = members(g, g.teams[0].bands[s.k]).length; let w = b.querySelector('.won'); if (won) { if (!w) { w = document.createElement('i'); w.className = 'won'; b.append(w); } if (w.textContent !== '+' + won) w.textContent = '+' + won; } else w?.remove(); b.classList.toggle('hid', up && s.hidden > g.t && s.combat <= s.hideAt);
   });
 }
 function heroButton() {
   const h = g.teams[0].hero, spec = HEROES[h.id], b = $('hero'), on = g.t < h.until, ready = !on && g.t >= h.readyAt;
-  const look = on ? 'on' : ready ? 'ready' : 'wait'; if (b.className !== look) b.className = look; if (!ready) b.querySelector(on ? '.up b' : '.bk b').textContent = Math.ceil(on ? h.until - g.t : h.readyAt - g.t);
+  const look = on ? 'on' : ready ? (aiming ? 'ready aim' : 'ready') : 'wait'; if (b.className !== look) b.className = look; if (!ready) b.querySelector(on ? '.up b' : '.bk b').textContent = Math.ceil(on ? h.until - g.t : h.readyAt - g.t);
   b.style.setProperty('--p', (on ? (h.until - g.t) / spec.duration : 1 - (h.readyAt - g.t) / spec.cooldown) * 100 + '%');
   b.setAttribute('aria-label', `${spec.name}: ${ready ? 'ready' : on ? 'active' : 'recharging'}`);
 }
@@ -1388,8 +1471,11 @@ $('hero').onclick = () => {
   if (!g || g.over || paused) return; closeTypes(); const h = g.teams[0].hero, spec = HEROES[h.id];
   if (spec.rally && g.t >= h.readyAt && !g.teams[0].squads.some(s => s.state === 'respawning')) return say('Save it for when squads are waiting to respawn.');
   if (spec.heal && g.t >= h.readyAt && !wounded(g, 0).length) return say('Save it for when your troops are hurt.');
+  if (spec.keep && g.t >= h.readyAt) { aiming = !aiming; clearPending(); heroButton(); return say(aiming ? `Tap where the tower should stand.${g.teams[0].keep ? ' Your old tower will fall.' : ''}` : 'No tower placed.', aiming ? 60000 : 2000); }
+  if (spec.ride && g.t >= h.readyAt && !g.teams[0].squads.some(s => s.state === 'alive' && s.type === 'knight')) return say('Save it for when you have knights on the field.');
+  if (spec.hide && g.t >= h.readyAt && !g.teams[0].squads.some(s => s.state === 'alive' && s.type !== 'knight' && g.t - s.combat > 1)) return say('Your archers and spearmen can\'t hide in the middle of a fight.');
   if (command(g, 0, { type: 'hero' })) { navigator.vibrate?.(35); heroButton(); }
-  else if (g.t >= h.until) say(`${spec.name} is ready in ${Math.ceil(h.readyAt - g.t)}s. ${spec.text}.`);
+  else if (g.t >= h.until) say(`${spec.name} is ready in ${Math.ceil(h.readyAt - g.t)}s. ${heroLine(spec)}`);
 };
 function selectAll() { const up = g.teams[0].squads.filter(s => s.state === 'alive').map(s => s.k); if (up.length) sel = up; allPick = sel.join(); bar(); }
 function openTypes(k) {
@@ -1452,7 +1538,12 @@ function order(p, kind) {
   pings.push({ ...p, t: performance.now(), foe: kind === 'advance' });
 }
 // Troops wait a moment for a possible second tap, so a double-tap never starts as an attack
-const DOUBLE = 230; let first = null;
+const DOUBLE = 230; let first = null, aiming = false;
+const NO_KEEP = { fog: 'You can only build where you can see.', site: 'Too close to a site. Pick another spot.', base: 'Too close to a base. Pick another spot.', ground: 'You can\'t build there. Pick open ground.' };
+function placeKeep(p) {
+  const why = noKeep(g, 0, p); if (why) { navigator.vibrate?.(40); return say(NO_KEEP[why]); }
+  if (command(g, 0, { type: 'hero', x: p.x, y: p.y })) { aiming = false; navigator.vibrate?.(35); heroButton(); }
+}
 function clearPending() { if (first) clearTimeout(first.timer); first = null; }
 function attackFrom(f) {
   if (!g || g.over) return; const live = f.sel.filter(alive); if (!live.length) return say('That squad is not on the field.');
@@ -1467,16 +1558,17 @@ function flush() { const f = first; clearPending(); if (f && !f.picked) attackFr
 const again = (x, y) => first && Math.hypot(x - first.x, y - first.y) < 45;
 function tap(x, y) {
   if (!g || g.over || paused) return; closeTypes();
-  const p = toField(x, y), now = performance.now();
+  const p = toField(x, y), now = performance.now(); if (aiming) { clearPending(); return placeKeep(p); }
   if (again(x, y)) { const f = first; clearPending(); sel = f.sel; bar(); return order(p, 'move'); }
   flush();
   const ring = lesson && !lesson.ok && sel.some(alive) && nowStep().mark?.(), foe = near(p, 1), mine = foe || (ring && dist(p, ring) < 75) ? null : near(p, 0), // a tap on the teacher's gold ring is always an order
-     picked = !!mine && (sel.length > 1 || sel[0] !== mine.k);
-  first = { x, y, p, sel: [...sel], foe: foe ? foe.k : null, picked, timer: setTimeout(flush, DOUBLE) };
-  if (picked) { sel = [mine.k]; return bar(); }
+     picked = !!mine && (sel.length > 1 || sel[0] !== mine.k % 10);
+  first = { x, y, p, sel: [...sel], foe: foe ? foe.k % 10 : null, picked, timer: setTimeout(flush, DOUBLE) };
+  if (picked) { sel = [mine.k % 10]; return bar(); }
   if (sel.some(alive)) pings.push({ ...p, t: now, foe: true });
 }
 function holdAt(x, y) {
+  if (aiming) return placeKeep(toField(x, y));
   const site = siteAt(toField(x, y)); if (!site) return; closeTypes();
   const name = site.id < 0 ? 'your base' : `the ${site.name.toLowerCase()} site`;
   if (!command(g, 0, { type: 'spawn', zone: site.id })) return say('Capture this site before you respawn here.');
@@ -1559,7 +1651,7 @@ function draw(now) {
   for (const T of g.teams) disc(T.base, RULES.baseRadius, '#0000', '#f3efe255');
   for (const z of g.zones) { disc(z, RULES.zoneRadius, z.owner === null ? '#f3efe21c' : COL[z.owner] + '40', '#f3efe28c'); if (z.taker !== null && (z.owner !== null || canSee(g, 0, z))) ring(cx, z, RULES.zoneRadius, canSee(g, 0, z) ? z.progress : 1, COL[z.taker]); }
   for (const q of sel) { const s = g.teams[0].squads[q], c = s.state === 'alive' && center(g, s), o = s.order; if (!c) continue;
-    if (dist(o, c) > 40) { cx.beginPath(); cx.moveTo(c.x, c.y); let at = c; for (let i = 0; i < 6; i++) { const p = route(s.type, at, o); cx.lineTo(p.x, p.y); if (Math.abs(p.len - dist(at, p)) < 1) break; at = p; } cx.strokeStyle = (o.then || o.kind) === 'move' ? '#ffffffb0' : '#ff9d8f'; cx.lineWidth = 4; cx.setLineDash([5, 11]); cx.stroke(); cx.setLineDash([]); } }
+    if (dist(o, c) > 40) { cx.beginPath(); cx.moveTo(c.x, c.y); let at = c; for (let i = 0; i < 6; i++) { const p = route(legsOf(g, 0, s.type), at, o); cx.lineTo(p.x, p.y); if (Math.abs(p.len - dist(at, p)) < 1) break; at = p; } cx.strokeStyle = (o.then || o.kind) === 'move' ? '#ffffffb0' : '#ff9d8f'; cx.lineWidth = 4; cx.setLineDash([5, 11]); cx.stroke(); cx.setLineDash([]); } }
   for (const z of g.zones) if (canSee(g, 0, z)) label(z.contested ? 'Contested' : z.name, z.x, z.y + RULES.zoneRadius + 34); // under the troops
   for (const f of fx) if (f.e === 'death' && f.type) sprite(g.teams[f.team].civ, f.type, 0, f.look ?? still(f.team), f.x, f.y, Math.max(0, 0.8 - (g.t - f.t)));
   drawTroops(paused ? 0 : Math.min(0.05, frameDt) * speed, paused || g.over ? 0 : acc);
@@ -1570,7 +1662,7 @@ function draw(now) {
     if (f.e !== 'death') { const q = a / 0.18, d = Math.hypot(f.tx - f.x, f.ty - f.y) || 1, l = f.tower ? 22 : 13, x = f.x + (f.tx - f.x) * q, y = f.y + (f.ty - f.y) * q; cx.strokeStyle = '#fffbe6'; cx.lineWidth = f.tower ? 4 : 2; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - (f.tx - f.x) / d * l, y - (f.ty - f.y) / d * l); cx.stroke(); } }
   const fk = fog.width / vw; paintFog(fc, fog.width, fog.height, fk, fog.width / 2 - cam.x * fk, fog.height / 2 - cam.y * fk, 0.62);
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(fog, 0, 0, cv.width, cv.height); world();
-  for (const f of forts) if (f.rise > 0 && !canSee(g, 0, f.at)) drawFlag(f); // who owns what is never hidden
+  for (const f of forts) if (f.rise > 0 && !f.K && !canSee(g, 0, f.at)) drawFlag(f); // who owns what is never hidden
   // Respawn flag: drawn on this player's screen only
   cx.setLineDash([12, 10]); cx.beginPath(); cx.arc(home.x, home.y, 124, 0, 7); cx.lineWidth = 5; cx.strokeStyle = '#ffd75e'; cx.stroke(); cx.setLineDash([]);
   flag(cx, { x: home.x + 62, y: home.y - 58 }, 46); label('Respawn', home.x, home.y - 134, 14, '#ffd75e');
@@ -1584,6 +1676,15 @@ function draw(now) {
     cx.fillStyle = '#14190f'; cx.fillRect(x - 4, y - 4, w + 8, 24); cx.fillStyle = '#4a4438'; cx.fillRect(x, y, w, 16); cx.fillStyle = '#fff0c0'; cx.fillRect(x, y, w * b.shown, 16);
     cx.fillStyle = q > 0.5 ? '#58b04a' : q > 0.25 ? '#e5a52c' : '#d8392b'; cx.fillRect(x, y, w * q, 16); cx.fillStyle = '#ffffff30'; cx.fillRect(x, y, w * q, 5); label(Math.ceil(b.hp), b.x, y + 13, 13);
   }
+  for (const T of g.teams) if (T.keep && (!T.i || canSee(g, 0, T.keep))) { // the health of a tower William built
+    const K = T.keep, q = Math.max(0, K.hp / K.max), w = 76, x = K.x - w / 2, y = K.y - 128; cx.fillStyle = '#14190f'; cx.fillRect(x - 3, y - 3, w + 6, 14); cx.fillStyle = '#4a4438'; cx.fillRect(x, y, w, 8); cx.fillStyle = T.i ? '#e2574a' : q > 0.5 ? '#58b04a' : q > 0.25 ? '#e5a52c' : '#d8392b'; cx.fillRect(x, y, w * q, 8);
+  }
+  if (aiming) { // where a tower can't stand
+    cx.lineWidth = 4; for (const [p, d] of [...g.zones.map(z => [z, RULES.keep.site]), [g.teams[0].base, RULES.keep.home], [g.teams[1].base, RULES.keep.foe]]) { cx.beginPath(); cx.arc(p.x, p.y, d, 0, 7); cx.fillStyle = '#d8392b2e'; cx.fill(); cx.setLineDash([12, 9]); cx.strokeStyle = '#ff8f80'; cx.stroke(); cx.setLineDash([]); }
+    if (g.teams[0].keep) label('This tower will fall', g.teams[0].keep.x, g.teams[0].keep.y + 44, 14, '#ff9d8f');
+  }
+  for (const f of turns) { const q = (g.t - f.t) / 1.1; if (q >= 1 || (f.team && !canSee(g, 0, f))) continue; oval(f.x, f.y, 14 + q * 34, `rgba(255,255,255,${1 - q})`, 5); }
+  turns = turns.filter(f => g.t - f.t < 1.1);
   pings = pings.filter(p => now - p.t < 500); for (const p of pings) { cx.beginPath(); cx.arc(p.x, p.y, 12 + (now - p.t) / 12, 0, 7); cx.lineWidth = 5; cx.strokeStyle = p.foe ? '#ff8f80' : '#fff'; cx.stroke(); }
   if (lesson) pointOut(now);
   drawMini(home);
@@ -1603,7 +1704,7 @@ for (const k in HEROES) for (const f of ['hero', 'init']) { const im = picture(`
 for (const k in COMING) { const im = picture(FLAGS[k]); art[k + 'flag'] = im; }
 const still = team => team ? Math.PI / 2 : -Math.PI / 2, turn = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
 function pose(u, dt) {
-  const moving = Math.hypot(u.vx || 0, u.vy || 0), since = g.t - (u.swing ?? -9), S = g.teams[u.team].squads[u.k]; u.look ??= still(u.team); u.step ??= u.id * 0.37;
+  const moving = Math.hypot(u.vx || 0, u.vy || 0), since = g.t - (u.swing ?? -9), S = squadOf(g, u); u.look ??= still(u.team); u.step ??= u.id * 0.37;
   const fighting = since < (u.type === 'archer' ? 1.5 : 1.3), want = fighting && (moving < 12 || since < 0.3) ? u.face : moving > 12 ? Math.atan2(u.vy, u.vx) : since > 2.5 && S.order?.kind === 'hold' ? still(u.team) : u.look; // idle troops face the enemy side
   u.look = turn(u.look, want, Math.min(1, dt * 11)); u.step += moving * dt / (u.type === 'knight' ? 40 : 30);
   if (moving > 12 && since > 0.25) return 1 + Math.floor(u.step * 4) % 4;
@@ -1619,7 +1720,7 @@ function sprite(civ, kind, frame, look, x, y, alpha = 1) {
 const oval = (x, y, r, col, w) => { cx.beginPath(); cx.ellipse(x, y, r, r * 0.8, 0, 0, 7); cx.lineWidth = w; cx.strokeStyle = col; cx.stroke(); };
 // Towers and flags (units/tower.py). The rules keep every tower at the middle of its site; only the drawing makes room for it.
 const FORT = [{ top: 40, foot: 29, men: [[2, 3]] }, { top: 53, foot: 35, men: [[-9, 2], [11, 4]] }, { top: 44, foot: 45, men: [[-14, 4], [14, 4], [0, -9]] }], FLAGROW = { french: 0, english: 1, scottish: 2 };
-let forts = [];
+let forts = [], turns = [];
 // Scenery (units/props.webp, made by art/props.cpp). The rules know only the pieces in WORKS and the camp wall. [x, y, w, h, left, top], 3 pixels to a unit
 const PROP = {"tent-french":[0,0,263,185,-102,-110],"tent-english":[265,0,263,185,-102,-110],"tent-scottish":[530,0,263,185,-102,-110],"palisade2":[0,187,346,162,-138,-90],"palisade":[348,187,345,144,-138,-95],"catapult":[695,187,210,143,-111,-87],"torch":[0,351,141,141,-30,-90],"tent":[143,351,170,135,-85,-74],"cart":[315,351,203,123,-63,-71],"volley":[520,351,171,116,-77,-57],"stakes":[693,351,261,115,-113,-68],"volley2":[0,494,162,108,-75,-65],"brazier":[164,494,101,86,-35,-52],"barrel":[267,494,127,84,-30,-43],"sword":[396,494,66,72,-24,-38],"fire":[464,494,96,71,-45,-36],"arrowC":[562,494,64,64,-19,-50],"stones":[628,494,99,64,-42,-33],"shield-french":[729,494,78,59,-36,-29],"shield-english":[809,494,78,59,-36,-29],"shield-scottish":[889,494,78,59,-36,-29],"arrowA":[969,494,45,51,-25,-25],"arrowB":[0,604,82,51,-18,-30],"arrowD":[84,604,49,51,-19,-14],"helmet":[135,604,61,47,-27,-23]};
 function prop(name, x, y, s = 1) { const q = PROP[name], k = s / 3; if (art.props.naturalWidth) cx.drawImage(art.props, q[0], q[1], q[2], q[3], x + q[4] * k, y + q[5] * k, q[2] * k, q[3] * k); }
@@ -1665,15 +1766,18 @@ function drawLying() { // under the troops
 function drawStand(q) { const { x, y } = q.at; prop(q.n.endsWith('-') ? q.n + g.teams[q.team].civ : q.n, x, y, q.s); if (isLit(q)) { const top = y - q.lit * 0.707 * q.s; flame(x, top + 2, (q.n === 'torch' ? 11 : 13) * Math.min(1.25, q.s), x + y); if (q.n === 'fire') smoke(x, top - 14, 9, 0.22, x); } }
 function updateForts(dt) {
   if (!forts.length) forts = [...g.zones.map(z => ({ z, at: z, rise: 0, team: null })), ...g.teams.map(T => ({ T, at: T.base, rise: 1, team: T.i, kind: 2 }))];
+  for (const T of g.teams) if (T.keep && !forts.some(f => f.K === T.keep)) forts.push({ K: T.keep, at: T.keep, rise: 0.02, team: T.i, kind: 0 });
+  forts = forts.filter(f => !f.K || f.rise > 0);
   for (const f of forts) {
     if (f.z && f.z.owner !== null) { if (f.team !== f.z.owner) f.rise = 0; f.team = f.z.owner; f.kind = f.z.id === homeSite(f.team) ? 1 : 0; }
-    f.rise = Math.max(0, Math.min(1, f.rise + (f.T || f.z.owner !== null ? dt * 1.6 : -dt * 2.5)));
+    f.rise = Math.max(0, Math.min(1, f.rise + (f.T || (f.K ? g.teams[f.team].keep === f.K : f.z.owner !== null) ? dt * 1.6 : -dt * 2.5)));
     const s = f.T ? towerStrength(g, f.team) : 1; f.men = f.rise < 1 ? 0 : s === 1 ? 9 : s > 0 ? 1 : 0; // fewer archers as a base tower weakens, none when it is off
   }
 }
 // Soldiers standing where a tower is are drawn just outside its walls
+const seenFort = f => !f.K || !f.team || canSee(g, 0, f.at); // an enemy's own tower is only seen up close
 function aside(u, x, y) {
-  for (const f of forts) if (f.rise > 0) { const R = FORT[f.kind].foot * f.rise, far = R * 2.3, dx = x - f.at.x, dy = (y - f.at.y) / 0.85, d = Math.hypot(dx, dy); if (d < far) { const a = d > 1 ? Math.atan2(dy, dx) : u.id * 2.4, q = R + d * (far - R) / far; return [f.at.x + Math.cos(a) * q, f.at.y + Math.sin(a) * q * 0.85]; } }
+  for (const f of forts) if (f.rise > 0 && seenFort(f)) { const R = FORT[f.kind].foot * f.rise, far = R * 2.3, dx = x - f.at.x, dy = (y - f.at.y) / 0.85, d = Math.hypot(dx, dy); if (d < far) { const a = d > 1 ? Math.atan2(dy, dx) : u.id * 2.4, q = R + d * (far - R) / far; return [f.at.x + Math.cos(a) * q, f.at.y + Math.sin(a) * q * 0.85]; } }
   return [x, y];
 }
 function drawFlag(f) {
@@ -1685,6 +1789,7 @@ function drawFort(f) {
   if (!im.naturalWidth || !fl.naturalWidth) return towerAt(f.at, COL[f.team], 20);
   if (f.rise < 1) cx.globalAlpha = Math.min(1, f.rise * 2); cx.drawImage(im, f.kind * 440, 0, 440, 440, x - w * 0.30, y - h * 0.66, w, h); cx.globalAlpha = 1;
   const top = y - S.top * f.rise; drawFlag(f); const hurtBase = f.T && f.T.base.hp / RULES.baseHealth; // a base smokes, then burns, as it loses health
+  if (f.K && f.K.hp < f.K.max / 2) smoke(x, top - 2, 26, 0.8, 0.3);
   S.men.slice(0, f.men).forEach(([mx, my], i) => { const since = g.t - (f.shot ?? -9) - i * 0.06; sprite(civ, 'archer', since < 0 || since > 1 ? 0 : since < 0.2 ? 7 : since < 0.5 ? 5 : 6, f.look ?? still(f.team), x + mx, top + my); });
   if (hurtBase < 0.34) for (const [a, b, s] of [[-27, -24, 17], [22, -12, 15], [3, 12, 20]]) flame(x + a, y + b, s, a);
   if (hurtBase < 0.67) { smoke(x - 20, top - 4, 38, 0.9, 0.1); if (hurtBase < 0.34) smoke(x + 20, top, 36, 0.9, 0.63); }
@@ -1692,16 +1797,17 @@ function drawFort(f) {
 function drawTroops(dt, ahead) {
   updateForts(paused ? 0 : frameDt * speed);
   const vis = g.soldiers.filter(u => !u.team || u.seen).map(u => { const [x, y] = aside(u, u.x + (u.vx || 0) * ahead, u.y + (u.vy || 0) * ahead); return { u, x, y }; }).sort((a, b) => a.y - b.y);
-  const later = [...forts.filter(f => f.rise > 0), ...STAND.filter(q => onScreen(q.at))].sort((a, b) => a.at.y - b.at.y), build = q => q.n ? drawStand(q) : drawFort(q); drawLying();
+  const later = [...forts.filter(f => f.rise > 0 && seenFort(f)), ...STAND.filter(q => onScreen(q.at))].sort((a, b) => a.at.y - b.at.y), build = q => q.n ? drawStand(q) : drawFort(q); drawLying();
   for (const { u, x, y } of vis) { // rings on the ground first
-    const r = u.type === 'knight' ? 18 : 10; if (!u.team && sel.includes(u.k)) oval(x, y, r, '#ffd75e', 2.2);
-    const h = g.teams[u.team].hero; if (h && g.t < h.until && (h.id === 'charles' || u.type === 'archer')) oval(x, y, r + 3, HERO_COL[h.id], 2.5);
+    const r = u.type === 'knight' ? 18 : 10; if (!u.team && sel.includes(u.k % 10)) oval(x, y, r, '#ffd75e', 2.2);
+    const h = g.teams[u.team].hero; if (h && g.t < h.until && (h.id === 'charles' || (h.id === 'edward' && u.type === 'archer') || (h.id === 'guesclin' && u.type === 'knight'))) oval(x, y, r + 3, HERO_COL[h.id], 2.5);
     if (g.t - (u.healed ?? -9) < 1.4) oval(x, y, r + 3, '#7dff9a', 2.5);
+    if (u.k > 9) { oval(x, y, r + 1, '#17100a', 4.5); oval(x, y, r + 1, '#fff', 1.8); }
   }
   for (const { u, x, y } of vis) {
     while (later.length && later[0].at.y <= y) build(later.shift());
     const civ = g.teams[u.team].civ, f = pose(u, dt);
-    if (!sprite(civ, u.type, f, u.look, x, y)) { cx.beginPath(); cx.arc(x, y, UNITS[u.type].r, 0, 7); cx.fillStyle = COL[u.team]; cx.fill(); }
+    if (!sprite(civ, u.type, f, u.look, x, y, hid(g, u) ? 0.42 : 1)) { cx.beginPath(); cx.arc(x, y, UNITS[u.type].r, 0, 7); cx.fillStyle = COL[u.team]; cx.fill(); }
   }
   later.forEach(build);
   for (const { u, x, y } of vis) { const max = g.teams[u.team].stats[u.type].hp; if (u.hp < max) { const t = y - TALL[u.type]; cx.fillStyle = '#14190fcc'; cx.fillRect(x - 7, t, 14, 2.6); cx.fillStyle = u.team ? '#ff9a86' : '#b7f06a'; cx.fillRect(x - 7, t, 14 * Math.max(0, u.hp / max), 2.6); } }
@@ -1731,6 +1837,7 @@ function drawMini(home) {
   const dot = (c, col, r) => { mx.beginPath(); mx.arc(c.x, c.y, r, 0, 7); mx.fillStyle = col; mx.fill(); mx.lineWidth = 16; mx.strokeStyle = '#14190f'; mx.stroke(); };
   for (const s of g.teams[1].squads) { const c = s.state === 'alive' && seenCenter(g, s); if (c) dot(c, COL[1], 58); }
   for (const s of g.teams[0].squads) { const c = s.state === 'alive' && center(g, s); if (c) dot(c, sel.includes(s.k) ? '#ffd75e' : '#fff', 58); }
+  for (const T of g.teams) if (T.keep && (!T.i || canSee(g, 0, T.keep))) { mx.fillStyle = '#14190f'; mx.fillRect(T.keep.x - 70, T.keep.y - 70, 140, 140); mx.fillStyle = COL[T.i]; mx.fillRect(T.keep.x - 48, T.keep.y - 48, 96, 96); }
   flag(mx, { x: home.x + 60, y: home.y - 20 }, 210);
   mx.strokeStyle = '#fff'; mx.lineWidth = 24; mx.strokeRect(cam.x - vw / 2, cam.y - vh / 2, vw, vh);
 }
@@ -1765,7 +1872,9 @@ function frame(now) {
         const n = zonesOf(g, 0).length, early = g.t < RULES.baseTowerSafeUntil;
         say(e.team ? `The enemy captured the ${g.zones[e.zone].name.toLowerCase()} site.` : n >= 2 && early ? `${n === 3 ? 'All' : 'Two'} sites held. The enemy base tower weakens at ${mmss(RULES.baseTowerSafeUntil)}.` : n === 3 ? 'All sites held. The enemy base tower is down. Attack!' : n === 2 ? 'Two sites held. The enemy base tower is at half strength.' : 'Site captured. Hold your finger on it to respawn there.');
       }
-      else if (e.e === 'hero') { const h = HEROES[g.teams[e.team].hero.id]; const ms = Math.max(3500, h.duration * 1000); if (!e.team) say(`${h.name}! ${h.text}.`, ms); else if (g.soldiers.some(u => u.team && u.seen)) say(`Enemy hero: ${h.name}. ${{ charles: 'Their troops take 50% less damage.', joan: 'Their troops on the field heal 100 health.', edward: 'Their longbowmen hit harder and back up faster.', bruce: 'Their fallen squads return 10 seconds sooner.' }[g.teams[e.team].hero.id]}`, ms); }
+      else if (e.e === 'hero') { const h = HEROES[g.teams[e.team].hero.id]; const ms = Math.max(3500, h.duration * 1000); if (!e.team) say(h.keep ? 'Your tower is up.' : `${h.name}! ${heroLine(h)}`, h.keep ? 2500 : ms); else if (h.keep ? canSee(g, 0, g.teams[1].keep) : h.hide || g.soldiers.some(u => u.team && u.seen)) say(`Enemy hero: ${h.name}. ${FOE_HERO[g.teams[e.team].hero.id]}`, ms); }
+      else if (e.e === 'keepdown') { if (!e.swap) { if (!e.team) say('Your tower was destroyed.'); else if (canSee(g, 0, e)) say('Enemy tower destroyed!'); } if (canSee(g, 0, e)) fell(e); }
+      else if (e.e === 'turn') { turns.push(e); if (!e.team) say(`An enemy ${UNITS[e.type].name.toLowerCase().replace(/men$/, 'man').replace(/s$/, '')} joined squad ${e.k + 1}!`, 3000); else if (canSee(g, 0, e)) say('The Black Prince took one of your soldiers.', 3000); }
       else if (e.e === 'lost' && e.team === 0) say(`You lost the ${g.zones[e.zone].name.toLowerCase()} site.`);
       if ((e.e === 'shot' || e.e === 'hit') && canSee(g, 0, e)) blow(e);
       if (e.e === 'death' && canSee(g, 0, e)) fell(e);
@@ -1806,7 +1915,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 45';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 46';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
