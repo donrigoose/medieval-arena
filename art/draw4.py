@@ -79,9 +79,16 @@ def prince(): # young, in black armour, three white feathers, sword on the groun
     hair=P('M-60 -18C-66 -92 -30 -106 0 -104C34 -106 66 -90 60 -18Q52 -44 30 -50Q0 -42 -30 -50Q-50 -44 -60 -18Z','#7a4e26')+P('M-44 -50Q-34 -84 -6 -96M-22 -50Q-16 -80 4 -94M22 -50Q24 -78 16 -94M42 -46Q42 -76 26 -92','none','#c08a50',3.4)
     o+=head(300,404,1.2,'',None,True,'#5a3719','#3f5f86',hair+fe+cor+P('M-14 74Q0 80 16 74','none','#7a4e26',5),back)
     # sword, point down, both hands
-    o+=P('M300 700V852','none',INK,36)+P('M300 700V852','none','#e2eaee',26)+P('M300 700V852','none','#7d909c',4)+P('M236 696Q300 714 364 696','none',INK,23)+P('M236 696Q300 714 364 696','none','#e6b03a',13)+P('M300 690V606','none',INK,21)+P('M300 690V606','none','#24242a',12)+f'<circle cx="300" cy="596" r="19" fill="url(#metal)" stroke="{INK}" stroke-width="5"/>'
+    o+=P('M300 700V852','none',INK,36)+P('M300 700V852','none','#e2eaee',26)+P('M300 700V852','none','#7d909c',4)+P('M236 696Q300 714 364 696','none',INK,23)+P('M236 696Q300 714 364 696','none','#e6b03a',13)+P('M300 690V580','none',INK,21)+P('M300 690V580','none','#24242a',12)+f'<circle cx="300" cy="566" r="19" fill="url(#metal)" stroke="{INK}" stroke-width="5"/>'
     o=o.replace('<!--h-->','')
-    h=fist(300,664,.86,1,gaunt=True)+fist(302,628,.8,-1,gaunt=True)
+    # forearms from the elbows to the hilt, each with its own cuff, then the hand that belongs to it
+    def forearm(ex,ey,wx,wy,a=35,b=23):
+        L=math.hypot(wx-ex,wy-ey); t=math.degrees(math.atan2(wy-ey,wx-ex)); up=-1 if wx>ex else 1 # up: the lit side
+        g=P(f'M0 {-a}Q{L*.45:.0f} {-a-5} {L:.0f} {-b}V{b}Q{L*.45:.0f} {a+7} 0 {a}Z','url(#black)')+P(f'M{L*.3:.0f} {-a-1}Q{L*.3+9:.0f} 0 {L*.3:.0f} {a+3}','none','#0b0b0f',4)+P(f'M{L*.36:.0f} {up*(a-11)}L{L*.66:.0f} {up*(b-2)}','none','#dfe5f0',5,'opacity=".8"')
+        g+=P(f'M{L*.7:.0f} {-b-11}Q{L*.7-9:.0f} 0 {L*.7:.0f} {b+11}L{L+3:.0f} {b}V{-b}Z','url(#black)')+P(f'M{L*.7+8:.0f} {-b-7}Q{L*.7:.0f} 0 {L*.7+8:.0f} {b+7}','none','#e6b03a',5)
+        g+=f'<ellipse cx="0" cy="0" rx="35" ry="39" fill="url(#black)" stroke="{INK}" stroke-width="5"/><circle cx="0" cy="0" r="8" fill="#efbd42" stroke="{INK}" stroke-width="3"/>'+P(f'M-17 {up*22}Q-2 {up*31} 14 {up*24}','none','#dfe5f0',5,'opacity=".8"')
+        return f'<g transform="translate({ex} {ey}) rotate({t:.1f})">{g}</g>'
+    h=forearm(140,758,274,676)+fist(296,668,.94,1,gaunt=True)+forearm(460,758,328,632)+fist(304,622,.94,-1,gaunt=True)
     return o+h.replace('url(#steel)','url(#black)')+frame('#1f4a97','#b02a22')
 def douglas(): # dark, hooded, half in shadow, his badge a red heart under three stars. Night sky
     o='<rect x="50" y="50" width="500" height="800" fill="#1c2a4d"/><rect x="50" y="50" width="500" height="800" fill="url(#diaper)" opacity=".35"/>'

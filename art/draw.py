@@ -63,7 +63,7 @@ def fist(x,y,s=1,flip=1,skin='url(#skin)',gaunt=False):
     o=P('M-30 -26Q-34 -40 -14 -40L22 -38Q36 -34 34 -20L32 24Q30 40 10 40L-16 38Q-32 34 -30 18Z',c,INK,4.5)
     for yy in(-20,0,20): o+=P(f'M-28 {yy}Q0 {yy+5} 30 {yy-1}','none',INK if gaunt else '#7b4327',3.4)
     o+=P('M-30 -22Q-46 -8 -34 6Q-14 10 6 0Q12 -8 0 -13Q-16 -12 -30 -22Z',c,INK,4)
-    return f'<g transform="translate({x} {y}) scale({s*flip} {s})">{o}</g>'
+    return f'<g transform="translate({x} {y}) scale({-s*flip} {s})">{o}</g>' # the thumb comes from the body's side and points outward
 def clip(i,d): return f'<clipPath id="{i}"><path d="{d}"/></clipPath>'
 LION='M-70 -8C-74 -26 -58 -40 -44 -32C-50 -44 -36 -50 -28 -40C-10 -34 16 -30 38 -36C54 -40 62 -26 60 -10C76 -24 70 -48 84 -58C98 -64 104 -46 92 -42C88 -30 90 -4 64 4C68 16 78 22 82 34L58 34C56 24 48 18 44 10C40 20 44 26 40 36L18 36C24 24 20 14 14 6C-4 10 -18 8 -26 2C-28 14 -20 24 -20 36L-42 36C-38 24 -42 14 -46 4C-56 8 -62 2 -72 -2L-92 10L-100 -4L-78 -18Z'
 def lion(x,y,s):
