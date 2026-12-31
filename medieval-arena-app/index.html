@@ -155,7 +155,7 @@ h1{color:var(--ink)}.sheet h1{font-size:clamp(29px,8.4vw,40px)}#result h1{font-s
 #cText p{margin:0}#cText p+p{margin-top:6px}#cText .do{font-weight:700}#cText .do::before{content:"\25B6\00A0";font-size:.72em;color:var(--rub);vertical-align:.12em}#cText .bad{color:#9c1f14;font-weight:700}#cText .good{color:#24612f;font:700 23px/1.2 var(--black)}
 #coach .go{width:100%;min-height:46px;margin-top:9px;font-size:23px}
 .tri{display:flex;align-items:center;justify-content:center;gap:5px;margin:2px 0 5px}.tri i.pt{flex:none;width:42px;height:42px;border-radius:6px;background-color:#3a4632}.tri svg{flex:none;width:17px;height:17px;fill:#9c1f14}.kb{display:grid;grid-template-columns:39px 1fr;gap:5px 10px;align-items:center;margin-top:5px;line-height:1.12;font-size:16px}.kb img{width:39px;height:26px;border-radius:3px;box-shadow:0 0 0 1px #0005;display:block}
-#game.drill #timebox{display:none}#game.drill #msg{top:auto;bottom:10px;right:98px;z-index:2}#game.nohero #hero{visibility:hidden}
+#game.drill:not(.watch) #timebox,#game.drill #clock{display:none}#game.drill #msg{top:auto;bottom:10px;right:98px;z-index:2}#game.nohero #hero{visibility:hidden}
 #bar[data-look~="0"] button[data-k="0"],#bar[data-look~="1"] button[data-k="1"],#bar[data-look~="2"] button[data-k="2"],#bar[data-look~="3"] button[data-k="3"],#bar[data-look~="4"] button[data-k="4"],#bar[data-look~="5"] button[data-k="5"],#bar[data-look~="all"] button[data-k="all"],#game.herolook #hero{animation:lookhere 1s ease-in-out infinite;z-index:2}@keyframes lookhere{0%,100%{box-shadow:0 0 0 3px #ffd75e,0 0 12px 3px #ffd75e88}50%{box-shadow:0 0 0 6px #ffd75e,0 0 24px 9px #ffd75e}}#game.herolook #hero{border-radius:8px}
 #bar[data-look]{overflow:visible}@media(prefers-reduced-motion:reduce){#bar[data-look~="0"] button[data-k="0"],#bar[data-look~="1"] button[data-k="1"],#bar[data-look~="2"] button[data-k="2"],#bar[data-look~="3"] button[data-k="3"],#bar[data-look~="4"] button[data-k="4"],#bar[data-look~="5"] button[data-k="5"],#bar[data-look~="all"] button[data-k="all"],#game.herolook #hero{box-shadow:0 0 0 5px #ffd75e}}
 #veil{position:absolute;inset:0;z-index:1;background:#120d08;opacity:0;pointer-events:none;transition:opacity .35s}#veil.on{opacity:1}
@@ -222,9 +222,9 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 40</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 41</p></div>
 </section>
-<section id="tutorial" class="sheet" hidden><h1 id="uTitle"></h1><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
+<section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
 <section id="options" class="sheet page" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Settings</h1></div><div id="oBody"></div>
@@ -1003,8 +1003,8 @@ const SOUNDS = {
   win: ['Victory', ['Herald', 'Triumph', 'Drums and trumpets']], loss: ['Defeat', ['Lament', 'Lone horn', 'Last march']],
   battle: ['Music during a match', ['War drums', 'Medieval battle', 'Epic march', 'No music']], music: ['Main menu music', ['Great hall', 'Quiet garden', 'Market fair', 'By the fire', "King's feast", "The bard's tale", 'Old tower inn']],
 };
-const LOOP = { music1: 50.5263, music2: 70.2439, music3: 76.8, music4: 87.2727, music5: 75.1291, music6: 57.9717, music7: 58.2583, battle1: 57.6, battle2: 36.571, battle3: 43.5825, sudden2: 13.2692, field: 36, melee: 31 }; // seconds before each one comes round again
-{ const v = me.sound || {}; if (v.set !== 2) { delete v.spear; delete v.knight; delete v.archer; } const n = (x, d, lo, hi) => Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; me.sound = { musicVol: n(v.musicVol, 60, 0, 100), fxVol: n(v.fxVol, 80, 0, 100), set: 2 }; for (const k in SOUNDS) me.sound[k] = Math.round(n(v[k], 0, 0, SOUNDS[k][1].length - 1)); }
+const LOOP = { music1: 50.5263, music2: 70.2439, music3: 76.8, music4: 87.2727, music5: 75.1291, music6: 57.9717, music7: 58.2583, battle1: 57.6, battle2: 36.571, battle3: 43.5825 }; // seconds before each one comes round again
+{ const v = me.sound || {}; if (v.set !== 2) { delete v.spear; delete v.knight; delete v.archer; } const n = (x, d, lo, hi) => Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; me.sound = { musicVol: n(v.musicVol, 60, 0, 100), fxVol: n(v.fxVol, 80, 0, 100), set: 2 }; const first = { knight: 1, win: 1, battle: 2 }; for (const k in SOUNDS) me.sound[k] = Math.round(n(v[k], first[k] ?? 0, 0, SOUNDS[k][1].length - 1)); }
 let ac = null, fxOut, musicOut, tuneOn = null, wanted = '', lastHit = {}; const clips = {};
 function clip(name) { return clips[name] ??= fetch(`sounds/${name}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); p?.catch?.(no); })).catch(() => { delete clips[name]; return null; }); }
 const loud = v => (v / 100) ** 1.7;
@@ -1018,14 +1018,14 @@ for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend?.().catch(() => {}) : ac.resume?.().catch(() => {}); });
 const ARMS = ['spear', 'knight', 'archer'], TAKES = 'abcde', oneOf = l => l[Math.floor(Math.random() * l.length)];
 const fileFor = (k, i = me.sound[k], v = '') => (ARMS.includes(k) ? 'hit-' : '') + k + (i + 1) + v;
-function loadPicks() { for (const v of TAKES) { for (const k of ARMS) clip(fileFor(k, undefined, v)); clip('hit-fall' + v); } for (const n of ['count1', 'start1', 'sudden', 'field', 'melee', fileFor('win'), fileFor('loss')]) clip(n); }
+function loadPicks() { for (const v of TAKES) { for (const k of ARMS) clip(fileFor(k, undefined, v)); clip('hit-fall' + v); } for (const n of ['count1', 'start1', 'sudden', fileFor('win'), fileFor('loss')]) clip(n); }
 async function play(name, { gain = 1, pan = 0, rate = 1, wait = 0 } = {}) {
   if (!ac || !me.sound.fxVol) return; const asked = ac.currentTime, b = await clip(name); if (!b || ac.currentTime - asked > 0.6 && wait >= 0) return;
   const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; v.gain.value = gain; s.connect(v); if (ac.createStereoPanner && pan) { const p = ac.createStereoPanner(); p.pan.value = pan; v.connect(p); p.connect(fxOut); } else v.connect(fxOut); s.start(ac.currentTime + Math.max(0, wait)); s.v = v; return s;
 }
 // One blow in battle. A whole squad strikes at once, so only a few are heard, each a little different, quieter when far from the view
 function blow(e) {
-  if (!ac) return; const away = Math.hypot(Math.max(0, Math.abs(e.x - cam.x) - vw / 2), Math.max(0, Math.abs(e.y - cam.y) - vh / 2)); heat += 1 / (1 + away / 250); if (!me.sound.fxVol || !SOUNDS[e.type || 'archer']) return; const kind = e.type || 'archer', now = performance.now(), q = lastHit[kind] ||= []; while (q.length && now - q[0] > 260) q.shift(); if (q.length >= 3) return;
+  if (!ac) return; const away = Math.hypot(Math.max(0, Math.abs(e.x - cam.x) - vw / 2), Math.max(0, Math.abs(e.y - cam.y) - vh / 2)); if (!me.sound.fxVol || !SOUNDS[e.type || 'archer']) return; const kind = e.type || 'archer', now = performance.now(), q = lastHit[kind] ||= []; while (q.length && now - q[0] > 260) q.shift(); if (q.length >= 3) return;
   const dx = Math.max(0, Math.abs(e.x - cam.x) - vw / 2), dy = Math.max(0, Math.abs(e.y - cam.y) - vh / 2), far = Math.hypot(dx, dy); if (far > 700) return; q.push(now);
   play(fileFor(kind, undefined, oneOf(TAKES)), { gain: (e.tower ? 0.3 : 0.62) * (1 - far / 700) ** 1.5 * (0.75 + Math.random() * 0.35), pan: Math.max(-0.8, Math.min(0.8, (e.x - cam.x) / (vw || 1) * 1.3)), rate: 0.93 + Math.random() * 0.14, wait: q.length > 1 ? 0.03 + Math.random() * 0.13 : 0 });
 }
@@ -1040,16 +1040,14 @@ async function tuneFor() {
   if (tuneOn) { quit(tuneOn); tuneOn = null; } if (!name) return; const b = await clip(name); if (!b) { if (wanted === name) wanted = ''; return; } if (wanted !== name) return;
   tuneOn = track(b, name, musicOut); fade(tuneOn, 1);
 }
-// The battlefield: armies in the distance all the time, the press of the fight as loud as the fighting you can see, and music that starts with the horn. War drums join for sudden death
-let heat = 0, war = {}, moodAt = 0;
-function hush(slow = 0.4) { for (const k in war) if (war[k]?.s) quit(war[k], slow); war = {}; heat = 0; }
+// In a battle, the chosen tune starts with the horn and is the only sound in the background
+let war = {}, moodAt = 0;
+function hush(slow = 0.4) { for (const k in war) if (war[k]?.s) quit(war[k], slow); war = {}; }
 function layer(k, name, out) { if (war[k] !== undefined) return war[k]; war[k] = null; const here = war; clip(name).then(b => { if (b && here === war) war[k] = track(b, name, out); }); return null; }
 function mood(dt) {
-  heat *= Math.exp(-dt / 1.6); if (!ac || performance.now() < moodAt) return; moodAt = performance.now() + 150; if (g.over) return;
+  if (!ac || performance.now() < moodAt) return; moodAt = performance.now() + 150; if (g.over) return;
   const down = paused && g.t > 0 ? 0.25 : 1, late = isSudden(g), set = (k, name, out, to, slow) => { const q = layer(k, name, out); if (q) fade(q, to * down, slow); };
-  set('field', 'field', fxOut, 0.75, 0.6); set('melee', 'melee', fxOut, Math.min(1, heat / 26) ** 0.7 * 0.95, 0.35);
-  if (g.t > 0 && me.sound.battle < 3) set('tune', fileFor('battle'), musicOut, lesson ? 0.55 : late ? 1.7 : 1.4, 0.5);
-  if (late) set('drums', 'sudden2', musicOut, me.sound.battle ? 0.95 : 0.6, 0.8);
+  if (g.t > 0 && me.sound.battle < 3) set('tune', fileFor('battle'), musicOut, lesson ? 0.8 : late ? 1.7 : 1.4, 0.5);
 }
 let heard = null;
 async function sample(k) {
@@ -1080,7 +1078,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 40'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 41'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
@@ -1401,7 +1399,7 @@ const LESSONS = [
 ];
 const near2 = (k, p, r) => { const c = where(k); return !!c && dist(c, p) < r; };
 function drawTutorial() {
-  titled($('uTitle'), 'Vanward'); $('uText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere begins your training,</span> Commander. Take the field with your first army and learn how battles are won. ${me.name ? 'It takes a few minutes.' : 'When you are done, you will receive your own coat of arms.'}`; plumb($('uText')); $('uBack').hidden = !me.name;
+  $('uText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere begins your training,</span> Commander. Take the field with your first army and learn how battles are won. ${me.name ? 'It takes a few minutes.' : 'When you are done, you will receive your own coat of arms.'}`; plumb($('uText')); $('uBack').hidden = !me.name;
 }
 $('uGo').onclick = () => {
   const keep = JSON.stringify(cfg); Object.assign(cfg, { civ: 'french', hero: 'charles', picks: ['spear', 'knight', 'archer'] }); start(); tuneFor(); loadPicks();
@@ -1409,7 +1407,7 @@ $('uGo').onclick = () => {
   muster(0, 'spear', 870, 1800); muster(1, 'knight', 1000, 1800); muster(2, 'archer', 1130, 1800); updateVision(g); lesson = { keep, n: 0, i: -1, ok: 0, since: 0, wait: 0, pan: null, right: 0, last: false };
   $('game').classList.add('drill', 'nohero'); $('coach').hidden = false; show(null); fit(); cam = { x: 1000, y: 1800 }; clampCam(); play('start1', { gain: 0.6 }); stepOn();
 };
-function endLesson() { if (!lesson) return; Object.assign(cfg, JSON.parse(lesson.keep)); lesson = null; clearTimeout(veil.timer); $('veil').className = ''; $('coach').hidden = true; $('game').classList.remove('drill', 'nohero', 'herolook'); delete $('bar').dataset.look; }
+function endLesson() { if (!lesson) return; Object.assign(cfg, JSON.parse(lesson.keep)); lesson = null; clearTimeout(veil.timer); $('veil').className = ''; $('coach').hidden = true; $('game').classList.remove('drill', 'nohero', 'herolook', 'watch'); delete $('bar').dataset.look; }
 const nowStep = () => LESSONS[lesson.n][1][lesson.i];
 // The camera glides to a place, keeping it clear of the teacher's note
 // How much of the screen the note takes, in field units: from the left on a short wide screen, from the top otherwise
@@ -1418,7 +1416,7 @@ const inView = (at, p, m = 60) => { const o = covered(); return p.x > at.x - vw 
 const panTo = p => { if (!p) return; const o = covered(); lesson.pan = { x: p.x - o.x / 2, y: p.y - o.y / 2 }; glide.x = glide.y = 0; };
 function veil(change, at) { const v = $('veil'), L = lesson; v.className = 'on'; clearTimeout(veil.timer); veil.timer = setTimeout(() => { if (lesson !== L) return; change(); if (at) { panTo(at); cam = { ...lesson.pan }; lesson.pan = null; clampCam(); } bar(); v.className = ''; }, 380); }
 function stepOn() {
-  const L = lesson; if (++L.i >= LESSONS[L.n][1].length) { L.n++; L.i = 0; } const [name] = LESSONS[L.n], q = nowStep(); L.ok = 0; L.since = performance.now(); L.warned = 0;
+  const L = lesson; if (++L.i >= LESSONS[L.n][1].length) { L.n++; L.i = 0; } const [name] = LESSONS[L.n], q = nowStep(); L.ok = 0; L.since = performance.now(); L.warned = 0; L.watch = false; L.away = undefined; $('coach').hidden = false; $('game').classList.remove('watch');
   $('cName').textContent = `${L.n + 1}. ${name}`; $('cBar').firstElementChild.style.width = (L.n + (L.i + 1) / LESSONS[L.n][1].length) / LESSONS.length * 100 + '%';
   $('cText').innerHTML = typeof q.say === 'function' ? q.say() : q.say; $('cNext').hidden = !q.next; if (q.look) $('bar').dataset.look = q.look; else delete $('bar').dataset.look;
   $('game').classList.toggle('nohero', L.n < 7); $('game').classList.toggle('herolook', !!q.hero); closeTypes(); clearPending(); note = null; q.on?.(); if (q.at) panTo(q.at); const m = q.mark?.(); if (m && !L.last && !(L.n === LESSONS.length - 1) && !inView(L.pan || cam, m)) panTo(m);
@@ -1432,13 +1430,18 @@ function teach(now, dt) {
   for (const s of g.teams[1].squads) if (s.state === 'respawning') s.timer = 1e9; // enemies only come when a lesson calls them
   if (!L.last) g.teams[1].base.hp = RULES.baseHealth; if (L.wait && mine(1).state === 'respawning') mine(1).timer = Math.max(mine(1).timer, 6);
   if (L.last && !g.over && ![0, 1, 2].some(k => where(k))) { L.i--; stepOn(); return; }
+  if (L.last && !g.over) { // once the army heads for the base, the note steps aside so the health bar is in full view. It comes back if everyone is sent away
+    const keep = g.teams[1].base, off = g.teams[0].squads.some(s => s.state === 'alive' && s.order && s.order.kind !== 'move' && dist(s.order, keep) < 280);
+    if (off) L.away = now; const watch = off || now - (L.away ?? -1e9) < 2500;
+    if (watch !== !!L.watch) { L.watch = watch; $('coach').hidden = watch; $('game').classList.toggle('watch', watch); if (watch) { delete $('bar').dataset.look; panTo({ x: 1000, y: 0 }); } else $('bar').dataset.look = 'all'; }
+  }
   if (L.ok) { if (now > L.ok) stepOn(); return; }
   if (q.next || performance.now() - L.since < 450 || !q.done()) return;
   q.end?.(); if (q.good === '') return stepOn(); L.ok = now + (q.rest ?? 1300); well(q.good || 'Well done!'); navigator.vibrate?.(25);
 }
 // A gold ring and an arrow on the place to tap. When it is out of sight, the arrow waits at the edge and points the way
 function pointOut(now) {
-  const q = nowStep(), p = !lesson.ok && q.mark?.(); if (!p) return; const t = calm() ? 0 : now / 1000, o = covered(), m = 46;
+  const q = nowStep(), p = !lesson.ok && !lesson.watch && q.mark?.(); if (!p) return; const t = calm() ? 0 : now / 1000, o = covered(), m = 46;
   const x0 = cam.x - vw / 2 + o.x + m, x1 = cam.x + vw / 2 - m, y0 = cam.y - vh / 2 + o.y + m, y1 = cam.y + vh / 2 - m, ex = Math.max(x0, Math.min(x1, p.x)), ey = Math.max(y0, Math.min(y1, p.y)), off = Math.hypot(ex - p.x, ey - p.y) > 40;
   cx.save(); cx.lineJoin = 'round';
   if (!off) { const r = 44 + 7 * Math.sin(t * 5); cx.beginPath(); cx.ellipse(p.x, p.y, r, r * 0.8, 0, 0, 7); cx.lineWidth = 9; cx.strokeStyle = '#23160fcc'; cx.stroke(); cx.lineWidth = 5; cx.strokeStyle = '#ffd75e'; cx.stroke(); }
@@ -1446,7 +1449,7 @@ function pointOut(now) {
 }
 function graduate() {
   shownOver = true; closeTypes(); const fresh = !me.name; me.trained = true; save(); titled($('wTitle'), 'Victory'); $('wPic').innerHTML = coat(fresh ? { ...PLAIN } : me.coat);
-  $('wText').textContent = fresh ? 'Your training is complete, Commander. You have earned the right to carry your own coat of arms. Choose its colors and symbol, and tell us your name.' : `Your training is complete, ${me.name}. Your coat of arms flies over the field again.`;
+  $('wText').textContent = fresh ? 'You won your first battle, Commander! After their first victory, every commander receives a coat of arms. It shows everyone who you are. Now design yours and choose your name.' : `You won the battle, ${me.name}. Your training is complete.`;
   $('wGo').textContent = fresh ? 'Design my coat of arms' : 'Main menu'; $('coach').hidden = true; show('award');
 }
 $('wGo').onclick = () => { g = null; go(me.name ? 'home' : 'edit'); };
@@ -1870,7 +1873,7 @@ function frame(now) {
   if (isSudden(g) && !g.over && !warned) { warned = true; play('sudden', { gain: 1.1 }); navigator.vibrate?.([80, 60, 160]); say(`Sudden death! The base towers are down. The battle ends at ${mmss(RULES.timeLimit)}.`, 5000); }
   if (lesson && !paused) teach(now, dt); if (!g) return;
   mood(dt); drift(dt); draw(now); if (now > tickAt) { tickAt = now + 150; bar(); heroButton(); status(); }
-  if (g.over && !shownOver) { hush(0.25); endSound(g.over.winner); lesson ? graduate() : finish(); }
+  if (g.over && !shownOver) { hush(0.25); endSound(g.over.winner); if (lesson) { const L = lesson; shownOver = true; setTimeout(() => { if (lesson === L) graduate(); }, calm() ? 600 : 1500); } else finish(); }
 }
 for (const h of document.querySelectorAll('.bar h1,#eNew,#pause h1')) if (h.textContent) titled(h, h.textContent);
 {
