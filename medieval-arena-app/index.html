@@ -222,7 +222,7 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 39</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 40</p></div>
 </section>
 <section id="tutorial" class="sheet" hidden><h1 id="uTitle"></h1><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -269,7 +269,7 @@ dt{color:var(--rub)}#heroes b,.item b{font-size:19px}#heroes small{font-size:15p
 <div id="cover" role="button" tabindex="0" aria-label="Open the book"><div><h1>Vanward</h1><img src="units/cover-medal.webp" alt="" draggable="false"><p>The book of our battles</p><small>Tap to open</small></div><span class="corner cr"></span></div>
 <section id="pause" class="sheet over" hidden>
  <h1>Paused</h1>
- <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>To win</dt><dd>Destroy the enemy base. Troops sent there attack it once no enemy is close, and its health never comes back</dd><dt>Hero card</dt><dd>Tap when it is face up to use the ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>All</dt><dd>Everyone marches in formation at the slowest squad's speed, and breaks ranks to fight</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone. Both stop arrows</dd><dt>Stakes, camps</dt><dd>Everyone walks around them. Arrows fly over</dd><dt>Drag</dt><dd>Scroll the map</dd></dl>
+ <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>Rest</dt><dd>At your base or your sites, squads out of combat get lost soldiers back, and after 6 seconds they slowly heal</dd><dt>To win</dt><dd>Destroy the enemy base. Troops sent there attack it once no enemy is close, and its health never comes back</dd><dt>Hero card</dt><dd>Tap when it is face up to use the ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>All</dt><dd>Everyone marches in formation at the slowest squad's speed, and breaks ranks to fight</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone. Both stop arrows</dd><dt>Stakes, camps</dt><dd>Everyone walks around them. Arrows fly over</dd><dt>Drag</dt><dd>Scroll the map</dd></dl>
  <button class="go" id="resume">Resume</button><div class="two"><button id="speed">Test speed: 1x</button><button id="quit">Quit match</button></div>
 </section>
 <section id="result" class="sheet over" hidden><h1 id="rTitle"></h1><p id="rText" class="tale2"></p><p id="rStats"></p><button class="go" id="again">Play again</button><div class="two"><button id="change">Change army</button><button id="menu">Main menu</button></div></section>
@@ -280,6 +280,7 @@ const RULES = {
   field: { w: 2000, h: 2400 },
   startSquads: 3, squadsPerZone: 1, popPerSquad: 10,
   respawn: 20, reinforceAt: 10, soldierRefill: 1.2,
+  mend: { after: 6, rate: 0.04 }, // on its own ground, a squad this long out of combat heals this share of full health each second
   // Archer squads step back together from close melee enemies between volleys, slower than a run, then stand still to aim
   kite: { range: 75, speed: 0.6, aim: 0.35 },
   zoneRadius: 95, zoneCapture: 8,
@@ -766,6 +767,9 @@ function step(g, dt = 0.05) {
         if (c && c.n < squadSize(s.type) && g.t - s.combat > 4 && safeGround(g, T.i, c)) {
           s.refill += dt; if (s.refill >= RULES.soldierRefill * UNITS[s.type].pop) { s.refill = 0; addSoldier(g, s, c, { x: 10, y: 10 }); }
         } else s.refill = 0;
+        if (c && g.t - s.combat >= RULES.mend.after && safeGround(g, T.i, c)) for (const u of members(g, s)) {
+          const max = T.stats[u.type].hp; if (u.hp < max) { u.hp = Math.min(max, u.hp + max * RULES.mend.rate * dt); u.mend = g.t; }
+        }
       }
     }
   }
@@ -1076,7 +1080,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 39'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = 'Version 40'; }
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
   scottish: { about: 'Scotland kept its independence with stubborn foot soldiers, who fought shoulder to shoulder in walls of long spears.', knight: 'Armored riders who hunt down archers.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Named after their tight spear formation. Tougher and harder-hitting than other spearmen.' },
@@ -1287,7 +1291,7 @@ function start() {
   COL[0] = KINGDOM[cfg.civ]; COL[1] = KINGDOM[foe]; $('game').style.setProperty('--you', COL[0]); barKey = '';
   bot = createBot(1, cfg.bot, Math.floor(Math.random() * 1e9));
   sel = [0]; forts = []; paused = false; acc = 0; fx = []; pings = []; shownOver = false; editing = null; alarm = 0; litter = []; glide.x = glide.y = 0; told = towerNews = warned = false; cam = { x: F.w / 2, y: F.h - 420 };
-  hints = [[0, 'Tap to attack. Double-tap to move without fighting.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.'], [21, 'The card is your hero. It turns face up when the ability is ready.'], [28, `The left site is easiest for you to defend. The right is the enemy's.`], [36, `Archers and spearmen can cut through the woods. ${unitName(cfg.civ, 'knight')} can't.`]];
+  hints = [[0, 'Tap to attack. Double-tap to move without fighting.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.'], [21, 'The card is your hero. It turns face up when the ability is ready.'], [28, `The left site is easiest for you to defend. The right is the enemy's.`], [36, 'Hurt squads recover at your base and your sites when they are out of combat.'], [44, `Archers and spearmen can cut through the woods. ${unitName(cfg.civ, 'knight')} can't.`]];
   { const id = g.teams[0].hero.id; $('hero').className = 'wait'; $('hero').innerHTML = `<span class="card"><span class="fc up" style="background-image:url(units/hero-${id}.webp)"><b></b></span><span class="fc bk" style="background-image:url(units/back-${cfg.civ}.webp)"><b></b></span></span>`; $('hero').style.setProperty('--hc', HERO_COL[id]); }
   clearPending(); if (location.hash !== '#battle') location.hash = 'battle'; $('types').hidden = true; $('game').hidden = false; fit(); bar();
 }
@@ -1319,7 +1323,7 @@ $('resume').onclick = () => { paused = false; show(null); };
 $('speed').onclick = () => { speed = speed === 4 ? 1 : speed * 2; $('speed').textContent = `Test speed: ${speed}x`; };
 document.addEventListener('visibilitychange', () => { if (document.hidden && g && !g.over && !paused) $('clock').click(); });
 
-// Training. Nine short lessons on the real battlefield, each finished by doing it. Played before anything else the first time, and again from Settings
+// Training. Ten short lessons on the real battlefield, each finished by doing it. Played before anything else the first time, and again from Settings
 let lesson = null;
 const HOMES = { 0: ['spear', 850, 1690], 1: ['knight', 1000, 1690], 2: ['archer', 1150, 1690] }, BEATS = { archer: 'spear', spear: 'knight', knight: 'archer' }, LOW = { archer: 'archers', spear: 'spearmen', knight: 'knights' };
 const mine = k => g.teams[0].squads[k], where = k => mine(k).state === 'alive' && center(g, mine(k)), upper = t => t[0].toUpperCase() + t.slice(1);
@@ -1345,6 +1349,8 @@ const duel = (foe, n, right, words) => ({
   },
   end() { const k = lesson.right; if (where(k)) command(g, 0, { type: 'move', squad: k, x: HOMES[k][1], y: HOMES[k][2] }); }, rest: 2600, good: `${upper(LOW[right])} beat ${LOW[foe]}!`,
 });
+const resting = () => { const c = where(0); return !!c && safeGround(g, 0, c) && dist(c, g.zones[1]) < 130; };
+function hurtSquad() { const s = mine(0), n = squadSize(s.type) - 4; let k = 0; g.soldiers = g.soldiers.filter(u => u.team || u.k !== 0 || k++ < n); for (const u of members(g, s)) u.hp = g.teams[0].stats[u.type].hp * 0.65; s.combat = g.t; s.refill = 0; }
 const LESSONS = [
   ['Look around', [
     { say: '<p>Welcome, Commander. This is your army.</p><p class="do">Drag the battlefield with your finger to look around.</p>', at: { x: 1000, y: 1800 }, on() { lesson.from = null; }, done: () => { if (lesson.pan) return false; lesson.from ||= { ...cam }; return dist(cam, lesson.from) > 240; } },
@@ -1368,6 +1374,11 @@ const LESSONS = [
   ['Who beats whom', [
     { say: () => triangle() + '<p><b>Archers</b> beat spearmen. <b>Spearmen</b> beat knights. <b>Knights</b> beat archers. Pick the right squad and you win even when the numbers are equal.</p>', on() { veil(line, { x: 1000, y: 1550 }); }, next: true },
     duel('knight', 4, 'spear', triangle() + 'Enemy knights!'), duel('archer', 8, 'knight', triangle() + 'Enemy archers!'), duel('spear', 7, 'archer', triangle() + 'Enemy spearmen!'),
+  ]],
+  ['Rest and recover', [
+    { say: '<p>Squad 1 won, but it lost soldiers and the rest are hurt. Squads recover at <b>your base</b> and at <b>sites you own</b>.</p><p class="do">Tap card 1, then tap your site.</p>', at: { x: 1000, y: 1400 }, look: '0', on() { veil(() => { muster(0, 'spear', 1000, 1500); hurtSquad(); if (where(3) && dist(where(3), g.zones[1]) < 150) muster(3, mine(3).type, 1000, 1030); }); }, mark: () => ({ x: 1000, y: 1200 }), done: () => resting(), rest: 200, good: '' },
+    { say: '<p>Now keep out of combat. Lost soldiers return one by one, and after <b>6 seconds</b> the hurt ones slowly heal. Watch the green crosses.</p>', at: { x: 1000, y: 1260 }, look: '0', on() { if (members(g, mine(0)).every(u => u.hp >= g.teams[0].stats[u.type].hp)) hurtSquad(); }, mark: () => resting() ? null : { x: 1000, y: 1200 }, done: () => resting() && members(g, mine(0)).length >= squadSize(mine(0).type) && members(g, mine(0)).every(u => u.hp >= g.teams[0].stats[u.type].hp), rest: 1600, good: 'Good as new!' },
+    { say: '<p>If the squad fights or gets hit, healing stops and the 6 seconds start over. Double-tap to bring a hurt squad home before it falls.</p>', next: true },
   ]],
   ['Respawning', [
     { say: '<p>Your knights have fallen! A beaten squad comes back by itself after <b>20 seconds</b>, at full strength.</p>', at: { x: 1000, y: 1560 }, look: '1', on() { if (!where(1)) muster(1, ...HOMES[1]); for (const u of g.soldiers) if (!u.team && u.k === 1) g.events.push({ e: 'death', x: u.x, y: u.y, team: 0, type: u.type, look: u.look, t: g.t }); for (const e of g.events) if (e.e === 'death') { fx.push(e); leave(e); } g.events = []; play('hit-fallb', { gain: 0.7 }); g.marches = []; g.soldiers = g.soldiers.filter(u => u.team || u.k !== 1); lesson.wait = 1; }, next: true },
@@ -1410,7 +1421,7 @@ function stepOn() {
   const L = lesson; if (++L.i >= LESSONS[L.n][1].length) { L.n++; L.i = 0; } const [name] = LESSONS[L.n], q = nowStep(); L.ok = 0; L.since = performance.now(); L.warned = 0;
   $('cName').textContent = `${L.n + 1}. ${name}`; $('cBar').firstElementChild.style.width = (L.n + (L.i + 1) / LESSONS[L.n][1].length) / LESSONS.length * 100 + '%';
   $('cText').innerHTML = typeof q.say === 'function' ? q.say() : q.say; $('cNext').hidden = !q.next; if (q.look) $('bar').dataset.look = q.look; else delete $('bar').dataset.look;
-  $('game').classList.toggle('nohero', L.n < 6); $('game').classList.toggle('herolook', !!q.hero); closeTypes(); clearPending(); note = null; q.on?.(); if (q.at) panTo(q.at); const m = q.mark?.(); if (m && !L.last && !(L.n === LESSONS.length - 1) && !inView(L.pan || cam, m)) panTo(m);
+  $('game').classList.toggle('nohero', L.n < 7); $('game').classList.toggle('herolook', !!q.hero); closeTypes(); clearPending(); note = null; q.on?.(); if (q.at) panTo(q.at); const m = q.mark?.(); if (m && !L.last && !(L.n === LESSONS.length - 1) && !inView(L.pan || cam, m)) panTo(m);
 }
 const well = t => { $('cText').innerHTML = `<p class="good">${t}</p>`; $('cNext').hidden = true; delete $('bar').dataset.look; $('game').classList.remove('herolook'); };
 function scold(t) { const L = lesson; if (performance.now() - L.warned < 600) return; L.warned = performance.now(); $('cText').querySelector('.bad')?.remove(); $('cText').insertAdjacentHTML('beforeend', `<p class="bad">${t}</p>`); navigator.vibrate?.(40); }
@@ -1550,7 +1561,8 @@ function tap(x, y) {
   const p = toField(x, y), now = performance.now();
   if (again(x, y)) { const f = first; clearPending(); sel = f.sel; bar(); return order(p, 'move'); }
   flush();
-  const foe = near(p, 1), mine = foe ? null : near(p, 0), picked = !!mine && (sel.length > 1 || sel[0] !== mine.k);
+  const ring = lesson && !lesson.ok && sel.some(alive) && nowStep().mark?.(), foe = near(p, 1), mine = foe || (ring && dist(p, ring) < 75) ? null : near(p, 0), // a tap on the teacher's gold ring is always an order
+     picked = !!mine && (sel.length > 1 || sel[0] !== mine.k);
   first = { x, y, p, sel: [...sel], foe: foe ? foe.k : null, picked, timer: setTimeout(flush, DOUBLE) };
   if (picked) { sel = [mine.k]; return bar(); }
   if (sel.some(alive)) pings.push({ ...p, t: now, foe: true });
@@ -1787,6 +1799,11 @@ function drawTroops(dt, ahead) {
     cx.globalAlpha = Math.min(1, 2.5 * (1 - q)); cx.beginPath(); cx.moveTo(x - 5, top); cx.lineTo(x + 5, top); cx.moveTo(x, top - 5); cx.lineTo(x, top + 5);
     cx.strokeStyle = '#123d1c'; cx.lineWidth = 6; cx.stroke(); cx.strokeStyle = '#7dff9a'; cx.lineWidth = 3.4; cx.stroke();
   }
+  vis.forEach(({ u, x, y }) => {
+    if (g.t - (u.mend ?? -9) > 0.3) return; const q = ((g.t + (u.id ?? 0) * 0.37) % 2.2) / 1.1; if (q >= 1) return; const top = y - 32 - q * 12;
+    cx.globalAlpha = Math.min(1, 2 * (1 - q)); cx.beginPath(); cx.moveTo(x - 4.6, top); cx.lineTo(x + 4.6, top); cx.moveTo(x, top - 4.6); cx.lineTo(x, top + 4.6);
+    cx.strokeStyle = '#123d1c'; cx.lineWidth = 5.4; cx.stroke(); cx.strokeStyle = '#7dff9a'; cx.lineWidth = 3; cx.stroke();
+  });
   cx.globalAlpha = 1;
 }
 function drawMap(x0, y0, x1, y1) {
