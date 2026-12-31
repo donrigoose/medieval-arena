@@ -1,6 +1,6 @@
 // Made by art/tools/build_sw.py. Do not edit by hand.
 // The whole game is kept on the phone and opens from there at once. A new version downloads in the background, only the files that changed.
-const VERSION = 'Version 48', FILES = {
+const VERSION = 'Version 49', FILES = {
  "battlefield.webp": "eb54ad66d76ce42a0aae",
  "book-192.png": "c0486a13b8f4bd6a3100",
  "book-512.png": "7ff52a6e05f90d9d381e",
@@ -10,7 +10,7 @@ const VERSION = 'Version 48', FILES = {
  "fonts/sans-500.woff2": "11b7c3f477fac7d8bccb",
  "fonts/sans-700.woff2": "c5d2dd2060e0de5ad849",
  "fonts/sans-800.woff2": "33d7b4b14c24dc44e833",
- "index.html": "90db5fc82c077653b678",
+ "index.html": "40cf70569c7d5d1b3259",
  "manifest.webmanifest": "d0bb0ed69e2376cb9cef",
  "sounds/battle3.mp3": "ebe19248256dfce9f1b9",
  "sounds/count1.mp3": "636c96d2e9b87eb98e5b",
@@ -45,6 +45,12 @@ const VERSION = 'Version 48', FILES = {
  "sounds/sudden.mp3": "9204aaa3dde749f7b226",
  "sounds/sudden2.mp3": "c71dfbf3adab8997d34d",
  "sounds/win2.mp3": "fa4b40288902fda04ddb",
+ "units/aztec-archer.webp": "67c465f28c2be91d817c",
+ "units/aztec-cards.webp": "01e8cd48c17a68f35bf1",
+ "units/aztec-icons.webp": "899e5ea0cfe7f57c1688",
+ "units/aztec-knight.webp": "4ed68ecbddd3178a6afd",
+ "units/aztec-spear.webp": "8f8110761c7daef2d434",
+ "units/back-aztec.webp": "1b72efb86722279eb194",
  "units/back-english.webp": "c94d4652e44750084272",
  "units/back-french.webp": "c0378656e751b3de1743",
  "units/back-scottish.webp": "52a2db94a8c3a89abc3b",
@@ -60,7 +66,7 @@ const VERSION = 'Version 48', FILES = {
  "units/flag-mongol.webp": "f3fc9b2c5fbb434c47af",
  "units/flag-ottoman.webp": "1babce0b0267488a7d2d",
  "units/flag-spanish.webp": "30e319b6e95ec014522a",
- "units/flags.webp": "bd33c1ba2abb52fa2562",
+ "units/flags.webp": "2d84e09f41d49b4f7999",
  "units/french-archer.webp": "bc84efb499274582fc5b",
  "units/french-cards.webp": "bfedab553ede1e25a583",
  "units/french-knight.webp": "fdd178c798f37e814e59",
@@ -88,7 +94,7 @@ const VERSION = 'Version 48', FILES = {
  "units/init-william.webp": "509850151878e9b880b6",
  "units/leather.webp": "a1a435336b55a561159c",
  "units/parchment.webp": "3af4d6dc194dfb4e1ba3",
- "units/props.webp": "327dccc2f35b1dccba74",
+ "units/props.webp": "735912adf03fe36a605a",
  "units/scottish-archer.webp": "8c7b5905044693b59ed6",
  "units/scottish-cards.webp": "814e1cb7c1f8484dbdae",
  "units/scottish-knight.webp": "6989aa53634177906a58",
