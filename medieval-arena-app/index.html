@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 56</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 57</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -310,13 +310,12 @@ const HEROES = {
   cuauhtemoc: { name: 'Cuauhtémoc', civ: 'aztec', duration: 8, cooldown: 60, boost: { archer: { range: 1.2, dmg: 1.2 } }, home: 1.1, text: 'Atlatl throwers have 20% more range and damage', passive: 'Always active: your troops do 10% more damage near sites you own' },
   moctezuma: { name: 'Moctezuma II', civ: 'aztec', duration: 8, cooldown: 60, boost: { archer: { cd: 1 / 1.2 }, spear: { cd: 1 / 1.2 }, knight: { cd: 1 / 1.2 } }, text: 'All your troops attack 20% faster' },
   hongwu: { name: 'Hongwu', civ: 'ming', duration: 0, cooldown: 75, guard: true, text: 'Call 10 Jinyiwei to defend a site you hold or your base. They can\'t heal or be replaced, and a new squad replaces the old one' },
-  yuan: { name: 'Yuan Chonghuan', civ: 'ming', duration: 5, cooldown: 60, free: true, barrage: true, lead: true, text: 'The cannons at your base bombard any spot you can see' },
+  yuan: { name: 'Yuan Chonghuan', civ: 'ming', duration: 5, cooldown: 60, barrage: true, lead: true, text: 'The cannons at your base bombard any spot you can see' },
   qin: { name: 'Qin Liangyu', civ: 'ming', duration: 0, cooldown: 0, always: true, brace: 1, text: 'Enemy knights that charge your Jinyiwei are stunned for 1 second' },
 };
 // Yuan Chonghuan: cannonballs, the seconds until the first lands and between two, how wide they scatter, and what each does to enemies (half as much at its edge)
 const BARRAGE = { balls: 10, fly: 1.5, every: 0.35, area: 95, blast: 46, dmg: 20 };
 // Hongwu: his guards are a band of their own with this number. They hold the place they were called to
-const waitFor = (id, team) => HEROES[id].free && !team ? 0 : HEROES[id].cooldown; // `free`: no cooldown for the player while something is being tested. The computer still waits
 const GUARD = 16, guardPost = (g, team, p) => dist(p, g.teams[team].base) < RULES.baseRadius + 60 ? g.teams[team].base : g.zones.find(z => z.owner === team && dist(p, z) < RULES.zoneRadius + 60) || null;
 // Qin Liangyu: a charge is an enemy knight riding hard at a spearman. The same knight can't be stopped again for 5 seconds
 const CHARGE = { speed: 50, run: 0.35, reach: 32, again: 6 };
@@ -425,7 +424,7 @@ function createGame({ civs, picks, seed = 1, heroes = civs.map(heroFor) }) {
     zones: [{ id: 0, name: 'Left', x: 300, y: h / 2 }, { id: 1, name: 'Middle', x: w / 2, y: h / 2 }, { id: 2, name: 'Right', x: w - 300, y: h / 2 }]
       .map(z => ({ ...z, owner: null, taker: null, progress: 0, cd: 0, contested: false })),
     teams: [0, 1].map(i => ({
-      i, civ: civs[i], hero: heroes[i] ? { id: heroes[i], readyAt: waitFor(heroes[i], i), until: -1, uses: 0 } : null, base: { x: w / 2, y: i ? 170 : h - 170, hp: RULES.baseHealth, hitAt: -99, cd: 0 }, keep: null, bands: [0, 1, 2, 3, 4, 5, 6].map(k => ({ k: k + 10, team: i, state: 'gone', order: null, combat: -99 })), spawnPref: null, lost: 0, killed: 0, killedPop: 0,
+      i, civ: civs[i], hero: heroes[i] ? { id: heroes[i], readyAt: HEROES[heroes[i]].cooldown, until: -1, uses: 0 } : null, base: { x: w / 2, y: i ? 170 : h - 170, hp: RULES.baseHealth, hitAt: -99, cd: 0 }, keep: null, bands: [0, 1, 2, 3, 4, 5, 6].map(k => ({ k: k + 10, team: i, state: 'gone', order: null, combat: -99 })), spawnPref: null, lost: 0, killed: 0, killedPop: 0,
       stats: Object.fromEntries(TYPES.map(t => [t, statsFor(civs[i], t)])),
       squads: [0, 1, 2, 3, 4, 5].map(k => ({ k, team: i, type: picks[i][k] || 'spear', next: picks[i][k] || 'spear', state: 'locked', timer: 0, order: null, refill: 0, combat: -99 })),
     })),
@@ -685,7 +684,7 @@ function command(g, team, c) {
       const back = g.teams[team].squads.filter(q => q.state === 'respawning'); if (!back.length) return false;
       for (const q of back) q.timer -= rally;
     }
-    const wait = waitFor(h.id, team); h.until = g.t + (wait || !HEROES[h.id].free ? HEROES[h.id].duration : 0); h.readyAt = g.t + wait; h.uses++;
+    h.until = g.t + HEROES[h.id].duration; h.readyAt = g.t + HEROES[h.id].cooldown; h.uses++;
     g.events.push({ e: 'hero', team, t: g.t }); return true;
   }
   if (c.type === 'march') { const m = RULES.field; return startMarch(g, team, c.squads, c.then, { x: Math.max(25, Math.min(m.w - 25, c.x)), y: Math.max(25, Math.min(m.h - 25, c.y)) }, c.target); }
@@ -1026,7 +1025,7 @@ let PICK = '#ffd75e'; // what the player has picked, and where squads respawn: g
 const HERO_COL = { charles: '#bfe3ff', edward: '#ffb03a', bruce: '#ffd75e', joan: '#fff3c4', guesclin: '#9be07a', william: '#ffd75e', prince: '#ffffff', douglas: '#b9a7ff', agnes: '#ffb03a', cuitlahuac: '#ffb03a', cuauhtemoc: '#9be07a', moctezuma: '#5fe0d8', hongwu: '#ffd75e', yuan: '#ff8a4a', qin: '#ffffff' };
 const FOE_HERO = { charles: 'Their troops take 50% less damage.', joan: 'Their troops on the field heal 100 health.', edward: 'Their longbowmen hit harder and back up faster.', bruce: 'Their fallen squads return 10 seconds sooner.', guesclin: 'Their knights can ride through forests.', william: 'They built a tower. Destroy it or stay away.', prince: 'The next 2 soldiers they kill will join them.', douglas: 'Their archers and spearmen are hidden. Stay alert!', agnes: 'Their sites and base shoot faster.', cuitlahuac: 'They can see all your troops.', cuauhtemoc: 'Their atlatl throwers reach farther and hit harder.', moctezuma: 'Their troops attack 20% faster.', hongwu: 'Imperial guards came to defend them.', yuan: 'Cannonballs are coming. Get out of the circle!', qin: '' };
 const heroLine = (h, s = 's') => h.lead ? `For ${h.duration}${s}, ${h.text[0].toLowerCase()}${h.text.slice(1)}.` : h.duration ? `${h.text} for ${h.duration}${s}.` : `${h.text}.`;
-const heroText = h => h.always ? `Always active: ${h.text[0].toLowerCase()}${h.text.slice(1)}.` : `${heroLine(h)} ${h.free ? 'No cooldown while you test the sounds.' : `${h.cooldown}s cooldown.`}${h.passive ? ` ${h.passive}.` : ''}`;
+const heroText = h => h.always ? `Always active: ${h.text[0].toLowerCase()}${h.text.slice(1)}.` : `${heroLine(h)} ${h.cooldown}s cooldown.${h.passive ? ` ${h.passive}.` : ''}`;
 const cfg = { civ: 'french', bot: 'normal', hero: 'charles', picks: ['spear', 'knight', 'archer', 'spear', 'knight', 'archer'] };
 let g = null, bot = null, sel = [0], paused = false, speed = 1, acc = 0, last = 0, fx = [], pings = [], note = null, alarm = 0, told = false, towerNews = false, editing = null, shownOver = false;
 let cam = { x: 0, y: 0 }, scale = 1, vw = 0, vh = 0, hints = [];
@@ -1143,10 +1142,9 @@ try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && typeof p === 'ob
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} };
 // Sound. The battle is made from public-domain recordings (art/sound/CREDITS.md). CHOSEN holds the final sounds, TUNES the menu music still being chosen
 const TUNES = { 0: 'Great hall', 2: 'Market fair', 3: 'By the fire', 4: "King's feast", 5: "The bard's tale", 6: 'Old tower inn' }, // numbers match the files, so a saved choice stays the same tune when another is dropped
-   SHOTS = { 1: 'Field gun', 2: 'Bronze gun', 3: 'Great bombard', 4: 'Thunder and whistle', 5: 'Powder and sparks' }, // cannon sounds still being chosen: gun and ball, three takes each
-   CHOSEN = { spear: 0, knight: 1, archer: 0, win: 1, loss: 0, battle: 2 };
+   CHOSEN = { spear: 0, knight: 1, archer: 0, win: 1, loss: 0, battle: 2, cannon: 3 };
 const LOOP = { music1: 50.5263, music3: 76.8, music4: 87.2727, music5: 75.1291, music6: 57.9717, music7: 58.2583, battle3: 43.5825, sudden2: 13.2692 }; // seconds before each one comes round again
-{ const v = me.sound || {}; const n = (x, d, lo, hi) => Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; me.sound = { musicVol: n(v.musicVol, 60, 0, 100), fxVol: n(v.fxVol, 80, 0, 100), set: 2 }; me.sound.music = v.music in TUNES ? +v.music : 0; me.sound.cannon = v.cannon in SHOTS ? +v.cannon : 1; }
+{ const v = me.sound || {}; const n = (x, d, lo, hi) => Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; me.sound = { musicVol: n(v.musicVol, 60, 0, 100), fxVol: n(v.fxVol, 80, 0, 100), set: 2 }; me.sound.music = v.music in TUNES ? +v.music : 0; }
 let ac = null, fxOut, musicOut, tuneOn = null, wanted = '', lastHit = {}; const clips = {};
 function clip(name) { return clips[name] ??= fetch(`sounds/${name}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); p?.catch?.(no); })).catch(() => { delete clips[name]; return null; }); }
 const loud = v => (v / 100) ** 1.7;
@@ -1162,8 +1160,8 @@ for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend?.().catch(() => {}) : ac.resume?.().catch(() => {}); });
 const ARMS = ['spear', 'knight', 'archer'], TAKES = 'abcde', oneOf = l => l[Math.floor(Math.random() * l.length)];
 const fileFor = (k, v = '', i = CHOSEN[k] ?? me.sound.music) => (ARMS.includes(k) ? 'hit-' : '') + k + (i + 1) + v;
-const cannon = part => part + me.sound.cannon + oneOf('abc'); // part: gun or ball
-function loadPicks() { for (const v of 'abc') { clip('gun' + me.sound.cannon + v); clip('ball' + me.sound.cannon + v); }  for (const v of TAKES) { for (const k of ARMS) clip(fileFor(k, v)); clip('hit-fall' + v); } for (const n of ['count1', 'start1', 'sudden', 'sudden2', fileFor('win'), fileFor('loss')]) clip(n); }
+const cannon = part => part + (CHOSEN.cannon + 1) + oneOf('abc'); // part: gun or ball
+function loadPicks() { for (const v of 'abc') { clip('gun' + (CHOSEN.cannon + 1) + v); clip('ball' + (CHOSEN.cannon + 1) + v); }  for (const v of TAKES) { for (const k of ARMS) clip(fileFor(k, v)); clip('hit-fall' + v); } for (const n of ['count1', 'start1', 'sudden', 'sudden2', fileFor('win'), fileFor('loss')]) clip(n); }
 async function play(name, { gain = 1, pan = 0, rate = 1, wait = 0 } = {}) {
   if (!ac || !me.sound.fxVol) return; const asked = ac.currentTime, b = await clip(name); if (!b || ac.currentTime - asked > 0.6 && wait >= 0) return;
   const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; v.gain.value = gain; s.connect(v); if (ac.createStereoPanner && pan) { const p = ac.createStereoPanner(); p.pan.value = pan; v.connect(p); p.connect(fxOut); } else v.connect(fxOut); s.start(ac.currentTime + Math.max(0, wait)); s.v = v; return s;
@@ -1198,18 +1196,13 @@ function mood(dt) {
 }
 let heard = null;
 async function sample(k) { heard?.stop?.(); heard = null; const n = ++sample.n, b = await play(fileFor(k, oneOf(TAKES)), { gain: 0.9, wait: -1 }); if (n !== sample.n) return b?.stop(); heard = b; }
-let salvo = [];
-async function sampleCannon() { // a short barrage, timed as in battle
-  for (const s of salvo) s?.stop?.(); salvo = []; const n = ++sample.n, k = me.sound.cannon; await Promise.all([...'abc'].flatMap(v => [clip('gun' + k + v), clip('ball' + k + v)])); if (n !== sample.n) return;
-  for (let i = 0; i < 4; i++) for (const [part, at, gain] of [['gun', 0, 0.75], ['ball', BARRAGE.fly, 0.85]]) play(cannon(part), { wait: 0.05 + at + i * BARRAGE.every, gain, rate: 0.94 + Math.random() * 0.12 }).then(s => { if (n !== sample.n) s?.stop(); else salvo.push(s); });
-}
 let ending = null;
 async function endSound(w) { const here = ending = {}; const s = await play(w === 0 ? fileFor('win') : w === 1 ? fileFor('loss') : 'start1', { wait: 0.1, gain: 1.7 }); if (ending === here) here.s = s; else s?.stop(); }
 function endQuiet() { const s = ending?.s; ending = null; if (s && ac) quit({ s, v: s.v }, 0.12); }
 sample.n = 0; const COUNT_RATE = [1, 1.06, 1.12];
 function drawOptions() {
   const vol = (k, t) => `<div class="vol"><label for="v-${k}"><span>${t}</span><span id="n-${k}"></span></label><button data-vol="${k}" data-d="-10" aria-label="${t} down">&minus;</button><input type="range" id="v-${k}" data-k="${k}" min="0" max="100" step="5"><button data-vol="${k}" data-d="10" aria-label="${t} up">+</button></div>`;
-  $('oBody').innerHTML = `<div class="card"><h2>Volume</h2>${vol('musicVol', 'Music')}${vol('fxVol', 'Battle sounds')}</div><div class="card"><h2>Tutorial</h2><p style="margin:0 0 10px">Learn the rules again on the training field.</p><button data-go="tutorial" style="width:100%">Play the tutorial</button></div><div class="card"><h2>Main menu music</h2><p style="margin:0 0 10px">Tap a tune to hear it. The gold frame marks the one the menu plays.</p><div class="trio" role="group" aria-label="Main menu music"><div>${Object.entries(TUNES).map(([i, n]) => `<button data-snd="music" data-i="${i}">${n}</button>`).join('')}</div></div></div><div class="card"><h2>Cannon sound</h2><p style="margin:0 0 10px">Tap one to hear a short barrage. The gold frame marks the one used in battle.</p><div class="trio" role="group" aria-label="Cannon sound"><div>${Object.entries(SHOTS).map(([i, n]) => `<button data-snd="cannon" data-i="${i}">${n}</button>`).join('')}</div></div></div>`;
+  $('oBody').innerHTML = `<div class="card"><h2>Volume</h2>${vol('musicVol', 'Music')}${vol('fxVol', 'Battle sounds')}</div><div class="card"><h2>Tutorial</h2><p style="margin:0 0 10px">Learn the rules again on the training field.</p><button data-go="tutorial" style="width:100%">Play the tutorial</button></div><div class="card"><h2>Main menu music</h2><p style="margin:0 0 10px">Tap a tune to hear it. The gold frame marks the one the menu plays.</p><div class="trio" role="group" aria-label="Main menu music"><div>${Object.entries(TUNES).map(([i, n]) => `<button data-snd="music" data-i="${i}">${n}</button>`).join('')}</div></div></div>`;
   markOptions();
 }
 function markOptions() {
@@ -1222,12 +1215,11 @@ $('oBody').addEventListener('change', e => { if (e.target.dataset?.k === 'fxVol'
 $('oBody').addEventListener('click', e => {
   const v = e.target.closest('[data-vol]'), b = e.target.closest('[data-snd]');
   if (v) { setVol(v.dataset.vol, me.sound[v.dataset.vol] + +v.dataset.d); if (v.dataset.vol === 'fxVol') sample('spear'); }
-  if (b?.dataset.snd === 'cannon') { me.sound.cannon = +b.dataset.i; markOptions(); save(); wake(); if (!me.sound.fxVol) setVol('fxVol', 80); sampleCannon(); }
-  else if (b) { me.sound.music = +b.dataset.i; markOptions(); save(); wake(); if (!me.sound.musicVol) setVol('musicVol', 60); tuneFor(); }
+  if (b) { me.sound.music = +b.dataset.i; markOptions(); save(); wake(); if (!me.sound.musicVol) setVol('musicVol', 60); tuneFor(); }
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 56'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 57'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1282,7 +1274,7 @@ const HERO_LORE = {
 };
 function book(k) {
   const H = HEROES[k], [name, story] = HERO_LORE[k];
-  return `<article class="book"><img class="pic" src="units/hero-${k}.webp" alt="Painting of ${H.name}" draggable="false"><div class="tale"><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p></div><div class="abil"><b class="rub">Ability</b><p>${H.always ? heroText(H) : `${heroLine(H, ' seconds')} ${H.free ? 'No cooldown while you test the sounds.' : `${H.cooldown} second cooldown.`}`}</p>${H.passive ? `<p>${H.passive}.</p>` : ''}</div></article>`;
+  return `<article class="book"><img class="pic" src="units/hero-${k}.webp" alt="Painting of ${H.name}" draggable="false"><div class="tale"><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p></div><div class="abil"><b class="rub">Ability</b><p>${H.always ? heroText(H) : `${heroLine(H, ' seconds')} ${H.cooldown} second cooldown.`}</p>${H.passive ? `<p>${H.passive}.</p>` : ''}</div></article>`;
 }
 let shown = 'french';
 function drawKingdoms() {
@@ -2063,7 +2055,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 56';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 57';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
