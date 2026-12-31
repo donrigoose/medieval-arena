@@ -158,7 +158,7 @@ h1{color:var(--ink)}.sheet h1{font-size:clamp(29px,8.4vw,40px)}#result h1{font-s
 #bar[data-look]{overflow:visible}@media(prefers-reduced-motion:reduce){#bar[data-look~="0"] button[data-k="0"],#bar[data-look~="1"] button[data-k="1"],#bar[data-look~="2"] button[data-k="2"],#bar[data-look~="3"] button[data-k="3"],#bar[data-look~="4"] button[data-k="4"],#bar[data-look~="5"] button[data-k="5"],#bar[data-look~="all"] button[data-k="all"],#game.herolook #hero{box-shadow:0 0 0 5px #ffd75e}}
 #veil{position:absolute;inset:0;z-index:1;background:#120d08;opacity:0;pointer-events:none;transition:opacity .35s}#veil.on{opacity:1}
 #award{justify-items:center;text-align:center}#award h1{color:var(--rub);font-size:clamp(44px,12vw,66px)}#award #wText{font-size:20px;line-height:1.3}#award .go,#tutorial .go{width:100%}#wPic svg{width:min(46vw,30vh,210px);display:block;filter:drop-shadow(0 6px 8px #0007)}#wPic{animation:glow2 2.6s ease-in-out infinite;border-radius:50%}@keyframes glow2{50%{filter:drop-shadow(0 0 16px #e9b93c)}}#wGo{margin-top:4px}
-@media(max-height:430px){#coach{right:auto;width:min(40vw,330px);max-height:calc(100% - 14px);overflow-y:auto;scrollbar-width:none;font-size:15.5px;line-height:1.16;padding:5px 10px 7px}#cName{font-size:19px}#cBar{margin:2px 0 4px}#coach .go{min-height:40px;margin-top:5px;font-size:20px}#award{grid-template-columns:auto minmax(0,420px);column-gap:30px;gap:8px 30px;align-items:center}#award h1{font-size:44px}#wPic{grid-area:1/1/4/2}#wPic svg{width:130px}#award #wText{font-size:17px}}
+@media(max-height:430px){#coach{right:auto;width:min(40vw,330px);max-height:calc(100% - 14px);overflow-y:auto;scrollbar-width:none;font-size:15.5px;line-height:1.16;padding:5px 10px 7px}#cName{font-size:19px}#cBar{margin:2px 0 4px}#coach .go{min-height:40px;margin-top:5px;font-size:20px}#coach:has(.kb){width:min(58vw,470px)}#coach .kb{grid-template-columns:30px 1fr;font-size:14.5px;margin-top:4px}#coach .kb img{width:30px;height:20px}#award{grid-template-columns:auto minmax(0,420px);column-gap:30px;gap:8px 30px;align-items:center}#award h1{font-size:44px}#wPic{grid-area:1/1/4/2}#wPic svg{width:130px}#award #wText{font-size:17px}}
 .cap i,.init2 i,#count i{display:block;font-style:normal}
 .tale2{font-size:clamp(20px,5.4vw,25px);line-height:1.32}.tale2 .cap{float:left;width:3.5em;height:3.5em;font-size:1.25em;margin:4px 10px 2px 0}.tale2 .cap i{font:700 2.5em/1 var(--black)}.tale2 .rub{font-size:1.4em}
 button{border-color:#8d6c37;background:#fbf2d8;border-radius:5px}button[aria-pressed=true]{background:#7e261b;border-color:#4e130c;color:#fff3d6}
@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 52</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 53</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -293,7 +293,7 @@ const CIVS = {
   english: { name: 'Kingdom of England', note: 'Longbowmen: +5% range, +5% damage', mods: { archer: { range: 1.05, dmg: 1.05 } }, names: { archer: 'Longbowmen' } },
   scottish: { name: 'Kingdom of Scotland', note: 'Schiltrons: +5% health, +5% damage', mods: { spear: { hp: 1.05, dmg: 1.05 } }, names: { spear: 'Schiltrons' } },
   aztec: { name: 'Aztec Empire', note: 'All troops: +10% speed', mods: { archer: { speed: 1.1 }, spear: { speed: 1.1 }, knight: { speed: 1.1 } }, names: { archer: 'Atlatl throwers' } },
-  ming: { name: 'Ming Dynasty', note: 'Jinyiwei: +5% damage, +5% speed', mods: { spear: { dmg: 1.05, speed: 1.05 } }, names: { spear: 'Jinyiwei' } }, // no hero yet
+  ming: { name: 'Ming Dynasty', note: 'Jinyiwei: +5% damage, +5% speed. Great Wall: enemies can\'t get behind the base', mods: { spear: { dmg: 1.05, speed: 1.05 } }, names: { spear: 'Jinyiwei' } },
 };
 // Heroes are not units. Each is one ability on a cooldown that is counted from the moment it is used.
 const HEROES = {
@@ -309,7 +309,17 @@ const HEROES = {
   cuitlahuac: { name: 'Cuitláhuac', civ: 'aztec', duration: 6, cooldown: 60, reveal: true, text: 'See every enemy troop through the fog of war' },
   cuauhtemoc: { name: 'Cuauhtémoc', civ: 'aztec', duration: 8, cooldown: 60, boost: { archer: { range: 1.2, dmg: 1.2 } }, home: 1.1, text: 'Atlatl throwers have 20% more range and damage', passive: 'Always active: your troops do 10% more damage near sites you own' },
   moctezuma: { name: 'Moctezuma II', civ: 'aztec', duration: 8, cooldown: 60, boost: { archer: { cd: 1 / 1.2 }, spear: { cd: 1 / 1.2 }, knight: { cd: 1 / 1.2 } }, text: 'All your troops attack 20% faster' },
+  hongwu: { name: 'Hongwu', civ: 'ming', duration: 0, cooldown: 75, guard: true, text: 'Call 10 Jinyiwei to guard a site you hold or your base. They can\'t heal or be replaced, and a new squad replaces the old one' },
+  yuan: { name: 'Yuan Chonghuan', civ: 'ming', duration: 5, cooldown: 60, barrage: true, lead: true, text: 'The cannons at your base bombard any spot you can see' },
+  qin: { name: 'Qin Liangyu', civ: 'ming', duration: 0, cooldown: 0, always: true, brace: 1, text: 'Enemy knights that charge your Jinyiwei are stunned for 1 second' },
 };
+// Yuan Chonghuan: cannonballs, the seconds until the first lands and between two, how wide they scatter, and what each does to enemies (half as much at its edge)
+const BARRAGE = { balls: 10, fly: 1.5, every: 0.35, area: 95, blast: 46, dmg: 20 };
+// Hongwu: his guards are a band of their own with this number. They hold the place they were called to
+const GUARD = 16, guardPost = (g, team, p) => dist(p, g.teams[team].base) < RULES.baseRadius + 60 ? g.teams[team].base : g.zones.find(z => z.owner === team && dist(p, z) < RULES.zoneRadius + 60) || null;
+// Qin Liangyu: a charge is an enemy knight riding hard at a spearman. The same knight can't be stopped again for 5 seconds
+const CHARGE = { speed: 50, run: 0.35, reach: 32, again: 6 };
+function braced(g, u) { const v = Math.hypot(u.vx || 0, u.vy || 0); return g.soldiers.some(s => { if (s.team === u.team || s.type !== 'spear' || s.dead) return false; const x = s.x - u.x, y = s.y - u.y, d = Math.hypot(x, y); return d < CHARGE.reach && x * u.vx + y * u.vy > 0.4 * d * v; }); }
 const heroesOf = civ => Object.keys(HEROES).filter(h => HEROES[h].civ === civ);
 const heroFor = civ => Object.keys(HEROES).find(h => HEROES[h].civ === civ);
 // Black Prince: soldiers who changed sides follow the squad that beat them, as a band of their own (k is the squad's number + 10). Nobody replaces or heals them
@@ -342,7 +352,17 @@ const WORKS = [['stakes', 785, 2110, 1.25], ['stakes', 1215, 2110, 1.25], ['stak
 const FOOT = { stakes: [35, 9], catapult: [25, 12], cart: [23, 12], tent: [17, 17] }; // half width and half depth on the ground
 const CAMP_WALL = [[276, 2348, 1724, 2600], [578, 2314, 782, 2600], [1218, 2314, 1422, 2600], [460, 2296, 530, 2600], [1470, 2304, 1546, 2600], [647, 2281, 677, 2600], [1397, 2281, 1427, 2600]].map(([x0, y0, x1, y1]) => ({ kind: 'works', x0, y0, x1, y1 }));
 const BLUE_ALL = [...BLUE_SIDE, ...CAMP_WALL, ...WORKS.map(([n, x, y, k]) => ({ kind: 'works', x0: x - FOOT[n][0] * k, y0: y - FOOT[n][1] * k, x1: x + FOOT[n][0] * k, y1: y + FOOT[n][1] * k }))];
-const TERRAIN = [...BLUE_ALL, ...BLUE_ALL.map(o => ({ kind: o.kind, x0: 2000 - o.x1, y0: 2400 - o.y1, x1: 2000 - o.x0, y1: 2400 - o.y0 }))];
+// A Ming base stands in the Great Wall: the curve on both sides of the fort and all the ground behind it are closed. [from, to] either side of the base, and how far behind its middle the closed ground starts
+const GREAT_WALL = [[0, 92, 46], [90, 166, -16], [164, 196, -6], [194, 222, 15], [220, 250, 42], [248, 282, 74], [280, 332, 100]];
+const wallOf = team => GREAT_WALL.flatMap(([a, b, y]) => (a ? [[-b, -a], [a, b]] : [[-b, b]]).map(([p, q]) => team ? { kind: 'works', wall: true, x0: 1000 + p, x1: 1000 + q, y0: -200, y1: 170 - y } : { kind: 'works', wall: true, x0: 1000 + p, x1: 1000 + q, y0: 2230 + y, y1: 2600 }));
+let ground = ''; // whose walls stand on the field now
+function layGround(civs) { const key = civs.map(c => +(c === 'ming')).join(''); if (key === ground) return; ground = key; TERRAIN.length = OPEN; civs.forEach((c, i) => { if (c === 'ming') TERRAIN.push(...wallOf(i)); }); for (const k in NAV) delete NAV[k]; }
+// Nobody is ever left shut in behind the wall: whoever turns up there is set down in front of it
+function freeOfWall(p, m = 9, in_ = 0) {
+  for (const o of TERRAIN) if (o.wall && p.x > o.x0 && p.x < o.x1) { const up = o.y1 > 2400; if (up ? p.y > o.y0 + in_ : p.y < o.y1 - in_) p.y = up ? o.y0 - m : o.y1 + m; }
+  return p;
+}
+const TERRAIN = [...BLUE_ALL, ...BLUE_ALL.map(o => ({ kind: o.kind, x0: 2000 - o.x1, y0: 2400 - o.y1, x1: 2000 - o.x0, y1: 2400 - o.y0 }))], OPEN = TERRAIN.length;
 const stops = (type, o) => o.kind !== 'woods' || type === 'knight';
 // Does the straight line a-b cross rectangle o, grown by m?
 function crosses(a, b, o, m) {
@@ -398,13 +418,13 @@ function statsFor(civ, t) {
   return s;
 }
 function createGame({ civs, picks, seed = 1, heroes = civs.map(heroFor) }) {
-  const { w, h } = RULES.field;
+  const { w, h } = RULES.field; layGround(civs);
   const g = {
-    t: 0, seed, over: null, soldiers: [], events: [], marches: [], turned: [], nextId: 1,
+    t: 0, seed, over: null, soldiers: [], events: [], marches: [], turned: [], shells: [], nextId: 1,
     zones: [{ id: 0, name: 'Left', x: 300, y: h / 2 }, { id: 1, name: 'Middle', x: w / 2, y: h / 2 }, { id: 2, name: 'Right', x: w - 300, y: h / 2 }]
       .map(z => ({ ...z, owner: null, taker: null, progress: 0, cd: 0, contested: false })),
     teams: [0, 1].map(i => ({
-      i, civ: civs[i], hero: heroes[i] ? { id: heroes[i], readyAt: HEROES[heroes[i]].cooldown, until: -1, uses: 0 } : null, base: { x: w / 2, y: i ? 170 : h - 170, hp: RULES.baseHealth, hitAt: -99, cd: 0 }, keep: null, bands: [0, 1, 2, 3, 4, 5].map(k => ({ k: k + 10, team: i, state: 'gone', order: null, combat: -99 })), spawnPref: null, lost: 0, killed: 0, killedPop: 0,
+      i, civ: civs[i], hero: heroes[i] ? { id: heroes[i], readyAt: HEROES[heroes[i]].cooldown, until: -1, uses: 0 } : null, base: { x: w / 2, y: i ? 170 : h - 170, hp: RULES.baseHealth, hitAt: -99, cd: 0 }, keep: null, bands: [0, 1, 2, 3, 4, 5, 6].map(k => ({ k: k + 10, team: i, state: 'gone', order: null, combat: -99 })), spawnPref: null, lost: 0, killed: 0, killedPop: 0,
       stats: Object.fromEntries(TYPES.map(t => [t, statsFor(civs[i], t)])),
       squads: [0, 1, 2, 3, 4, 5].map(k => ({ k, team: i, type: picks[i][k] || 'spear', next: picks[i][k] || 'spear', state: 'locked', timer: 0, order: null, refill: 0, combat: -99 })),
     })),
@@ -523,7 +543,7 @@ function formUp(g) {
       if (army.every(s => s.post?.sig === sig && s.post.order === s.order)) continue;
       const lines = linesOf(army, s => center(g, s).x);
       // At a tower or base, the army stands around it: up to two lines in front, the rest behind
-      const { line } = RULES.formation, ahead = fort ? Math.min(2, Math.max(1, lines.filter(l => l[0].type !== 'archer').length)) : 0, gap = fort === T.base ? 86 : 58, room = fort === T.base ? 118 : 76; // the castle is tall, so the front line stands further out
+      const { line } = RULES.formation, ahead = fort === T.base && T.civ === 'ming' ? lines.length : fort ? Math.min(2, Math.max(1, lines.filter(l => l[0].type !== 'archer').length)) : 0, gap = fort === T.base ? 86 : 58, room = fort === T.base ? 118 : 76; // the castle is tall, so the front line stands further out
       const depth = (lines.length * line) / 2, at = { x: fort ? fort.x : mid.x, y: fort ? fort.y : mid.y }, kind = lines[0][0].type;
       if (!fort) { at.x = Math.max(130, Math.min(RULES.field.w - 130, at.x)); at.y = Math.max(depth + 30, Math.min(RULES.field.h - depth - 30, at.y)); pushOut(at, kind, Math.max(lines.some(l => l.length > 1) ? 122 : 66, depth), true); }
       lines.forEach((l, i) => {
@@ -596,8 +616,8 @@ function marchOn(g, u, S, i, n, st) {
   const v = Math.hypot(vx, vy), m = v > st.speed ? st.speed / v : 1; u.vx = vx * m; u.vy = vy * m;
 }
 function addSoldier(g, s, p, off) {
-  const st = g.teams[s.team].stats[s.type];
-  g.soldiers.push({ id: g.nextId++, team: s.team, k: s.k, type: s.type, x: p.x + off.x, y: p.y + off.y, hp: st.hp, cd: rnd(g) * st.cd, hit: -99 });
+  const st = g.teams[s.team].stats[s.type], at = freeOfWall({ x: p.x + off.x, y: p.y + off.y });
+  g.soldiers.push({ id: g.nextId++, team: s.team, k: s.k, type: s.type, x: at.x, y: at.y, hp: st.hp, cd: rnd(g) * st.cd, hit: -99 });
 }
 function spawnSquad(g, s) {
   s.type = s.next; s.state = 'alive'; s.timer = 0; s.refill = 0; s.combat = -99; s.block = null; s.post = null; s.hidden = -1;
@@ -631,11 +651,22 @@ function command(g, team, c) {
   if (g.over) return false;
   if (c.type === 'hero') {
     const h = g.teams[team].hero; if (!h || g.t < h.readyAt) return false;
-    const { rally, heal, turn, hide, ride, keep, reveal } = HEROES[h.id], T = g.teams[team];
+    const { rally, heal, turn, hide, ride, keep, reveal, guard, barrage, always } = HEROES[h.id], T = g.teams[team]; if (always) return false;
     if (keep) {
       if (!Number.isFinite(c.x) || !Number.isFinite(c.y) || noKeep(g, team, c)) return false;
       if (T.keep) g.events.push({ e: 'keepdown', x: T.keep.x, y: T.keep.y, team, swap: true, t: g.t });
       T.keep = { x: c.x, y: c.y, hp: keep, max: keep, cd: 1, team, hitAt: -99, reach: RULES.keep.reach }; g.lookAt = 0;
+    }
+    if (guard) {
+      const p = Number.isFinite(c.x) && Number.isFinite(c.y) && guardPost(g, team, c); if (!p) return false;
+      const B = T.bands[GUARD - 10], old = members(g, B), n = 10, face = team ? -1 : 1, home = p === T.base, side = home ? 150 : 88;
+      for (const u of old) { u.dead = true; g.events.push({ e: 'dismiss', x: u.x, y: u.y, team, t: g.t }); } if (old.length) g.soldiers = g.soldiers.filter(u => !u.dead);
+      const at = pushOut({ x: p.x - face * side, y: p.y - face * (home ? 75 : 20) }, 'spear', 40);
+      Object.assign(B, { type: 'spear', state: 'alive', combat: -99, order: { kind: 'hold', x: at.x, y: at.y } }); for (let i = 0; i < n; i++) { addSoldier(g, B, at, slot('spear', i, n, face)); g.soldiers.at(-1).turned = g.t; } g.lookAt = 0;
+    }
+    if (barrage) {
+      if (!Number.isFinite(c.x) || !Number.isFinite(c.y) || !canSee(g, team, c)) return false;
+      for (let i = 0; i < BARRAGE.balls; i++) { const a = rnd(g) * Math.PI * 2, q = i ? Math.sqrt(rnd(g)) * (BARRAGE.area - 25) : 0; g.shells.push({ team, i, x: c.x + Math.cos(a) * q, y: c.y + Math.sin(a) * q, from: g.t + i * BARRAGE.every, at: g.t + BARRAGE.fly + i * BARRAGE.every, cx: c.x, cy: c.y }); }
     }
     if (turn) h.left = turn;
     if (reveal) g.lookAt = 0;
@@ -691,6 +722,7 @@ function popIn(g, p, r) {
 // Men who changed sides go where their squad goes, just behind it. When the squad is wiped out they hold their ground
 function leadBands(g, cs) {
   for (const T of g.teams) for (const B of T.bands) {
+    if (B.k === GUARD) { const c = B.state === 'alive' && center(g, B); if (c) { cs[T.i][GUARD] = c; if (B.order.kind !== 'hold') B.order = { kind: 'hold', x: c.x, y: c.y }; } else { B.state = 'gone'; B.order = null; } continue; }
     const c = B.state === 'alive' && center(g, B); if (!c) { B.state = 'gone'; B.order = null; continue; }
     const S = T.squads[B.k - 10], pc = cs[T.i][S.k], back = T.i ? -46 : 46; cs[T.i][B.k] = c; let o;
     if (S.state === 'alive' && pc) {
@@ -718,11 +750,16 @@ function step(g, dt = 0.05) {
   if (g.marches.length) stepMarches(g, dt);
   if (g.t >= (g.formAt ?? 0)) formUp(g);
   for (const T of g.teams) for (const s of T.squads) if (s.state === 'alive' && s.type === 'archer' && cs[T.i][s.k]) archerBlock(g, s, cs[T.i][s.k], dt);
-  const idx = {};
+  const idx = {}, stop = g.teams.map(T => HEROES[T.hero?.id]?.brace || 0);
   for (const u of g.soldiers) {
     const S = squadOf(g, u), st = g.teams[u.team].stats[u.type], c = cs[u.team][u.k], face = u.team ? -1 : 1;
     const key = u.team * 100 + u.k, i = idx[key] = (idx[key] ?? -1) + 1;
     u.cd -= dt;
+    if (g.t < (u.stun ?? -1)) { u.vx = u.vy = 0; u.cd = Math.max(u.cd, 0.1); continue; }
+    if (u.type === 'knight' && stop[1 - u.team]) {
+      u.run = Math.hypot(u.vx || 0, u.vy || 0) > CHARGE.speed ? (u.run || 0) + dt : 0;
+      if (u.run > CHARGE.run && g.t > (u.held ?? -9) && braced(g, u)) { u.stun = g.t + stop[1 - u.team]; u.held = g.t + CHARGE.again; u.run = 0; u.vx = u.vy = 0; g.events.push({ e: 'stun', x: u.x, y: u.y, team: u.team, id: u.id, t: g.t }); continue; }
+    }
     if (S.order.kind === 'march') { marchOn(g, u, S, i, c.n, st); continue; }
     if (S.block) { // archers just keep their place in the block
       const p = slot(u.type, i, c.n, face), at = walkTo(g, u, u.type, { x: S.block.x + p.x, y: S.block.y + p.y }), dx = at.x - u.x, dy = at.y - u.y, d = Math.hypot(dx, dy), v = d > 1.5 ? Math.min(st.speed, d / dt) / d : 0;
@@ -783,11 +820,17 @@ function step(g, dt = 0.05) {
     const K = T.keep, min = RULES.keep.foot + UNITS[u.type].r, dx = u.x - K.x, dy = u.y - K.y, d = Math.hypot(dx, dy); if (d >= min) continue;
     const a = (d > 0.01 ? Math.atan2(dy, dx) : u.id) + (u.id % 2 ? 0.07 : -0.07); u.x = K.x + Math.cos(a) * min; u.y = K.y + Math.sin(a) * min;
   }
-  for (const u of L) { if (u.type === 'knight') u.thru = !!(u.thru || heroOn(g, u.team)?.ride) && inWoods(u); pushOut(u, legs(g, u), UNITS[u.type].r); u.x = Math.max(8, Math.min(RULES.field.w - 8, u.x)); u.y = Math.max(8, Math.min(RULES.field.h - 8, u.y)); }
+  for (const u of L) { if (u.type === 'knight') u.thru = !!(u.thru || heroOn(g, u.team)?.ride) && inWoods(u); pushOut(u, legs(g, u), UNITS[u.type].r); freeOfWall(u, UNITS[u.type].r, 1); u.x = Math.max(8, Math.min(RULES.field.w - 8, u.x)); u.y = Math.max(8, Math.min(RULES.field.h - 8, u.y)); }
   // Towers
   for (const z of g.zones) if (z.owner !== null) tower(g, z, z.owner, z.id === homeSite(z.owner) ? RULES.strongholdTower : RULES.zoneTower, dt * (heroOn(g, z.owner)?.rate?.site ?? 1));
   for (const T of g.teams) if (T.keep) { if (T.keep.hp > 0) tower(g, T.keep, T.i, RULES.zoneTower, dt); else { g.events.push({ e: 'keepdown', x: T.keep.x, y: T.keep.y, team: T.i, t: g.t }); T.keep = null; } }
   if (!isSudden(g)) for (const T of g.teams) tower(g, T.base, T.i, { ...RULES.baseTower, dmg: RULES.baseTower.dmg * towerStrength(g, T.i) }, dt * (heroOn(g, T.i)?.rate?.base ?? 1));
+  if (g.shells.length) {
+    for (const q of g.shells) if (!q.done && g.t >= q.at) { q.done = true; g.events.push({ e: 'blast', x: q.x, y: q.y, team: q.team, t: g.t });
+      for (const u of g.soldiers) if (u.team !== q.team && !u.dead) { const d = dist(u, q); if (d < BARRAGE.blast) hurt(g, u, BARRAGE.dmg * (1 - 0.5 * d / BARRAGE.blast), null, q.team); }
+      const K = g.teams[1 - q.team].keep; if (K && dist(K, q) < BARRAGE.blast) { K.hp -= BARRAGE.dmg; K.hitAt = g.t; } }
+    g.shells = g.shells.filter(q => !q.done);
+  }
   g.soldiers = g.soldiers.filter(u => !u.dead);
   for (const q of g.turned.splice(0)) {
     const st = g.teams[q.team].stats[q.type], B = g.teams[q.team].bands[q.k]; if (B.state !== 'alive') { B.state = 'alive'; B.order = { kind: 'hold', x: q.x, y: q.y }; B.combat = g.t; }
@@ -869,6 +912,15 @@ function botHero(g, me) {
     if (K && K.hp > 350 && late < 45 && busy(K)) return;
     const best = spots.filter(q => (q[0] > 4 || late > 12) && !noKeep(g, me, q[1]) && (!K || dist(K, q[1]) > 200 || K.hp < 350)).sort((a, b) => b[0] - a[0])[0]; if (best) command(g, me, { type: 'hero', ...best[1] }); return;
   }
+  if (H.always) return;
+  if (H.guard) { // where the enemy is pressing, or the site nearest to them. Living guards are not thrown away
+    const left = members(g, T.bands[GUARD - 10]).length, press = p => foes.filter(u => dist(u, p) < 260).reduce((n, u) => n + UNITS[u.type].pop, 0), best = [T.base, ...zonesOf(g, me)].map(p => [press(p) + (p === T.base ? 0 : 1) + (p.id === 1 ? 1 : 0), p]).sort((a, b) => b[0] - a[0])[0];
+    if (left < 5 && (best[0] >= 7 || (late > 15 && best[1] !== T.base))) command(g, me, { type: 'hero', x: best[1].x, y: best[1].y }); return;
+  }
+  if (H.barrage) { // the thickest crowd it can see, best when they stand still
+    let best = null, bn = late > 20 ? 6 : 9; for (const u of foes) { let n = 0, x = 0, y = 0; for (const v of foes) if (dist(u, v) < 85) { const w = UNITS[v.type].pop * (Math.hypot(v.vx || 0, v.vy || 0) > 40 ? 0.5 : 1); n += w; x += v.x * w; y += v.y * w; } if (n > bn) { bn = n; best = { x: x / n, y: y / n }; } }
+    if (best) command(g, me, { type: 'hero', ...best }); return;
+  }
   if (H.rate) { const near = [T.base, ...zonesOf(g, me)].reduce((n, p) => Math.max(n, foes.filter(u => dist(u, p) < 200).reduce((m, u) => m + UNITS[u.type].pop, 0)), 0); if (near >= 8) command(g, me, { type: 'hero' }); return; }
   if (H.reveal) { if (up.length > 1 && foes.reduce((n, u) => n + UNITS[u.type].pop, 0) < (late > 15 ? 20 : 8)) command(g, me, { type: 'hero' }); return; } // worth most when the enemy is out of sight
   if (H.hide) { if (up.filter(s => s.type !== 'knight' && s.order.kind === 'advance' && g.t - s.combat > 1 && dist(center(g, s), s.order) > 260).length >= (late > 15 ? 1 : 2)) command(g, me, { type: 'hero' }); return; }
@@ -941,7 +993,7 @@ function botThink(g, b) {
   want.forEach((w, i) => { for (const m of take(w.z, i === want.length - 1 ? 9 : Math.max(1, Math.min(free.length - 1, w.foes + 1)))) send(m, w.z); });
   if (free.length) for (const m of free.splice(0)) send(m, zonesOf(g, me)[m.s.k % Math.max(1, held)] || T.base);
 }
-if (typeof module !== 'undefined') module.exports = { squadOf, hid, noKeep, legs, homeSite, TERRAIN, clearWalk, NAV, route, pushOut, HEROES, heroOn, heroFor, heroesOf, wounded, botPick, siteContested, towerStrength, canSee, updateVision, RULES, UNITS, CIVS, TYPES, createGame, step, command, createBot, botThink, popOf, zonesOf, center, spawnPoint, squadCap, popCap };
+if (typeof module !== 'undefined') module.exports = { BARRAGE, GUARD, guardPost, squadOf, hid, noKeep, legs, homeSite, TERRAIN, clearWalk, NAV, route, pushOut, HEROES, heroOn, heroFor, heroesOf, wounded, botPick, siteContested, towerStrength, canSee, updateVision, RULES, UNITS, CIVS, TYPES, createGame, step, command, createBot, botThink, popOf, zonesOf, center, spawnPoint, squadCap, popCap };
 
 </script>
 <script>
@@ -962,10 +1014,10 @@ const HERO_ICON = {
   edward: '<path d="M11 4c14 6 14 26 0 32"/><path d="M11 4v32"/><path d="M5 20h29M28 14l6 6-6 6"/>',
 };
 let PICK = '#ffd75e'; // what the player has picked, and where squads respawn: gold, or light blue when either side is yellow
-const HERO_COL = { charles: '#bfe3ff', edward: '#ffb03a', bruce: '#ffd75e', joan: '#fff3c4', guesclin: '#9be07a', william: '#ffd75e', prince: '#ffffff', douglas: '#b9a7ff', agnes: '#ffb03a', cuitlahuac: '#ffb03a', cuauhtemoc: '#9be07a', moctezuma: '#5fe0d8' };
-const FOE_HERO = { charles: 'Their troops take 50% less damage.', joan: 'Their troops on the field heal 100 health.', edward: 'Their longbowmen hit harder and back up faster.', bruce: 'Their fallen squads return 10 seconds sooner.', guesclin: 'Their knights can ride through forests.', william: 'They built a tower. Destroy it or stay away.', prince: 'The next 2 soldiers they kill will join them.', douglas: 'Their archers and spearmen are hidden. Stay alert!', agnes: 'Their sites and base shoot faster.', cuitlahuac: 'They can see all your troops.', cuauhtemoc: 'Their atlatl throwers reach farther and hit harder.', moctezuma: 'Their troops attack 20% faster.' };
+const HERO_COL = { charles: '#bfe3ff', edward: '#ffb03a', bruce: '#ffd75e', joan: '#fff3c4', guesclin: '#9be07a', william: '#ffd75e', prince: '#ffffff', douglas: '#b9a7ff', agnes: '#ffb03a', cuitlahuac: '#ffb03a', cuauhtemoc: '#9be07a', moctezuma: '#5fe0d8', hongwu: '#ffd75e', yuan: '#ff8a4a', qin: '#ffffff' };
+const FOE_HERO = { charles: 'Their troops take 50% less damage.', joan: 'Their troops on the field heal 100 health.', edward: 'Their longbowmen hit harder and back up faster.', bruce: 'Their fallen squads return 10 seconds sooner.', guesclin: 'Their knights can ride through forests.', william: 'They built a tower. Destroy it or stay away.', prince: 'The next 2 soldiers they kill will join them.', douglas: 'Their archers and spearmen are hidden. Stay alert!', agnes: 'Their sites and base shoot faster.', cuitlahuac: 'They can see all your troops.', cuauhtemoc: 'Their atlatl throwers reach farther and hit harder.', moctezuma: 'Their troops attack 20% faster.', hongwu: 'Imperial guards came to defend them.', yuan: 'Cannonballs are coming. Get out of the circle!', qin: '' };
 const heroLine = (h, s = 's') => h.lead ? `For ${h.duration}${s}, ${h.text[0].toLowerCase()}${h.text.slice(1)}.` : h.duration ? `${h.text} for ${h.duration}${s}.` : `${h.text}.`;
-const heroText = h => `${heroLine(h)} ${h.cooldown}s cooldown.${h.passive ? ` ${h.passive}.` : ''}`;
+const heroText = h => h.always ? `Always active: ${h.text[0].toLowerCase()}${h.text.slice(1)}.` : `${heroLine(h)} ${h.cooldown}s cooldown.${h.passive ? ` ${h.passive}.` : ''}`;
 const cfg = { civ: 'french', bot: 'normal', hero: 'charles', picks: ['spear', 'knight', 'archer', 'spear', 'knight', 'archer'] };
 let g = null, bot = null, sel = [0], paused = false, speed = 1, acc = 0, last = 0, fx = [], pings = [], note = null, alarm = 0, told = false, towerNews = false, editing = null, shownOver = false;
 let cam = { x: 0, y: 0 }, scale = 1, vw = 0, vh = 0, hints = [];
@@ -1105,6 +1157,8 @@ async function play(name, { gain = 1, pan = 0, rate = 1, wait = 0 } = {}) {
   if (!ac || !me.sound.fxVol) return; const asked = ac.currentTime, b = await clip(name); if (!b || ac.currentTime - asked > 0.6 && wait >= 0) return;
   const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; v.gain.value = gain; s.connect(v); if (ac.createStereoPanner && pan) { const p = ac.createStereoPanner(); p.pan.value = pan; v.connect(p); p.connect(fxOut); } else v.connect(fxOut); s.start(ac.currentTime + Math.max(0, wait)); s.v = v; return s;
 }
+// A cannon or a cannonball: louder and lower than any other blow, fainter far from the view
+function boom(e, name, gain, rate) { const far = Math.hypot(Math.max(0, Math.abs(e.x - cam.x) - vw / 2), Math.max(0, Math.abs(e.y - cam.y) - vh / 2)); if (far > 1500) return; play(name, { gain: gain * (1 - far / 1500) ** 1.5, pan: Math.max(-0.8, Math.min(0.8, (e.x - cam.x) / (vw || 1) * 1.3)), rate: rate * (0.94 + Math.random() * 0.12) }); }
 // One blow in battle. A whole squad strikes at once, so only a few are heard, each a little different, quieter when far from the view
 function blow(e) {
   if (!ac) return; const away = Math.hypot(Math.max(0, Math.abs(e.x - cam.x) - vw / 2), Math.max(0, Math.abs(e.y - cam.y) - vh / 2)); if (!me.sound.fxVol || !ARMS.includes(e.type || 'archer')) return; const kind = e.type || 'archer', now = performance.now(), q = lastHit[kind] ||= []; while (q.length && now - q[0] > 260) q.shift(); if (q.length >= 3) return;
@@ -1156,7 +1210,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 52'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 53'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1193,6 +1247,9 @@ $('kNext').onclick = () => turnKingdom(1).glide(1, calm() ? 1 : 620);
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
 const HERO_LORE = {
+  hongwu: ['Hongwu', ' was an orphaned peasant named Zhu Yuanzhang. He joined a rebellion, drove out the Mongols, and in 1368 founded the Ming dynasty. The Jinyiwei were his own guard.'],
+  yuan: ['Yuan Chonghuan', ' held the walls of Ningyuan with cannons in 1626 against a much larger Manchu army. Four years later the emperor, wrongly told he was a traitor, had him executed.'],
+  qin: ['Qin Liangyu', ' led the White Pole soldiers, named for their spears of white ash with a hook on the end. She fought for the Ming for decades, and the emperor wrote poems in her honor.'],
   charles: ['Charles VII', ' was mocked as a prince without a crown. Joan of Arc saw him crowned at Reims in 1429, and by 1453 he had driven the English from nearly all of France.'],
   joan: ['Joan of Arc', ', a farmer\'s daughter, said saints had told her to save France. Still in her teens, she helped break the siege of Orléans in 1429. Two years later she was burned at the stake.'],
   edward: ['Edward I', ', called Longshanks for his great height, conquered Wales and then marched on Scotland. At Falkirk in 1298 his massed longbowmen broke the Scottish spear rings.'],
@@ -1208,7 +1265,7 @@ const HERO_LORE = {
 };
 function book(k) {
   const H = HEROES[k], [name, story] = HERO_LORE[k];
-  return `<article class="book"><img class="pic" src="units/hero-${k}.webp" alt="Painting of ${H.name}" draggable="false"><div class="tale"><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p></div><div class="abil"><b class="rub">Ability</b><p>${heroLine(H, ' seconds')} ${H.cooldown} second cooldown.</p>${H.passive ? `<p>${H.passive}.</p>` : ''}</div></article>`;
+  return `<article class="book"><img class="pic" src="units/hero-${k}.webp" alt="Painting of ${H.name}" draggable="false"><div class="tale"><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p></div><div class="abil"><b class="rub">Ability</b><p>${H.always ? heroText(H) : `${heroLine(H, ' seconds')} ${H.cooldown} second cooldown.`}</p>${H.passive ? `<p>${H.passive}.</p>` : ''}</div></article>`;
 }
 let shown = 'french';
 function drawKingdoms() {
@@ -1301,7 +1358,7 @@ function start() {
   g = createGame({ civs: [cfg.civ, foe], heroes: [cfg.hero, foeHero], picks: [cfg.picks, [0, 1, 2, 3, 4, 5].map(rp)], seed: Math.floor(Math.random() * 1e9) });
   COL[0] = KINGDOM[cfg.civ]; COL[1] = KINGDOM[foe]; $('game').style.setProperty('--you', COL[0]); for (const k of ['aztec', 'ming']) $('game').classList.toggle(k, cfg.civ === k); $('game').classList.toggle('yellow', cfg.civ === 'ming' || foe === 'ming'); PICK = cfg.civ === 'ming' || foe === 'ming' ? '#7df0ff' : '#ffd75e'; $('game').classList.toggle('nohero', !cfg.hero); barKey = '';
   bot = createBot(1, cfg.bot, Math.floor(Math.random() * 1e9));
-  sel = [0]; forts = []; turns = []; paused = false; acc = 0; fx = []; pings = []; shownOver = false; aiming = false; editing = null; alarm = 0; litter = []; glide.x = glide.y = 0; told = towerNews = warned = false; cam = { x: F.w / 2, y: F.h - 420 };
+  sel = [0]; forts = []; turns = []; booms = []; paused = false; acc = 0; fx = []; pings = []; shownOver = false; aiming = false; editing = null; alarm = 0; litter = []; glide.x = glide.y = 0; told = towerNews = warned = false; cam = { x: F.w / 2, y: F.h - 420 };
   hints = [[0, 'Tap to attack. Double-tap to move without fighting.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.'], [21, 'The card is your hero. It turns face up when the ability is ready.'], [28, `The left site is easiest for you to defend. The right is the enemy's.`], [36, 'Hurt squads recover at your base and your sites when they are out of combat.'], [44, `Archers and spearmen can cut through the woods. ${unitName(cfg.civ, 'knight')} can't.`]].filter(h => cfg.hero || h[0] !== 21);
   if (cfg.hero) { const id = g.teams[0].hero.id; $('hero').className = 'wait'; $('hero').innerHTML = `<span class="card"><span class="fc up" style="background-image:url(units/hero-${id}.webp)"><b></b></span><span class="fc bk" style="background-image:url(units/back-${cfg.civ}.webp)"><b></b></span></span>`; $('hero').style.setProperty('--hc', HERO_COL[id]); }
   clearPending(); if (location.hash !== '#battle') location.hash = 'battle'; $('types').hidden = true; $('game').hidden = false; fit(); bar();
@@ -1404,7 +1461,7 @@ const LESSONS = [
     { say: '<p>The card turns over while the power recharges. When its painting shows again, you can use it. Every hero has a different power, and you choose yours before a battle.</p>', next: true },
   ]],
   ['Kingdoms', [
-    { say: () => `<p>You also choose a kingdom. Each one has its own bonus:</p>${Object.keys(CIVS).filter(k => heroFor(k)).map(k => `<div class="kb"><img src="${FLAGS[k]}" alt=""><span><b>${CIVS[k].name.replace('Kingdom of ', '')}.</b> ${CIVS[k].note}</span></div>`).join('')}`, next: true },
+    { say: () => `<p>You also choose a kingdom. Each one has its own bonus:</p>${['french', 'english', 'scottish'].map(k => `<div class="kb"><img src="${FLAGS[k]}" alt=""><span><b>${CIVS[k].name.replace('Kingdom of ', '')}.</b> ${CIVS[k].note}</span></div>`).join('')}<p style="margin-top:8px">More kingdoms from around the world are waiting for you after your training.</p>`, next: true },
   ]],
   ['Win the battle', [
     { say: '<p>Destroy the enemy base to win. Its tower is strong, but <b>2 sites</b> cut its strength in half and <b>3 sites</b> turn it off, from minute 2 on.</p>', next: true },
@@ -1491,15 +1548,17 @@ function bar() {
 function heroButton() {
   if (!g.teams[0].hero) return;
   const h = g.teams[0].hero, spec = HEROES[h.id], b = $('hero'), on = g.t < h.until, ready = !on && g.t >= h.readyAt;
+  if (spec.always) { if (b.className !== 'always') b.className = 'always'; return b.setAttribute('aria-label', `${spec.name}: always active`); }
   const look = on ? 'on' : ready ? (aiming ? 'ready aim' : 'ready') : 'wait'; if (b.className !== look) b.className = look; if (!ready) b.querySelector(on ? '.up b' : '.bk b').textContent = Math.ceil(on ? h.until - g.t : h.readyAt - g.t);
   b.style.setProperty('--p', (on ? (h.until - g.t) / spec.duration : 1 - (h.readyAt - g.t) / spec.cooldown) * 100 + '%');
   b.setAttribute('aria-label', `${spec.name}: ${ready ? 'ready' : on ? 'active' : 'recharging'}`);
 }
 $('hero').onclick = () => {
-  if (!g || g.over || paused || !g.teams[0].hero) return; closeTypes(); const h = g.teams[0].hero, spec = HEROES[h.id];
+  if (!g || g.over || paused || !g.teams[0].hero) return; closeTypes(); const h = g.teams[0].hero, spec = HEROES[h.id]; if (spec.always) return say(heroText(spec), 5000);
   if (spec.rally && g.t >= h.readyAt && !g.teams[0].squads.some(s => s.state === 'respawning')) return say('Save it for when squads are waiting to respawn.');
   if (spec.heal && g.t >= h.readyAt && !wounded(g, 0).length) return say('Save it for when your troops are hurt.');
-  if (spec.keep && g.t >= h.readyAt) { aiming = !aiming; clearPending(); heroButton(); return say(aiming ? `Tap where the tower should stand.${g.teams[0].keep ? ' Your old tower will fall.' : ''}` : 'No tower placed.', aiming ? 60000 : 2000); }
+  if ((spec.keep || spec.guard || spec.barrage) && g.t >= h.readyAt) { aiming = !aiming; clearPending(); heroButton();
+    return say(!aiming ? (spec.keep ? 'No tower placed.' : spec.guard ? 'No guards called.' : 'The cannons hold their fire.') : spec.keep ? `Tap where the tower should stand.${g.teams[0].keep ? ' Your old tower will fall.' : ''}` : spec.guard ? `Tap one of your sites or your base.${members(g, g.teams[0].bands[GUARD - 10]).length ? ' Your old guards will leave.' : ''}` : 'Tap where the cannonballs should land.', aiming ? 60000 : 2000); }
   if (spec.ride && g.t >= h.readyAt && !g.teams[0].squads.some(s => s.state === 'alive' && s.type === 'knight')) return say('Save it for when you have knights on the field.');
   if (h.id === 'cuauhtemoc' && g.t >= h.readyAt && !g.teams[0].squads.some(s => s.state === 'alive' && s.type === 'archer')) return say('Save it for when you have atlatl throwers on the field.');
   if (spec.hide && g.t >= h.readyAt && !g.teams[0].squads.some(s => s.state === 'alive' && s.type !== 'knight' && g.t - s.combat > 1)) return say('Your archers and spearmen can\'t hide in the middle of a fight.');
@@ -1570,7 +1629,8 @@ function order(p, kind) {
 const DOUBLE = 230; let first = null, aiming = false;
 const NO_KEEP = { fog: 'You can only build where you can see.', site: 'Too close to a site. Pick another spot.', base: 'Too close to a base. Pick another spot.', ground: 'You can\'t build there. Pick open ground.' };
 function placeKeep(p) {
-  const why = noKeep(g, 0, p); if (why) { navigator.vibrate?.(40); return say(NO_KEEP[why]); }
+  const H = HEROES[g.teams[0].hero.id]; if (H.guard && !guardPost(g, 0, p)) { navigator.vibrate?.(40); return say('Guards can only go to a site you hold or your base.'); } if (H.barrage && !canSee(g, 0, p)) { navigator.vibrate?.(40); return say('Your cannons can only aim where you can see.'); }
+  const why = H.keep && noKeep(g, 0, p); if (why) { navigator.vibrate?.(40); return say(NO_KEEP[why]); }
   if (command(g, 0, { type: 'hero', x: p.x, y: p.y })) { aiming = false; navigator.vibrate?.(35); heroButton(); }
 }
 function clearPending() { if (first) clearTimeout(first.timer); first = null; }
@@ -1590,9 +1650,9 @@ function tap(x, y) {
   const p = toField(x, y), now = performance.now(); if (aiming) { clearPending(); return placeKeep(p); }
   if (again(x, y)) { const f = first; clearPending(); sel = f.sel; bar(); return order(p, 'move'); }
   flush();
-  const ring = lesson && !lesson.ok && sel.some(alive) && nowStep().mark?.(), foe = near(p, 1), mine = foe || (ring && dist(p, ring) < 75) ? null : near(p, 0), // a tap on the teacher's gold ring is always an order
+  const ring = lesson && !lesson.ok && sel.some(alive) && nowStep().mark?.(), foe = near(p, 1), mine = near(p, 0)?.k === GUARD || foe || (ring && dist(p, ring) < 75) ? null : near(p, 0), // a tap on the teacher's gold ring is always an order
      picked = !!mine && (sel.length > 1 || sel[0] !== mine.k % 10);
-  first = { x, y, p, sel: [...sel], foe: foe ? foe.k % 10 : null, picked, timer: setTimeout(flush, DOUBLE) };
+  first = { x, y, p, sel: [...sel], foe: foe && foe.k !== GUARD ? foe.k % 10 : null, picked, timer: setTimeout(flush, DOUBLE) };
   if (picked) { sel = [mine.k % 10]; return bar(); }
   if (sel.some(alive)) pings.push({ ...p, t: now, foe: true });
 }
@@ -1660,6 +1720,7 @@ function clearings(c) {
   c.beginPath(); add(g.teams[0].base, RULES.baseVision);
   for (const z of g.zones) if (z.owner === 0) add(z, RULES.vision);
   for (const u of g.soldiers) if (u.team === 0) add(u, RULES.vision);
+  if (g.teams[0].keep) add(g.teams[0].keep, RULES.vision); // William's tower sees as far as a site
   if (heroOn(g, 0)?.reveal) for (const u of g.soldiers) if (u.team && u.seen) add(u, 62); // Cuitláhuac's torch
   c.fill();
 }
@@ -1709,16 +1770,38 @@ function draw(now) {
   for (const T of g.teams) if (T.keep && (!T.i || canSee(g, 0, T.keep))) { // the health of a tower William built
     const K = T.keep, q = Math.max(0, K.hp / K.max), w = 76, x = K.x - w / 2, y = K.y - 128; cx.fillStyle = '#14190f'; cx.fillRect(x - 3, y - 3, w + 6, 14); cx.fillStyle = '#4a4438'; cx.fillRect(x, y, w, 8); cx.fillStyle = T.i ? '#e2574a' : q > 0.5 ? '#58b04a' : q > 0.25 ? '#e5a52c' : '#d8392b'; cx.fillRect(x, y, w * q, 8);
   }
-  if (aiming) { // where a tower can't stand
+  const guards = g.teams[0].bands[GUARD - 10].state === 'alive' && center(g, g.teams[0].bands[GUARD - 10]); if (guards) label('Guard', guards.x, guards.y - 46, 13);
+  const aim = aiming && HEROES[g.teams[0].hero.id];
+  if (aim.guard) for (const p of [g.teams[0].base, ...zonesOf(g, 0)]) { cx.beginPath(); cx.arc(p.x, p.y, 132 + 6 * Math.sin(now / 160), 0, 7); cx.fillStyle = '#ffffff1c'; cx.fill(); cx.lineWidth = 6; cx.strokeStyle = '#23160fa0'; cx.stroke(); cx.lineWidth = 3.5; cx.strokeStyle = '#fff'; cx.stroke(); }
+  if (aim.keep) { // where a tower can't stand
     cx.lineWidth = 4; for (const [p, d] of [...g.zones.map(z => [z, RULES.keep.site]), [g.teams[0].base, RULES.keep.home], [g.teams[1].base, RULES.keep.foe]]) { cx.beginPath(); cx.arc(p.x, p.y, d, 0, 7); cx.fillStyle = '#d8392b2e'; cx.fill(); cx.setLineDash([12, 9]); cx.strokeStyle = '#ff8f80'; cx.stroke(); cx.setLineDash([]); }
     if (g.teams[0].keep) label('This tower will fall', g.teams[0].keep.x, g.teams[0].keep.y + 44, 14, '#ff9d8f');
   }
+  drawBarrage(now);
   for (const f of turns) { const q = (g.t - f.t) / 1.1; if (q >= 1 || (f.team && !canSee(g, 0, f))) continue; oval(f.x, f.y, 14 + q * 34, `rgba(255,255,255,${1 - q})`, 5); }
   turns = turns.filter(f => g.t - f.t < 1.1);
   pings = pings.filter(p => now - p.t < 500); for (const p of pings) { cx.beginPath(); cx.arc(p.x, p.y, 12 + (now - p.t) / 12, 0, 7); cx.lineWidth = 5; cx.strokeStyle = p.foe ? '#ff8f80' : '#fff'; cx.stroke(); }
   if (lesson) pointOut(now);
   drawMini(home);
 }
+// Yuan Chonghuan's cannons. The circle shows both players where the shots will land
+const GUNS = [[146, -8], [196, 16], [240, 62], [296, 112]].flatMap(([x, y]) => [[-x, y], [x, y]]); // where they stand on the wall
+function drawBarrage(now) {
+  const seen = g.shells.filter(q => !q.team || canSee(g, 0, { x: q.cx, y: q.cy })), spots = new Set(); cx.lineCap = 'butt';
+  for (const q of seen) { const key = q.team + ',' + q.cx + ',' + q.cy; if (spots.has(key)) continue; spots.add(key); const R = BARRAGE.area + 22, col = q.team ? '#ff5a4a' : '#ffd9a0'; cx.beginPath(); cx.arc(q.cx, q.cy, R, 0, 7); cx.fillStyle = q.team ? '#d8392b30' : '#ff9a3c22'; cx.fill(); cx.setLineDash([16, 11]); cx.lineDashOffset = -now / 40; cx.lineWidth = 7; cx.strokeStyle = '#23160fb0'; cx.stroke(); cx.lineWidth = 4; cx.strokeStyle = col; cx.stroke(); cx.setLineDash([]); cx.lineDashOffset = 0; }
+  for (const q of g.shells) {
+    const b = g.teams[q.team].base, gun = GUNS[(q.i * 3) % GUNS.length], x0 = b.x + gun[0], y0 = b.y + (q.team ? -gun[1] : gun[1]) - 24, p = (g.t - q.from) / (q.at - q.from); if (p < 0) continue;
+    if (!q.boom) { q.boom = true; if (!q.team || canSee(g, 0, { x: x0, y: y0 })) boom({ x: x0, y: y0 }, 'count1', 0.5, 1.35); }
+    if (p < 0.55) { const a = 1 - p / 0.55, d = q.team ? 1 : -1; cx.globalAlpha = a * 0.85; for (let i = 0; i < 4; i++) { cx.fillStyle = i % 2 ? '#e9e2d2' : '#cfc6b4'; cx.beginPath(); cx.arc(x0 + Math.sin(i * 2.1) * 10 * (1 + p), y0 + d * (12 + i * 9 + p * 34), 9 + i * 2 + p * 20, 0, 7); cx.fill(); } cx.globalAlpha = 1; if (p < 0.08) glow(x0, y0 + d * 14, 46, 0.9); }
+    const x = x0 + (q.x - x0) * p, y = y0 + (q.y - y0) * p, up = Math.sin(Math.PI * p) * 190; if (q.team && !canSee(g, 0, { x, y })) continue;
+    cx.fillStyle = '#0005'; cx.beginPath(); cx.ellipse(x + up * 0.35, y, 8, 5.5, 0, 0, 7); cx.fill(); cx.fillStyle = '#16140f'; cx.beginPath(); cx.arc(x, y - up, 7.5, 0, 7); cx.fill(); cx.fillStyle = '#8d8778'; cx.beginPath(); cx.arc(x - 2.4, y - up - 2.6, 2.2, 0, 7); cx.fill();
+  }
+  booms = booms.filter(e => g.t - e.t < 1.1);
+  for (const e of booms) { const p = (g.t - e.t) / 1.1; if (p < 0) continue; if (p < 0.25) glow(e.x, e.y, 80 * (1 - p * 2), 1 - p * 4);
+    for (let i = 0; i < 12; i++) { const a = i * 2.4 + e.x, d = (14 + (i * 7) % 24) * (0.5 + p * 1.5); cx.globalAlpha = 0.75 * (1 - p) ** 1.3; cx.fillStyle = ['#6e5534', '#a08a63', '#4d3b24'][i % 3]; cx.beginPath(); cx.arc(e.x + Math.cos(a) * d, e.y + Math.sin(a) * d * 0.7 - p * (18 + (i * 11) % 40), (7 + (i * 5) % 9) * (0.6 + p), 0, 7); cx.fill(); } cx.globalAlpha = 1; }
+}
+// The Great Wall takes the place of the palisade behind a Ming base: out of the trees, up to the fort from behind, and back among the trees (made by art/landmarks/wall.py)
+function drawWall(team) { const im = art['ming-wall' + team]; if (im.naturalWidth) cx.drawImage(im, 120, team ? -80 : 2160, 1760, 320); }
 // The battlefield is one rendered picture (render_map.py), 120 units larger than the field on every side
 const parts = [], ready = (p, w = 1) => { const q = { w, ok: false }; parts.push(q); p.catch(() => {}).then(() => { q.ok = true; }); }, picture = (src, w) => { const im = new Image(); ready(new Promise(ok => { im.addEventListener('load', ok); im.addEventListener('error', ok); }), w); im.src = src; return im; };
 const MAP = new Image(), EDGE = 120; let mapReady = false, mapSmall = null;
@@ -1729,7 +1812,7 @@ for (const f of ['700 20px "Grenze Gotisch"', '500 20px Alegreya', '500 16px "Al
 const SHEET = { archer: 96, spear: 140, knight: 148 }, PX = 2, SIZE = { archer: 1.42, spear: 1.42, knight: 1.32 }, art = {}, TALL = { archer: 29, spear: 29, knight: 43 };
 for (const c in CIVS) for (const k in SHEET) { const im = picture(`units/${c}-${k}.webp`, 2); im.decode?.().catch(() => {}); art[c + k] = im; }
 for (const c in CIVS) { const im = picture(`units/${c}-cards.webp`); art[c + 'cards'] = im; }
-for (const f of ['icons', 'aztec-icons', 'ming-icons', 'battle', 'cover-frame', 'cover-medal', 'vinebar', 'parchment', 'leather', 'init-blue', 'towers', 'flags', 'props', ...Object.keys(CIVS).flatMap(c => ['back-' + c, 'base-' + c, 'base-' + c + 1, 'base-' + c + 2])]) { const im = picture(`units/${f}.webp`); art[f] = im; } // loaded up front, so menus work offline
+for (const f of ['icons', 'aztec-icons', 'ming-icons', 'ming-wall0', 'ming-wall1', 'battle', 'cover-frame', 'cover-medal', 'vinebar', 'parchment', 'leather', 'init-blue', 'towers', 'flags', 'props', ...Object.keys(CIVS).flatMap(c => ['back-' + c, 'base-' + c, 'base-' + c + 1, 'base-' + c + 2])]) { const im = picture(`units/${f}.webp`); art[f] = im; } // loaded up front, so menus work offline
 for (const k in HEROES) for (const f of ['hero', 'init']) { const im = picture(`units/${f}-${k}.webp`); art[f + '-' + k] = im; }
 for (const k in COMING) { const im = picture(FLAGS[k]); art[k + 'flag'] = im; }
 const still = team => team ? Math.PI / 2 : -Math.PI / 2, turn = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
@@ -1750,7 +1833,7 @@ function sprite(civ, kind, frame, look, x, y, alpha = 1) {
 const oval = (x, y, r, col, w) => { cx.beginPath(); cx.ellipse(x, y, r, r * 0.8, 0, 0, 7); cx.lineWidth = w; cx.strokeStyle = col; cx.stroke(); };
 // Towers and flags (units/tower.py). The rules keep every tower at the middle of its site; only the drawing makes room for it.
 const FORT = [{ top: 40, foot: 29, men: [[2, 3]] }, { top: 53, foot: 35, men: [[-9, 2], [11, 4]] }, { top: 44, foot: 45, men: [[-14, 4], [14, 4], [0, -9]] }], FLAGROW = { french: 0, english: 1, scottish: 2, aztec: 3, ming: 4 };
-// Home bases are landmarks (units/base-*.webp, made by art/landmarks). All four take the same room and fight the same; they differ only in looks.
+// Home bases are landmarks (units/base-*.webp, made by art/landmarks). All of them take the same room and fight the same; they differ only in looks.
 // men: where the archers stand, below `top`. flag: the foot of the flagpole
 const LAND = 1.5; // how large they are drawn
 Object.assign(FORT, Object.fromEntries(Object.entries({
@@ -1758,11 +1841,11 @@ Object.assign(FORT, Object.fromEntries(Object.entries({
   english: { top: 44, foot: 47, men: [[-15, 13], [15, 13]], flag: [0, -61] },
   scottish: { top: 40, foot: 47, men: [[-15, 21], [15, 21]], flag: [39, -26] },
   aztec: { top: 44, foot: 47, men: [[-13, 17], [13, 17]], flag: [0, -46] },
-  ming: { top: 40, foot: 47, men: [[-14, 34], [14, 34]], flag: [0, -60] },
-}).map(([k, v]) => [k, { top: v.top * LAND, foot: v.foot * LAND, men: v.men.map(m => m.map(q => q * LAND)), flag: v.flag.map(q => q * LAND) }])));
+  ming: { top: 40, foot: 47, men: [[-14, 34], [14, 34]], flag: [0, -60], big: 1.75 }, // part of the Great Wall
+}).map(([k, v]) => { const big = v.big || LAND; return [k, { big, top: v.top * big, foot: v.foot * LAND, men: v.men.map(m => m.map(q => q * big)), flag: v.flag.map(q => q * big) }]; })));
 // A base breaks a step further with every 1,000 health it loses: 0 whole, 1 battered, 2 in ruins. Its archers show the tower: two at full strength, one at half, none when it is off
 const wreck = T => Math.max(0, Math.min(2, Math.floor((RULES.baseHealth - T.base.hp) / 1000)));
-let forts = [], turns = [];
+let forts = [], turns = [], booms = [];
 // Scenery (units/props.webp, made by art/props.cpp). The rules know only the pieces in WORKS and the camp wall. [x, y, w, h, left, top], 3 pixels to a unit
 const PROP = {"tent-french":[0,0,263,185,-102,-110],"tent-english":[265,0,263,185,-102,-110],"tent-scottish":[530,0,263,185,-102,-110],"tent-ming":[0,187,245,170,-102,-95],"palisade2":[247,187,346,162,-138,-90],"tent-aztec":[595,187,225,160,-98,-100],"palisade":[0,359,345,144,-138,-95],"catapult":[347,359,210,143,-111,-87],"torch":[559,359,141,141,-30,-90],"tent":[702,359,170,135,-85,-74],"cart":[0,505,203,123,-63,-71],"volley":[205,505,171,116,-77,-57],"stakes":[378,505,261,115,-113,-68],"volley2":[641,505,162,108,-75,-65],"brazier":[805,505,101,86,-35,-52],"barrel":[0,630,127,84,-30,-43],"sword":[129,630,66,72,-24,-38],"fire":[197,630,96,71,-45,-36],"shield-aztec":[295,630,86,68,-39,-28],"arrowC":[383,630,64,64,-19,-50],"stones":[449,630,99,64,-42,-33],"shield-ming":[550,630,79,60,-36,-29],"shield-french":[631,630,78,59,-36,-29],"shield-english":[711,630,78,59,-36,-29],"shield-scottish":[791,630,78,59,-36,-29],"arrowA":[871,630,45,51,-25,-25],"arrowB":[918,630,82,51,-18,-30],"arrowD":[0,716,49,51,-19,-14],"helmet":[51,716,61,47,-27,-23]};
 function prop(name, x, y, s = 1) { const q = PROP[name], k = s / 3; if (art.props.naturalWidth) cx.drawImage(art.props, q[0], q[1], q[2], q[3], x + q[4] * k, y + q[5] * k, q[2] * k, q[3] * k); }
@@ -1771,7 +1854,7 @@ const onScreen = (p, m = 90) => Math.abs(p.x - cam.x) < vw / 2 + m && Math.abs(p
 const CAMP = [['palisade', 1000, 2358], ['palisade2', 905, 2358], ['palisade', 810, 2358], ['palisade', 1095, 2358], ['palisade2', 1190, 2358], ['tent-', 708, 2344, 1.5], ['tent-', 1292, 2344, 1.5], ['tent', 608, 2346, 1.5], ['tent', 1392, 2346, 1.5], ['palisade2', 508, 2358], ['palisade', 413, 2358], ['palisade', 1492, 2358], ['palisade2', 1587, 2358], ['stakes', 320, 2358, 1.3], ['stakes', 1680, 2358, 1.3],
   ['catapult', 495, 2314, 1.35], ['cart', 1508, 2320, 1.25], ['barrel', 1345, 2322, 1.25], ['barrel', 768, 2328, 1.2], ['fire', 662, 2294, 1.35, 9], ['fire', 1412, 2294, 1.35, 9], ['brazier', 858, 2172, 1.3, 17], ['brazier', 1142, 2172, 1.3, 17], ['torch', 878, 2296, 1.3, 38], ['torch', 1122, 2296, 1.3, 38]];
 const STAND = [], LYING = [];
-for (const team of [0, 1]) for (const [n, x, y, s = 1.18, lit = 0] of [...CAMP, ...WORKS]) STAND.push({ n, team, s, lit, at: team ? { x: 2000 - x, y: 2400 - y } : { x, y } });
+for (const team of [0, 1]) for (const [n, x, y, s = 1.18, lit = 0] of [...CAMP, ...WORKS]) STAND.push({ n, team, s, lit, rear: y === 2358 || (y > 2280 && ['tent', 'catapult', 'cart', 'barrel', 'torch'].includes(n)), near: n === 'tent-', at: team ? { x: 2000 - x, y: 2400 - y } : { x, y } });
 for (const z of [300, 1000, 1700].map((x, id) => ({ id, x, y: 1200 }))) for (const [x, y] of [[-78, -69], [78, -69], [-78, 69], [78, 69]]) STAND.push({ n: 'torch', site: z.id, s: 1.25, lit: 38, at: { x: z.x + x, y: z.y + y } });
 const BIG = { volley: 1.45, volley2: 1.45, helmet: 1.25, sword: 1.5, shield: 1.35, arrowA: 1.4, arrowB: 1.4, arrowC: 1.4, arrowD: 1.4 };
 for (const [n, x, y] of [['volley', 880, 1130], ['volley2', 1105, 1320], ['helmet', 895, 1282], ['sword', 1040, 1065], ['shield', 938, 1345], ['shield', 1128, 1105], ['volley', 990, 1370], ['volley2', 840, 1210], ['sword', 1015, 1420], ['shield', 960, 1465], ['volley', 760, 1440], ['arrowB', 830, 1520], ['helmet', 880, 1545], ['volley2', 960, 1560], ['shield', 1090, 1620], ['volley', 1060, 1520], ['sword', 1125, 1560], ['volley', 1180, 1740], ['sword', 870, 1790], ['volley2', 700, 1700], ['shield', 755, 1745], ['volley', 900, 1900], ['volley2', 1090, 1950],
@@ -1805,7 +1888,8 @@ function drawLying() { // under the troops
   litter = litter.filter(q => g.t - q.t < LASTS); for (const q of litter) if (g.t >= q.t && onScreen(q)) { cx.globalAlpha = Math.min(1, (LASTS - g.t + q.t) / 6); prop(q.n, q.x, q.y, BIG[q.n.split('-')[0]] * 0.9); } cx.globalAlpha = 1;
   for (const q of STAND) if (isLit(q) && onScreen(q.at)) glow(q.at.x, q.at.y, 62, 0.2 + 0.03 * Math.sin(burnAt() * 9 + q.at.x));
 }
-function drawStand(q) { const { x, y } = q.at; prop(q.n.endsWith('-') ? q.n + g.teams[q.team].civ : q.n, x, y, q.s); if (isLit(q)) { const top = y - q.lit * 0.707 * q.s; flame(x, top + 2, (q.n === 'torch' ? 11 : 13) * Math.min(1.25, q.s), x + y); if (q.n === 'fire') smoke(x, top - 14, 9, 0.22, x); } }
+function drawStand(q) { let { x, y } = q.at; if (q.near && g.teams[q.team].civ === 'ming') { x = 1000 + (x - 1000) * 1.72; y += q.team ? 22 : -22; } // Ming tents stand outside the wall's curve
+  prop(q.n.endsWith('-') ? q.n + g.teams[q.team].civ : q.n, x, y, q.s); if (isLit(q)) { const top = y - q.lit * 0.707 * q.s; flame(x, top + 2, (q.n === 'torch' ? 11 : 13) * Math.min(1.25, q.s), x + y); if (q.n === 'fire') smoke(x, top - 14, 9, 0.22, x); } }
 function updateForts(dt) {
   if (!forts.length) forts = [...g.zones.map(z => ({ z, at: z, rise: 0, team: null })), ...g.teams.map(T => ({ T, at: T.base, rise: 1, team: T.i, kind: T.civ }))];
   for (const T of g.teams) if (T.keep && !forts.some(f => f.K === T.keep)) forts.push({ K: T.keep, at: T.keep, rise: 0.02, team: T.i, kind: 0 });
@@ -1829,7 +1913,7 @@ function drawFlag(f) {
 function drawFort(f) {
   const S = FORT[f.kind], { x, y } = f.at, civ = g.teams[f.team].civ, im = f.T ? art[`base-${civ}${f.wreck || ''}`] : art.towers, fl = art.flags, w = 176, h = w * (0.25 + 0.75 * f.rise);
   if (!im.naturalWidth || !fl.naturalWidth) return towerAt(f.at, COL[f.team], 20);
-  if (f.T) cx.drawImage(im, x - 75 * LAND, y - 115 * LAND, 205 * LAND, 190 * LAND); else { if (f.rise < 1) cx.globalAlpha = Math.min(1, f.rise * 2); cx.drawImage(im, f.kind * 440, 0, 440, 440, x - w * 0.30, y - h * 0.66, w, h); cx.globalAlpha = 1; }
+  if (f.T) cx.drawImage(im, x - 75 * S.big, y - 115 * S.big, 205 * S.big, 190 * S.big); else { if (f.rise < 1) cx.globalAlpha = Math.min(1, f.rise * 2); cx.drawImage(im, f.kind * 440, 0, 440, 440, x - w * 0.30, y - h * 0.66, w, h); cx.globalAlpha = 1; }
   const top = y - S.top * f.rise; drawFlag(f);
   if (f.K && f.K.hp < f.K.max / 2) smoke(x, top - 2, 26, 0.8, 0.3);
   S.men.slice(0, f.men).forEach(([mx, my], i) => { const since = g.t - (f.shot ?? -9) - i * 0.06; sprite(civ, 'archer', since < 0 || since > 1 ? 0 : since < 0.2 ? 7 : since < 0.5 ? 5 : 6, f.look ?? still(f.team), x + mx, top + my); });
@@ -1838,7 +1922,8 @@ function drawFort(f) {
 function drawTroops(dt, ahead) {
   updateForts(paused ? 0 : frameDt * speed);
   const vis = g.soldiers.filter(u => !u.team || u.seen).map(u => { const [x, y] = aside(u, u.x + (u.vx || 0) * ahead, u.y + (u.vy || 0) * ahead); return { u, x, y }; }).sort((a, b) => a.y - b.y);
-  const later = [...forts.filter(f => f.rise > 0 && seenFort(f)), ...STAND.filter(q => onScreen(q.at))].sort((a, b) => a.at.y - b.at.y), build = q => q.n ? drawStand(q) : drawFort(q); drawLying();
+  const depth = q => q.T && !q.T.i && q.T.civ === 'ming' ? 2373 : q.at.y; // the wall runs in behind the fort
+  const later = [...forts.filter(f => f.rise > 0 && seenFort(f)), ...STAND.filter(q => onScreen(q.at) && !(q.rear && g.teams[q.team].civ === 'ming')), ...g.teams.filter(T => T.civ === 'ming').map(T => ({ wall: true, team: T.i, at: { x: 1000, y: T.i ? 57 : 2372 } }))].sort((a, b) => depth(a) - depth(b)), build = q => q.wall ? drawWall(q.team) : q.n ? drawStand(q) : drawFort(q); drawLying();
   for (const { u, x, y } of vis) { // rings on the ground first
     const r = u.type === 'knight' ? 18 : 10; if (!u.team && sel.includes(u.k % 10)) oval(x, y, r, PICK, 2.2);
     const h = g.teams[u.team].hero; if (h && g.t < h.until && (h.id === 'charles' || (h.id === 'edward' && u.type === 'archer') || (h.id === 'guesclin' && u.type === 'knight') || h.id === 'moctezuma' || (h.id === 'cuauhtemoc' && u.type === 'archer'))) oval(x, y, r + 3, HERO_COL[h.id], 2.5);
@@ -1846,12 +1931,13 @@ function drawTroops(dt, ahead) {
     if (u.k > 9) { oval(x, y, r + 1, '#17100a', 4.5); oval(x, y, r + 1, '#fff', 1.8); }
   }
   for (const { u, x, y } of vis) {
-    while (later.length && later[0].at.y <= y) build(later.shift());
+    while (later.length && depth(later[0]) <= y) build(later.shift());
     const civ = g.teams[u.team].civ, f = pose(u, dt);
     if (!sprite(civ, u.type, f, u.look, x, y, hid(g, u) ? 0.42 : 1)) { cx.beginPath(); cx.arc(x, y, UNITS[u.type].r, 0, 7); cx.fillStyle = COL[u.team]; cx.fill(); }
   }
   later.forEach(build);
   for (const { u, x, y } of vis) { const max = g.teams[u.team].stats[u.type].hp; if (u.hp < max) { const t = y - TALL[u.type]; cx.fillStyle = '#14190fcc'; cx.fillRect(x - 7, t, 14, 2.6); cx.fillStyle = u.team ? '#ff9a86' : '#b7f06a'; cx.fillRect(x - 7, t, 14 * Math.max(0, u.hp / max), 2.6); } }
+  for (const { u, x, y } of vis) if (g.t < (u.stun ?? -1)) { oval(x, y, 20, '#fff', 2.5); for (let i = 0; i < 4; i++) { const a = g.t * 7 + i * Math.PI / 2, sx = x + Math.cos(a) * 15, sy = y - 52 + Math.sin(a) * 5; cx.beginPath(); for (let j = 0; j < 8; j++) { const q = j % 2 ? 2.2 : 5.6, b = j * Math.PI / 4; cx.lineTo(sx + Math.cos(b) * q, sy + Math.sin(b) * q); } cx.closePath(); cx.fillStyle = '#fff27a'; cx.fill(); cx.lineWidth = 1.4; cx.strokeStyle = '#3a2408'; cx.stroke(); } }
   cx.lineCap = 'round'; for (const { u, x, y } of vis) { // a green cross rises from everyone who was just healed
     const q = (g.t - (u.healed ?? -9)) / 1.4; if (q >= 1) continue; const top = y - 34 - q * 16;
     cx.globalAlpha = Math.min(1, 2.5 * (1 - q)); cx.beginPath(); cx.moveTo(x - 5, top); cx.lineTo(x + 5, top); cx.moveTo(x, top - 5); cx.lineTo(x, top + 5);
@@ -1871,13 +1957,14 @@ function drawMap(x0, y0, x1, y1) {
 }
 function drawMini(home) {
   const m = ms * dpr; mx.setTransform(m, 0, 0, m, 0, 0); if (mapSmall) mx.drawImage(mapSmall, 0, 0, F.w, F.h); else { mx.fillStyle = '#76854a'; mx.fillRect(0, 0, F.w, F.h); }
-  for (const o of TERRAIN) { mx.fillStyle = o.kind === 'cliff' ? '#c9c1ad' : o.kind === 'works' ? '#6b4a2a' : '#2f4522'; mx.fillRect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0); }
+  for (const o of TERRAIN) { mx.fillStyle = o.kind === 'cliff' ? '#c9c1ad' : o.wall ? '#8d8a80' : o.kind === 'works' ? '#6b4a2a' : '#2f4522'; mx.fillRect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0); }
   paintFog(mf, mfog.width, mfog.height, ms, 0, 0, 0.55); mx.drawImage(mfog, 0, 0, F.w, F.h);
   for (const z of g.zones) { mx.beginPath(); mx.arc(z.x, z.y, 125, 0, 7); mx.fillStyle = z.owner === null ? '#d8c893' : COL[z.owner]; mx.fill(); if (z.owner === 0 && (z.contested || z.progress < 1)) ring(mx, z, 180, 1, '#ffb03a', 50); }
   for (const T of g.teams) { mx.fillStyle = COL[T.i]; mx.fillRect(T.base.x - 130, T.base.y - 95, 260, 190); const y = T.base.y + (T.i ? -158 : 108); mx.fillStyle = '#14190f'; mx.fillRect(T.base.x - 220, y, 440, 50); mx.fillStyle = T.base.hp > RULES.baseHealth / 2 ? '#6fd05c' : T.base.hp > RULES.baseHealth / 4 ? '#ffb03a' : '#ff5a4a'; mx.fillRect(T.base.x - 210, y + 8, 420 * T.base.hp / RULES.baseHealth, 34); }
   const dot = (c, col, r) => { mx.beginPath(); mx.arc(c.x, c.y, r, 0, 7); mx.fillStyle = col; mx.fill(); mx.lineWidth = 16; mx.strokeStyle = '#14190f'; mx.stroke(); };
   for (const s of g.teams[1].squads) { const c = s.state === 'alive' && seenCenter(g, s); if (c) dot(c, COL[1], 58); }
   for (const s of g.teams[0].squads) { const c = s.state === 'alive' && center(g, s); if (c) dot(c, sel.includes(s.k) ? PICK : '#fff', 58); }
+  for (const T of g.teams) { const B = T.bands[GUARD - 10], c = B.state === 'alive' && (T.i ? seenCenter(g, B) : center(g, B)); if (c) dot(c, T.i ? COL[1] : '#fff', 40); }
   for (const T of g.teams) if (T.keep && (!T.i || canSee(g, 0, T.keep))) { mx.fillStyle = '#14190f'; mx.fillRect(T.keep.x - 70, T.keep.y - 70, 140, 140); mx.fillStyle = COL[T.i]; mx.fillRect(T.keep.x - 48, T.keep.y - 48, 96, 96); }
   flag(mx, { x: home.x + 60, y: home.y - 20 }, 210);
   mx.strokeStyle = '#fff'; mx.lineWidth = 24; mx.strokeRect(cam.x - vw / 2, cam.y - vh / 2, vw, vh);
@@ -1913,8 +2000,11 @@ function frame(now) {
         const n = zonesOf(g, 0).length, early = g.t < RULES.baseTowerSafeUntil;
         say(e.team ? `The enemy captured the ${g.zones[e.zone].name.toLowerCase()} site.` : n >= 2 && early ? `${n === 3 ? 'All' : 'Two'} sites held. The enemy base tower weakens at ${mmss(RULES.baseTowerSafeUntil)}.` : n === 3 ? 'All sites held. The enemy base tower is down. Attack!' : n === 2 ? 'Two sites held. The enemy base tower is at half strength.' : 'Site captured. Hold your finger on it to respawn there.');
       }
-      else if (e.e === 'hero') { const h = HEROES[g.teams[e.team].hero.id]; const ms = Math.max(3500, h.duration * 1000); if (!e.team) say(h.keep ? 'Your tower is up.' : `${h.name}! ${heroLine(h)}`, h.keep ? 2500 : ms); else if (h.keep ? canSee(g, 0, g.teams[1].keep) : h.hide || h.reveal || g.soldiers.some(u => u.team && u.seen)) say(`Enemy hero: ${h.name}. ${FOE_HERO[g.teams[e.team].hero.id]}`, ms); }
+      else if (e.e === 'hero') { const h = HEROES[g.teams[e.team].hero.id]; const ms = Math.max(3500, h.duration * 1000); if (!e.team) say(h.keep ? 'Your tower is up.' : h.guard ? 'Your guards are here. They will hold this ground.' : h.barrage ? 'Fire!' : `${h.name}! ${heroLine(h)}`, h.keep || h.barrage ? 2500 : h.guard ? 3500 : ms); else if (h.guard ? g.soldiers.some(u => u.team && u.k === GUARD && u.seen) : h.barrage ? g.shells.some(q => q.team && canSee(g, 0, { x: q.cx, y: q.cy })) : h.keep ? canSee(g, 0, g.teams[1].keep) : h.hide || h.reveal || g.soldiers.some(u => u.team && u.seen)) say(`Enemy hero: ${h.name}. ${FOE_HERO[g.teams[e.team].hero.id]}`, ms); }
       else if (e.e === 'keepdown') { if (!e.swap) { if (!e.team) say('Your tower was destroyed.'); else if (canSee(g, 0, e)) say('Enemy tower destroyed!'); } if (canSee(g, 0, e)) fell(e); }
+      else if (e.e === 'blast') { if (canSee(g, 0, e)) { booms.push(e); boom(e, 'hit-fall' + oneOf(TAKES), 0.75, 0.55); } }
+      else if (e.e === 'dismiss') { if (!e.team || canSee(g, 0, e)) turns.push(e); }
+      else if (e.e === 'stun') { if (canSee(g, 0, e)) boom(e, fileFor('spear', oneOf(TAKES)), 0.6, 0.85); }
       else if (e.e === 'turn') { turns.push(e); if (!e.team) say(`An enemy ${UNITS[e.type].name.toLowerCase().replace(/men$/, 'man').replace(/s$/, '')} joined squad ${e.k + 1}!`, 3000); else if (canSee(g, 0, e)) say('The Black Prince took one of your soldiers.', 3000); }
       else if (e.e === 'lost' && e.team === 0) say(`You lost the ${g.zones[e.zone].name.toLowerCase()} site.`);
       if ((e.e === 'shot' || e.e === 'hit') && canSee(g, 0, e)) blow(e);
@@ -1956,7 +2046,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 52';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 53';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');

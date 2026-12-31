@@ -103,3 +103,25 @@
   // yellow banners on the front corners
   for(double s:{-1.,1.}){C(V(s*30,-28,H),V(s*30,-28,H+19),.5,.4,WOOD,LOG);B(V(s*30+2.2,-28.2,H+12.5),V(2.2,.25,5.6),0,0,CLOTH,yl);}
  }
+
+ if(n.substr(0,4)=="wall"){ // The Great Wall behind the Ming base: wall0 for the player at the bottom of the map, wall1 for the one at the top. x=0 is the base; y is ground distance / .707
+  bool top=n=="wall1";double sg=top?1:-1,H=38.5,Td=17.5;bs=1.75;V W=V(.56,.54,.50)*.95,Q(.68,.655,.60);V br(.34,.22,.055),wd(.30,.14,.055),walk(.60,.54,.44);
+  // the line it follows on one side of the fort, in ground units: out of the fort's flank, round and down to the first tower, then winding along the edge of the trees and in among them. index.html blocks the same line
+  double P[][2]={{70,top?7.4:-7.4},{90,top?7.4:-7.4},{108,top?7.4:-7.4},{134,top?4.:-9.},{168,top?6.:0.},{200,20},{228,48},{254,80},{284,106},{318,121},{350,128},{395,140},{440,143},{485,133},{530,127},{575,133},{615,145},{655,146},{690,136},{720,134},{748,152},{774,186},{796,236},{808,300}};const int NP=sizeof(P)/sizeof(P[0]);
+  auto pt=[&](double t){int i=min(NP-2,max(0,(int)t));double f=t-i;auto g=[&](int k,int c){k=max(0,min(NP-1,k));return P[k][c];};auto cr=[&](int c){double a=g(i-1,c),b=g(i,c),d=g(i+1,c),e=g(i+2,c);return b+.5*f*(d-a+f*(2*a-5*b+4*d-e+f*(3*(b-d)+e-a)));};return V(cr(0),sg*cr(1)/.707,0);};
+  vector<V> L;{V q=pt(0);L.push_back(q);double need=6.5,run=0;for(double t=0;t<NP-1.0;t+=.004){V p=pt(t);run+=len(p-q);q=p;if(run>=need){L.push_back(p);run=0;}}}
+  auto turn=[&](V p,double s){return V(p.x*s,p.y,p.z);};
+  // same height, batter, bricks and battlements as the stub of wall on the fort, carrying on its courses and its rhythm of merlons
+  for(double s:{-1.,1.}){double arc=L[0].x-77,next=99.75-77;for(size_t i=0;i+1<L.size();i++){V a=turn(L[i],s),b=turn(L[i+1],s),d=b-a,m=(a+b)*.5;double l=len(d),yaw=atan2(d.y,d.x);FR(m,V(l*.5+2.4,Td,H),1,.86,BRICK,W,yaw);cur.back().c2=V(arc+l*.5,1,0);
+    while(next<arc+l){V c=a+d*((next-arc)/l),nn(-sin(yaw),cos(yaw),0);for(double q:{-1.,1.})BX(c+nn*(q*15.05)+V(0,0,H),V(3.05,1.93,3.5),BRICK,Q,yaw);next+=10.5;}arc+=l;}}
+  auto twr=[&](double x,double y){double X=27,Y=25,h=59;FR(V(x,y,0),V(X+2.4,Y+2.4,h),X/(X+2.4),Y/(Y+2.4),BRICK,W);B(V(x,y,h),V(X+1,Y+1,1.1),0,0,STONE,Q);BX(V(x,y,h+1),V(X-1.4,Y-1.4,.4),STONE,walk);
+   for(double s:{-1.,1.}){merl(V(x-X,y+s*(Y-.4),h+3),V(x+X,y+s*(Y-.4),h+3),5,1.93,Q,7);merl(V(x+s*(X-.4),y-Y,h+3),V(x+s*(X-.4),y+Y,h+3),5,1.93,Q,7);BX(V(x,y+s*(Y-.4),h+1),V(X,1.93,1),BRICK,Q);BX(V(x+s*(X-.4),y,h+1),V(1.93,Y,1),BRICK,Q);}
+   for(double q:{-14.,0.,14.}){win(x+q,y-Y-1.4,42,2.9,6);arch(x+q,y-Y-1.5,48,3.6,Q);}
+   C(V(x+17,y+11,h),V(x+17,y+11,h+25),.55,.45,WOOD,LOG);B(V(x+21,y+11,h+20.5),V(3.8,.3,3.4),0,0,CLOTH,V(.86,.55,.05));};
+  // a bronze gun on a wooden carriage, pointing along f
+  auto gun=[&](V c,V f,double k){f=norm(f);V r(f.y,-f.x,0);double yaw=atan2(r.y,r.x);auto at=[&](double px,double py,double pz){return c+r*(px*k)+f*(py*k)+V(0,0,pz*k);};for(double s:{-1.,1.}){T(at(s*3.8,-1,3.2),r,2.7*k,.65*k,WOOD,wd);C(at(s*3.3,-1,3.2),at(s*4.4,-1,3.2),.9*k,.9*k,IRON,V(.1,.09,.08));for(int i=0;i<3;i++){double a=i*M_PI/3;C(at(s*3.8,-1+cos(a)*2.6,3.2+sin(a)*2.6),at(s*3.8,-1-cos(a)*2.6,3.2-sin(a)*2.6),.32*k,.32*k,WOOD,wd);}B(at(s*1.9,-3.5,3.6),V(.7*k,5.5*k,.9*k),yaw,0,WOOD,wd*1.2);}C(at(-3.6,-1,3.2),at(3.6,-1,3.2),.6*k,.6*k,WOOD,wd);
+   V a=at(0,-6,5),b=at(0,11,7.4),d=norm(b-a);C(a,b,2.5*k,1.75*k,GOLD,br);for(double t:{.02,.35,.68,.97})T(a+(b-a)*t,d,(2.55-t*.75)*k,.5*k,GOLD,br*1.25);Sp(a-d*(2.6*k),V(1.1*k,1.1*k,1.1*k),GOLD,br);C(b,b+d*(.6*k),1.15*k,1.15*k,HIDE,dark);};
+  for(double s:{-1.,1.}){for(double x:{350.,690.}){double y=0;for(V p:L)if(p.x<=x)y=p.y;twr(s*x,y);}
+   for(double x:{146.,196.,240.,296.,430.,490.,550.,612.})for(size_t i=1;i+1<L.size();i++)if(L[i-1].x<x&&L[i].x>=x){V a=turn(L[i-1],s),b=turn(L[i+1],s),d=norm(b-a),f(-d.y,d.x,0);if(f.y*sg>0)f=f*-1;gun(turn(L[i],s)-f*1.5+V(0,0,H+.2),f,1.55);break;}
+   gun(V(s*392,sg*142,0),V(0,-sg,0),2.1);for(int i=0;i<4;i++)Sp(V(s*392+15+(i%3)*4.4,sg*146,2.2+(i/3)*3.6),V(2.3,2.3,2.3),IRON,V(.09,.09,.1));} // one more on the ground beside it, with its shot
+ }
