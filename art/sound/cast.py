@@ -1,3 +1,4 @@
+# Not in the game: none of these were chosen, kept in case hero sounds come back
 # Using a hero card, and the quiet glow while its power lasts. Our own, no recordings; in the key of the battle music, like ready.py.
 # Run in an empty folder. Makes a demo of each choice; with the word save, also writes the chosen one to sounds/cast1.mp3 and glow1.mp3
 import sys

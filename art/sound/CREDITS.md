@@ -19,4 +19,4 @@ The licence is as stated by the listed source or by the project the clip came th
 
 The cannons are built from these recordings by cannon.py. The game uses set 4, Thunder and whistle; the falling whistle is our own.
 
-Our own, made by synth.py and music.py: countdown drum, war horn, sudden death drum call, the card flip and harp when a hero is ready (ready.py), the hero card being used and its glow (cast.py), and the menu tunes Great hall, Market fair and By the fire.
+Our own, made by synth.py and music.py: countdown drum, war horn, sudden death drum call, the card flip and harp when a hero is ready (ready.py), and the menu tunes Great hall, Market fair and By the fire.

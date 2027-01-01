@@ -1,6 +1,6 @@
 // Made by art/tools/build_sw.py. Do not edit by hand.
 // The whole game is kept on the phone and opens from there at once. A new version downloads in the background, only the files that changed.
-const VERSION = 'Version 65', FILES = {
+const VERSION = 'Version 66', FILES = {
  "battlefield.webp": "eb54ad66d76ce42a0aae",
  "book-192.png": "c0486a13b8f4bd6a3100",
  "book-512.png": "7ff52a6e05f90d9d381e",
@@ -10,15 +10,13 @@ const VERSION = 'Version 65', FILES = {
  "fonts/sans-500.woff2": "11b7c3f477fac7d8bccb",
  "fonts/sans-700.woff2": "c5d2dd2060e0de5ad849",
  "fonts/sans-800.woff2": "33d7b4b14c24dc44e833",
- "index.html": "18b675403b7329f11c4d",
+ "index.html": "6a6ec5230c0844a4f837",
  "manifest.webmanifest": "d0bb0ed69e2376cb9cef",
  "sounds/ball4a.mp3": "f4ba4348bdec1a8f9eb3",
  "sounds/ball4b.mp3": "9c964aeb4618ff57ce5d",
  "sounds/ball4c.mp3": "27d4d1cd1bfaa37e4c00",
  "sounds/battle3.mp3": "ebe19248256dfce9f1b9",
- "sounds/cast1.mp3": "2e5d5f8ca89b4b409a1d",
  "sounds/count1.mp3": "636c96d2e9b87eb98e5b",
- "sounds/glow1.mp3": "dbeb5e9c28601bfa5dee",
  "sounds/gun4a.mp3": "51100f22f31ed9406aeb",
  "sounds/gun4b.mp3": "3ab88c194a979b2ddb24",
  "sounds/gun4c.mp3": "e38d013e37d6c5599687",
