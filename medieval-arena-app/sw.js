@@ -1,6 +1,6 @@
 // Made by art/tools/build_sw.py. Do not edit by hand.
 // The whole game is kept on the phone and opens from there at once. A new version downloads in the background, only the files that changed.
-const VERSION = 'Version 71', FILES = {
+const VERSION = 'Version 72', FILES = {
  "battlefield.webp": "66bc60ea865a0bf25266",
  "book-192.png": "c0486a13b8f4bd6a3100",
  "book-512.png": "7ff52a6e05f90d9d381e",
@@ -10,7 +10,7 @@ const VERSION = 'Version 71', FILES = {
  "fonts/sans-500.woff2": "11b7c3f477fac7d8bccb",
  "fonts/sans-700.woff2": "c5d2dd2060e0de5ad849",
  "fonts/sans-800.woff2": "33d7b4b14c24dc44e833",
- "index.html": "dc1b2bc5a41414b0989e",
+ "index.html": "74c2b963e4a3afb75e81",
  "manifest.webmanifest": "d0bb0ed69e2376cb9cef",
  "sounds/ball4a.mp3": "f4ba4348bdec1a8f9eb3",
  "sounds/ball4b.mp3": "9c964aeb4618ff57ce5d",
@@ -68,9 +68,9 @@ const VERSION = 'Version 71', FILES = {
  "units/base-english.webp": "8207b7936d8cd4c5a56f",
  "units/base-english1.webp": "5b4a8f9f4494892e174d",
  "units/base-english2.webp": "f76723d4a8e22e596868",
- "units/base-french.webp": "c18bdf4052dcaa15a4c0",
- "units/base-french1.webp": "972ce3d1db2faa60aeb0",
- "units/base-french2.webp": "d347a592943d8181fb4f",
+ "units/base-french.webp": "7686b61cec19df635d68",
+ "units/base-french1.webp": "4cc47c45f3a77b10bd54",
+ "units/base-french2.webp": "70dd45dfc3a90106605e",
  "units/base-ming.webp": "897601957b6e5c3ae912",
  "units/base-ming1.webp": "12421e5b29eeb4c17e61",
  "units/base-ming2.webp": "25c2e4d5d647033b3556",

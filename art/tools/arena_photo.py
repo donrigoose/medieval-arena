@@ -15,7 +15,7 @@ try:
     br=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);c=br.new_context(viewport={'width':384,'height':800},device_scale_factor=2,has_touch=True,is_mobile=True,service_workers='block');pg=c.new_page();pg.on('pageerror',lambda e:print('ERR',e));ev=pg.evaluate
     pg.add_init_script("localStorage.setItem('arena.profile',JSON.stringify({name:'Adam',trained:true}))");pg.goto('http://localhost:8159/test.html');pg.wait_for_timeout(2500);ev("document.querySelector('#cover')?.click()");pg.wait_for_timeout(1500);ev("location.hash='army'");pg.wait_for_timeout(1300);pg.click('#start');pg.wait_for_function('T.g&&T.g.t>1',timeout=30000)
     ev("""()=>{const g=T.g;g.teams[0].civ='french';g.teams[1].civ='english';for(const[i,t]of[[0,0],[2,1]]){g.zones[i].owner=t;g.zones[i].progress=1}g.soldiers=g.soldiers.filter(u=>!u.team);g.soldiers[0].x=1700;g.soldiers[0].y=1200;updateVision(g);window.step=()=>{};T.look(1700,1200);T.g.t+=30}""");pg.wait_for_timeout(5000)
-    ev("()=>{const g=T.g;g.teams[0].spawnPref=-1;g.soldiers=[];T.look(1000,2200)}");pg.wait_for_timeout(3000)
+    ev("()=>{const g=T.g;g.zones[1].owner=0;g.zones[1].progress=1;g.teams[0].spawnPref=-1;g.soldiers=[];T.look(1000,2200)}");pg.wait_for_timeout(3000)
     open('arena.png','wb').write(base64.b64decode(ev("T.photo()").split(',')[1]))
 finally: sv.kill();subprocess.run(['rm',D+'test.html'])
 from PIL import Image

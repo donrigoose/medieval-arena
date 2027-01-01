@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 71</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 72</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -256,7 +256,7 @@ dt{color:var(--rub)}
 <div id="cover" role="button" tabindex="0" aria-label="Open the book"><div><h1>Vanward</h1><img src="units/cover-medal.webp" alt="" draggable="false"><p>The book of our battles</p><small>Tap to open</small></div><span class="corner cr"></span></div>
 <section id="pause" class="sheet over" hidden>
  <h1>Paused</h1>
- <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Moves your painted ring there. Beaten squads come back at the ring. Hold your base to move it back</dd><dt>Rest</dt><dd>At your base or your sites, squads out of combat get lost soldiers back, and after 6 seconds they slowly heal</dd><dt>To win</dt><dd>Destroy the enemy base. Troops sent there attack it once no enemy is close, and its health never comes back</dd><dt>Hero card</dt><dd>Tap when it is face up to use the ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>All</dt><dd>Everyone marches in formation at the slowest squad's speed, and breaks ranks to fight</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone. Both stop arrows</dd><dt>Stakes, camps</dt><dd>Everyone walks around them. Arrows fly over</dd><dt>Drag</dt><dd>Scroll the map</dd></dl>
+ <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Moves your painted ring there. Beaten squads come back at the ring. Hold your base to move it back</dd><dt>Rest</dt><dd>At your base or your sites, squads out of combat get lost soldiers back, and after 6 seconds they slowly heal</dd><dt>To win</dt><dd>Destroy the enemy base. Troops sent there attack it once no enemy is close, and its health never comes back</dd><dt>Hero card</dt><dd>Tap when it is face up to use the ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>All</dt><dd>Everyone marches in formation at the slowest squad's speed, and breaks ranks to fight</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone, but arrows fly over. Woods stop arrows</dd><dt>Stakes, camps</dt><dd>Everyone walks around them. Arrows fly over</dd><dt>Drag</dt><dd>Scroll the map</dd></dl>
  <button class="go" id="resume">Resume</button><div class="two"><button id="speed">Test speed: 1x</button><button id="quit">Quit match</button></div>
 </section>
 <section id="result" class="sheet over" hidden><h1 id="rTitle"></h1><p id="rText" class="tale2"></p><p id="rStats"></p><button class="go" id="again">Play again</button><div class="two"><button id="change">Change army</button><button id="menu">Main menu</button></div></section>
@@ -338,17 +338,17 @@ function noKeep(g, team, p) {
   return canSee(g, team, p) ? '' : 'fog';
 }
 const heroOn = (g, team) => { const h = g.teams[team].hero; return h && g.t < h.until ? HEROES[h.id] : null; };
-// Terrain. Cliffs stop everyone. Woods are thin shortcuts through a cliff that stop mounted troops only. Both block arrows.
+// Terrain. Cliffs stop everyone. Woods are thin shortcuts through a cliff that stop mounted troops only. Archers can shoot over cliffs, but not through woods.
 // Blue's strong site is the left one: cliffs shield it from red's side and it is open toward blue's base.
 // Each player's own site stands on raised ground. A cliff nobody can cross runs round the outside, and one gentler wooded slope lets men on foot climb up, never horses. Painted by art/ridge/ridge.py ('raised') on the same ground
 const BLUE_SIDE = [['cliff', -200, 818, 10, 905], ['cliff', 0, 762, 106, 838], ['cliff', 100, 733, 222, 810], ['cliff', 216, 712, 350, 784], ['cliff', 344, 730, 430, 810], ['cliff', 424, 762, 500, 842], ['cliff', 482, 804, 558, 895], ['cliff', 522, 880, 600, 940], ['cliff', 557, 920, 634, 980], ['woods', 545, 980, 700, 1126],
   ['cliff', 606, 1126, 687, 1222], ['cliff', 592, 1216, 682, 1292], ['cliff', 567, 1286, 652, 1362], ['cliff', 555, 1356, 606, 1442]].map(([kind, x0, y0, x1, y1]) => ({ kind, x0, y0, x1, y1 }));
 // The map is turned half way round for red, so both players see the same thing from their own base: red's strong site is on the right.
-// Works: stakes, catapults, carts, tents and the palisade behind each base. They stop everyone, but arrows fly over them.
+// Works: stakes, carts, tents and the palisade behind each base. They stop everyone, but arrows fly over them.
 // [what, x, y, size]. This one list places both the picture and the obstacle, for both players.
 const WORKS = [['stakes', 785, 2110, 1.25], ['stakes', 1215, 2110, 1.25], ['stakes', 846, 1262, 1.2], ['stakes', 156, 1262, 1.2], ['stakes', 452, 1190, 1.2], ['stakes', 890, 1890, 1.3], ['stakes', 1340, 1985, 1.3], ['stakes', 330, 1790, 1.3], ['stakes', 1560, 1840, 1.3],
-  ['catapult', 885, 1005, 1.35], ['cart', 150, 1440, 1.3], ['tent', 150, 1010, 1.5], ['tent', 130, 1950, 1.5], ['cart', 130, 2090, 1.3]];
-const FOOT = { stakes: [35, 9], catapult: [25, 12], cart: [23, 12], tent: [17, 17] }; // half width and half depth on the ground
+  ['cart', 150, 1440, 1.3], ['tent', 150, 1010, 1.5], ['tent', 130, 1950, 1.5], ['cart', 130, 2090, 1.3]];
+const FOOT = { stakes: [35, 9], cart: [23, 12], tent: [17, 17] }; // half width and half depth on the ground
 const CAMP_WALL = [{ kind: 'works', x0: 372, y0: 2343, x1: 1628, y1: 2660 }, { kind: 'works', trees: true, x0: -40, y0: 2334, x1: 372, y1: 2660 }, { kind: 'works', trees: true, x0: 1628, y0: 2334, x1: 2040, y1: 2660 }]; // the camp behind its wall, and thick forest in both corners. Nobody fights in either
 const BLUE_ALL = [...BLUE_SIDE, ...CAMP_WALL, ...WORKS.map(([n, x, y, k]) => ({ kind: 'works', x0: x - FOOT[n][0] * k, y0: y - FOOT[n][1] * k, x1: x + FOOT[n][0] * k, y1: y + FOOT[n][1] * k }))];
 // A Ming base stands in the Great Wall: the curve on both sides of the fort and all the ground behind it are closed. [from, to] either side of the base, and how far behind its middle the closed ground starts
@@ -373,7 +373,7 @@ function crosses(a, b, o, m) {
 }
 const inWoods = p => TERRAIN.some(o => o.kind === 'woods' && p.x > o.x0 - 6 && p.x < o.x1 + 6 && p.y > o.y0 - 6 && p.y < o.y1 + 6);
 const clearWalk = (type, a, b) => !TERRAIN.some(o => stops(type, o) && crosses(a, b, o, 5));
-const clearShot = (a, b) => !TERRAIN.some(o => o.kind !== 'works' && crosses(a, b, o, 0)); // no arrows into, out of or over cliffs and woods
+const clearShot = (a, b) => !TERRAIN.some(o => o.kind === 'woods' && crosses(a, b, o, 0)); // arrows fly over cliffs, stakes and carts, but not into, out of or over woods
 const overCliff = (a, b) => TERRAIN.some(o => o.kind === 'cliff' && crosses(a, b, o, 0));
 // Move a point out of anything its troop type cannot stand on
 function pushOut(p, type, m, land) { // land: only cliffs and woods
@@ -472,7 +472,7 @@ function spawnPoint(g, team) {
 function slot(type, i, n, face) {
   const cols = type === 'knight' ? 6 : 5, gap = type === 'knight' ? 25 : 18;
   const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols);
-  return { x: ((i % cols) - (inRow - 1) / 2) * gap, y: row * gap * face };
+  return { x: ((i % cols) - (inRow - 1) / 2) * gap * face, y: row * gap * face };
 }
 // An archer squad fights as one block: one shared target at a time, one volley together, stepping back in formation.
 function archerBlock(g, s, c, dt) {
@@ -578,7 +578,7 @@ function contact(g, M) {
   if (!eager) return false;
   for (const u of g.soldiers) if (u.team === M.team && !u.dead && M.army.some(s => s.k === u.k)) {
     const see = u.type === 'archer' ? UNITS.archer.range : 125, K = g.teams[1 - M.team].keep; if (K && dist(u, K) < see + 60 && canSee(g, M.team, K)) return true; if (dist(M.goal, b) < 240 && dist(u, b) < see + 60) return true;
-    for (const v of g.soldiers) if (v.team !== u.team && !v.dead && !hid(g, v) && dist(u, v) < see && !overCliff(u, v)) return true;
+    for (const v of g.soldiers) if (v.team !== u.team && !v.dead && !hid(g, v) && dist(u, v) < see && (u.type === 'archer' ? clearShot(u, v) : !overCliff(u, v))) return true;
   }
   return false;
 }
@@ -623,7 +623,7 @@ function spawnSquad(g, s) {
   s.type = s.next; s.state = 'alive'; s.timer = 0; s.refill = 0; s.combat = -99; s.block = null; s.post = null; s.hidden = -1;
   const p = spawnPoint(g, s.team), face = s.team ? -1 : 1, n = fullSize(g, s);
   const spread = p === g.teams[s.team].base ? (s.k % 3 - 1) * 105 : (s.k - 2.5) * 22;
-  const c = { x: Math.max(60, Math.min(RULES.field.w - 60, p.x + spread)), y: p.y - face * 30 };
+  const c = { x: Math.max(60, Math.min(RULES.field.w - 60, p.x + spread * face)), y: p.y - face * 30 };
   for (let i = 0; i < n; i++) addSoldier(g, s, c, slot(s.type, i, n, face));
   s.order = { kind: 'hold', x: c.x, y: c.y };
 }
@@ -745,6 +745,8 @@ function step(g, dt = 0.05) {
   // An ability that sharpens troops swaps in better numbers while it lasts
   for (const T of g.teams) { const flow = heroOn(g, T.i)?.flow; if (flow) for (const u of wounded(g, T.i)) { u.hp = Math.min(T.stats[u.type].hp, u.hp + flow * dt); u.mend = g.t; } } // Joan of Arc keeps healing for a while
   for (const T of g.teams) { T.plain ??= T.stats; const up = heroOn(g, T.i)?.boost; T.stats = up ? T.sharp ??= Object.fromEntries(TYPES.map(t => [t, Object.fromEntries(Object.entries(T.plain[t]).map(([k, v]) => [k, up[t]?.[k] ? v * up[t][k] : v]))])) : T.plain; }
+  // Nobody always strikes first: the two armies swap places in the queue every step
+  g.flip = !g.flip; const queue = g.flip ? [1, 0] : [0, 1], rank = queue.flatMap(t => g.soldiers.filter(u => u.team === t));
   // Orders and squad centres
   const cs = g.teams.map(T => T.squads.map(s => s.state === 'alive' ? center(g, s) : null));
   for (const T of g.teams) for (const s of T.squads) if (s.state === 'alive' && (running(s.order) || s.order.kind === 'advance') && cs[T.i][s.k] && (dist(cs[T.i][s.k], s.order) < 45 || (dist(cs[T.i][s.k], s.order) < 125 && T.squads.some(q => q !== s && q.state === 'alive' && q.order.kind === 'hold' && dist(q.order, s.order) < RULES.formation.link)))) s.order = { kind: 'hold', x: s.order.x, y: s.order.y };
@@ -757,9 +759,9 @@ function step(g, dt = 0.05) {
   leadBands(g, cs);
   if (g.marches.length) stepMarches(g, dt);
   if (g.t >= (g.formAt ?? 0)) formUp(g);
-  for (const T of g.teams) for (const s of T.squads) if (s.state === 'alive' && s.type === 'archer' && cs[T.i][s.k]) archerBlock(g, s, cs[T.i][s.k], dt);
+  for (const T of queue.map(t => g.teams[t])) for (const s of T.squads) if (s.state === 'alive' && s.type === 'archer' && cs[T.i][s.k]) archerBlock(g, s, cs[T.i][s.k], dt);
   const idx = {}, stop = g.teams.map(T => HEROES[T.hero?.id]?.brace || 0);
-  for (const u of g.soldiers) {
+  for (const u of rank) {
     const S = squadOf(g, u), st = statOf(g, u), c = cs[u.team][u.k], face = u.team ? -1 : 1;
     const key = u.team * 100 + u.k, i = idx[key] = (idx[key] ?? -1) + 1;
     u.cd -= dt;
@@ -792,7 +794,7 @@ function step(g, dt = 0.05) {
         if (ward ? dist(v, ward) >= ward.sight && d > st.range + UNITS[v.type].r : focus === null && d > st.range + UNITS[v.type].r && dist(v, S.order) > 190 && dist(u, S.order) < 190) continue;
         if (focus !== null && v.k !== focus && d > st.range + 12) continue;
         if (focus === null && d > see && !ward) continue;
-        if (focus === null && overCliff(u, v)) continue; // do not chase someone across a cliff
+        if (focus === null && (ranged ? !clearShot(u, v) : overCliff(u, v))) continue; // do not chase someone across a cliff
         const score = d - (v.k === focus ? 400 : 0);
         if (score < bd) { bd = score; target = v; }
       }
@@ -817,7 +819,7 @@ function step(g, dt = 0.05) {
   }
   for (const u of g.soldiers) { settle(g, u, dt); u.x += u.vx * dt; u.y += u.vy * dt; }
   // Soldiers cannot stand on top of each other
-  const L = g.soldiers;
+  const L = rank;
   for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) {
     const p = L[a], q = L[b], min = UNITS[p.type].r + UNITS[q.type].r; let dx = q.x - p.x, dy = q.y - p.y;
     if (Math.abs(dx) >= min || Math.abs(dy) >= min) continue;
@@ -963,6 +965,7 @@ function botThink(g, b) {
     else if (b.retreat && frac < 0.8 && calm && safeGround(g, me, m.c) && !isSudden(g)) continue;
     else free.push(m);
   }
+  const sites = me ? [...g.zones].reverse() : g.zones, mineNow = () => sites.filter(z => z.owner === me); // its own site comes first when two are as good
   const walk = (m, p) => route(m.s.type, m.c, p).len;
   const take = (p, n) => free.map(m => [walk(m, p), m]).sort((a, c) => a[0] - c[0]).slice(0, n).map(([, m]) => { free.splice(free.indexOf(m), 1); return m; });
   const send = (m, p) => {
@@ -971,7 +974,7 @@ function botThink(g, b) {
   };
   if (b.guard && !isSudden(g)) for (const m of take(T.base, 1)) send(m, T.base);
   const raiders = foes.filter(f => dist(f.c, T.base) < 520);
-  command(g, me, { type: 'spawn', squad: 0, zone: raiders.length || g.t - T.base.hitAt < 4 ? -1 : [1, 0, 2].find(i => g.zones[i].owner === me && !siteContested(g, me, g.zones[i])) ?? -1 });
+  command(g, me, { type: 'spawn', squad: 0, zone: raiders.length || g.t - T.base.hitAt < 4 ? -1 : [1, homeSite(me), homeSite(foe)].find(i => g.zones[i].owner === me && !siteContested(g, me, g.zones[i])) ?? -1 });
   if (raiders.length) for (const m of take(T.base, raiders.length + 1)) send(m, raiders[0].c);
   const strong = popOf(g, me) >= b.guess * b.push && popOf(g, me) >= 20, held = zonesOf(g, me).length;
   if ((held >= 2 && strong) || (held >= 1 && popOf(g, me) >= b.guess * 1.9) || (isSudden(g) && held >= 2)) {
@@ -990,17 +993,17 @@ function botThink(g, b) {
       }
       return { z, win: ours - theirs, d: free.reduce((n, m) => n + dist(m.c, z), 0) / free.length, threat: z.owner === me && near.length > 0 };
     };
-    const options = g.zones.filter(z => z.owner !== me || z.progress < 1 || foes.some(f => dist(f.c, z) < 380)).map(score)
+    const options = sites.filter(z => z.owner !== me || z.progress < 1 || foes.some(f => dist(f.c, z) < 380)).map(score)
       .filter(o => o.win > 2).sort((a, c) => (a.d - a.win * 20 - (a.threat ? 150 : 0)) - (c.d - c.win * 20 - (c.threat ? 150 : 0)));
-    const goal = options[0]?.z || zonesOf(g, me)[0] || T.base;
+    const goal = options[0]?.z || mineNow()[0] || T.base;
     for (const m of free.splice(0)) send(m, goal);
     return;
   }
-  const want = g.zones.filter(z => z.owner !== me || z.contested || foes.some(f => dist(f.c, z) < 330))
+  const want = sites.filter(z => z.owner !== me || z.contested || foes.some(f => dist(f.c, z) < 330))
     .map(z => ({ z, foes: foes.filter(f => dist(f.c, z) < 330).length, d: Math.min(...free.map(m => walk(m, z)), 9e3) }))
     .sort((a, c) => a.foes * 300 + a.d - c.foes * 300 - c.d);
   want.forEach((w, i) => { for (const m of take(w.z, i === want.length - 1 ? 9 : Math.max(1, Math.min(free.length - 1, w.foes + 1)))) send(m, w.z); });
-  if (free.length) for (const m of free.splice(0)) send(m, zonesOf(g, me)[m.s.k % Math.max(1, held)] || T.base);
+  if (free.length) for (const m of free.splice(0)) send(m, mineNow()[m.s.k % Math.max(1, held)] || T.base);
 }
 if (typeof module !== 'undefined') module.exports = { BARRAGE, GUARD, guardPost, squadOf, hid, noKeep, legs, homeSite, TERRAIN, clearWalk, NAV, route, pushOut, HEROES, heroOn, heroFor, heroesOf, wounded, botPick, siteContested, towerStrength, canSee, updateVision, RULES, UNITS, CIVS, TYPES, createGame, step, command, createBot, botThink, popOf, zonesOf, center, spawnPoint, squadCap, popCap };
 
@@ -1223,7 +1226,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 71'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 72'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1453,7 +1456,7 @@ const LESSONS = [
     { say: '<p>You can move the ring to any site you own, so your squads come back closer to the fight.</p><p class="do">Hold your finger on the site to move the painted ring there.</p>', mark: () => ({ x: 1000, y: 1200 }), done: () => g.teams[0].spawnPref === 1, good: 'The ring moved! Beaten squads now come back here.' },
   ]],
   ['Cliffs and wooded slopes', [
-    { say: '<p>Your site stands on high ground. <b>Cliffs</b> stop everyone. So do stakes, carts, and tents. Arrows fly over stakes, but not over cliffs or trees.</p>', at: { x: 740, y: 1100 }, next: true },
+    { say: '<p>Your site stands on high ground. <b>Cliffs</b> stop everyone. So do stakes, carts, and tents. Arrows fly over all of these, but not through trees.</p>', at: { x: 740, y: 1100 }, next: true },
     { say: '<p>The <b>wooded slope</b> is a way up the cliff. Archers and spearmen can climb it. Knights must ride around.</p><p class="do">Pick card 1, then tap the gold ring behind the trees.</p>', at: { x: 700, y: 1080 }, look: '0', on() { if (!where(0) || where(0).x < 700) veil(() => muster(0, 'spear', 900, 1130)); sel = [1]; bar(); }, mark: () => ({ x: 455, y: 1010 }), done: () => near2(0, { x: 455, y: 1010 }, 75), good: 'Straight through the trees!' },
   ]],
   ['Who beats whom', [
@@ -1898,12 +1901,12 @@ const FORT = [{ top: 40, foot: 29, men: [[2, 3]] }, { top: 53, foot: 35, men: [[
 // men: where the archers stand, below `top`. flag: the foot of the flagpole
 const LAND = 1.5; // how large they are drawn
 Object.assign(FORT, Object.fromEntries(Object.entries({
-  french: { top: 40, foot: 47, men: [[-15, 50], [15, 50]], flag: [42, -5] },
+  french: { top: 40, foot: 47, men: [[-15, 50], [15, 50]], flag: [42, -5], big: 1.95, wide: 1.95 },
   english: { top: 44, foot: 47, men: [[-15, 13], [15, 13]], flag: [0, -61] },
   scottish: { top: 40, foot: 47, men: [[-15, 21], [15, 21]], flag: [39, -26] },
   aztec: { top: 44, foot: 47, men: [[-13, 17], [13, 17]], flag: [0, -46] },
   ming: { top: 40, foot: 47, men: [[-63, 21], [63, 21]], flag: [0, -50], big: 1.75 }, // part of the Great Wall
-}).map(([k, v]) => { const big = v.big || LAND; return [k, { big, top: v.top * big, foot: v.foot * LAND, men: v.men.map(m => m.map(q => q * big)), flag: v.flag.map(q => q * big) }]; })));
+}).map(([k, v]) => { const big = v.big || LAND; return [k, { big, top: v.top * big, foot: v.foot * (v.wide || LAND), men: v.men.map(m => m.map(q => q * big)), flag: v.flag.map(q => q * big) }]; })));
 // A base breaks a step further with every 1,000 health it loses: 0 whole, 1 battered, 2 in ruins. Its archers show the tower: two at full strength, one at half, none when it is off
 const wreck = T => Math.max(0, Math.min(2, Math.floor((RULES.baseHealth - T.base.hp) / 1000)));
 let forts = [], turns = [], booms = [];
@@ -1916,8 +1919,7 @@ const onScreen = (p, m = 90) => Math.abs(p.x - cam.x) < vw / 2 + m && Math.abs(p
 // The camp behind blue's base; red has the same one turned half way round. A name that ends in a dash takes the kingdom's own piece
 // The wall round the camp: gates and stakes in front, a lookout on each corner, and sides that run back out of view
 const WALL_LINE = [...[0, 95, 190, 479, 574].flatMap((d, i) => (d ? [-d, d] : [0]).map(q => [i % 2 ? 'palisade2' : 'palisade', 1000 + q, 2358])), ['gate', 666, 2358, 1.35], ['gate', 1334, 2358, 1.35], ...[379, 1621].flatMap(x => [['post', x, 2360, 1.3], ...[2402, 2469, 2536].map(y => ['palisade-side', x, y])])];
-const CAMP = [...WALL_LINE,
-  ['brazier', 858, 2172, 1.3, 17], ['brazier', 1142, 2172, 1.3, 17], ['torch', 878, 2296, 1.3, 38], ['torch', 1122, 2296, 1.3, 38]];
+const CAMP = WALL_LINE;
 // The camp behind each wall, where the army sleeps, eats, and keeps its horses. It carries on past the edge of the screen. Blue's is listed; red's is turned half way round and drawn in closer, since we look at it over its wall. Each kingdom camps in its own way
 const CAMPS = {
   // France: the king's pavilion, round noble tents, lances, war horses, and a smith for the armor
@@ -1933,8 +1935,10 @@ const CAMPS = {
 };
 const STAND = [], LYING = [];
 for (const civ in CAMPS) for (const team of [0, 1]) for (const [n, x, y, s, lit = 0] of CAMPS[civ]) STAND.push({ n, team, s, lit, civ, at: team ? { x: 2000 - x, y: -6 - (y - 2405) * 0.5 } : { x, y } });
-for (const team of [0, 1]) for (const [n, x, y, s = 1.18, lit = 0] of [...CAMP, ...WORKS]) STAND.push({ n, team, s, lit, rear: y > 2340 || (y > 2280 && n === 'torch'), at: team ? { x: 2000 - x, y: 2400 - y } : { x, y } });
-for (const z of [300, 1000, 1700].map((x, id) => ({ id, x, y: 1200 }))) for (const [x, y] of [[-78, -69], [78, -69], [-78, 69], [78, 69]]) STAND.push({ n: 'torch', site: z.id, s: 1.25, lit: 38, at: { x: z.x + x, y: z.y + y } });
+for (const team of [0, 1]) for (const [n, x, y, s = 1.18, lit = 0] of [...CAMP, ...WORKS]) STAND.push({ n, team, s, lit, rear: y > 2340, at: team ? { x: 2000 - x, y: 2400 - y } : { x, y } });
+// A captured site gets a campfire by the tower's door. Nobody stands in it
+const HEARTH = { x: 37, y: 43, r: 17 };
+for (const [id, x] of [300, 1000, 1700].entries()) STAND.push({ n: 'fire', site: id, s: 1.3, lit: 9, at: { x: x + HEARTH.x, y: 1200 + HEARTH.y } });
 const BIG = { volley: 1.45, volley2: 1.45, helmet: 1.25, sword: 1.5, shield: 1.35, arrowA: 1.4, arrowB: 1.4, arrowC: 1.4, arrowD: 1.4 };
 for (const [n, x, y] of [['volley', 880, 1130], ['volley2', 1105, 1320], ['helmet', 895, 1282], ['sword', 1040, 1065], ['shield', 938, 1345], ['shield', 1128, 1105], ['volley', 990, 1370], ['volley2', 840, 1210], ['sword', 1015, 1420], ['shield', 960, 1465], ['volley', 760, 1440], ['arrowB', 830, 1520], ['helmet', 880, 1545], ['volley2', 960, 1560], ['shield', 1090, 1620], ['volley', 1060, 1520], ['sword', 1125, 1560], ['volley', 1180, 1740], ['sword', 870, 1790], ['volley2', 700, 1700], ['shield', 755, 1745], ['volley', 900, 1900], ['volley2', 1090, 1950],
   ['volley', 220, 1130], ['shield', 372, 1300], ['volley2', 330, 1080], ['helmet', 225, 1310], ['sword', 430, 1120], ['volley', 420, 1450], ['shield', 465, 1500], ['volley2', 180, 1590], ['arrowA', 560, 1650], ['volley', 520, 1590], ['shield', 480, 1830], ['sword', 520, 1870], ['volley', 330, 1880], ['volley2', 560, 2010], ['volley2', 1420, 1900], ['shield', 1370, 1880], ['helmet', 1330, 1650], ['arrowC', 1500, 1700], ['volley', 1380, 1610], ['volley', 1640, 1760], ['sword', 1690, 1720], ['volley2', 1720, 2010]])
@@ -1982,6 +1986,10 @@ function updateForts(dt) {
 // Soldiers standing where a tower is are drawn just outside its walls
 const seenFort = f => !f.K || !f.team || canSee(g, 0, f.at); // an enemy's own tower is only seen up close
 function aside(u, x, y) {
+  [x, y] = roundFort(u, x, y); for (const z of g.zones) if (z.owner !== null) { const dx = x - z.x - HEARTH.x, dy = (y - z.y - HEARTH.y) / 0.85, d = Math.hypot(dx, dy); if (d < HEARTH.r * 2) { const a = d > 1 ? Math.atan2(dy, dx) : 1, q = HEARTH.r + d / 2; return [z.x + HEARTH.x + Math.cos(a) * q, z.y + HEARTH.y + Math.sin(a) * q * 0.85]; } }
+  return [x, y];
+}
+function roundFort(u, x, y) {
   for (const f of forts) if (f.rise > 0 && seenFort(f)) { const R = FORT[f.kind].foot * f.rise, far = R * (f.T ? 1.7 : 2.3), dx = x - f.at.x, dy = (y - f.at.y) / 0.85, d = Math.hypot(dx, dy); if (d < far) { const a = d > 1 ? Math.atan2(dy, dx) : u.id * 2.4, q = R + d * (far - R) / far; return [f.at.x + Math.cos(a) * q, f.at.y + Math.sin(a) * q * 0.85]; } }
   return [x, y];
 }
@@ -2002,7 +2010,7 @@ function drawTroops(dt, ahead) {
   updateForts(paused ? 0 : frameDt * speed);
   const vis = g.soldiers.filter(u => !u.team || u.seen).map(u => { const [x, y] = aside(u, u.x + (u.vx || 0) * ahead, u.y + (u.vy || 0) * ahead); return { u, x, y }; }).sort((a, b) => a.y - b.y);
   const depth = q => q.T && !q.T.i && q.T.civ === 'ming' ? 2373 : q.at.y; // the wall runs in behind the fort
-  const later = [...forts.filter(f => f.rise > 0 && seenFort(f)), ...STAND.filter(q => onScreen(q.at) && !(q.rear && g.teams[q.team].civ === 'ming') && (!q.civ || q.civ === g.teams[q.team].civ)), ...g.teams.filter(T => T.civ === 'ming').map(T => ({ wall: true, team: T.i, at: { x: 1000, y: T.i ? 57 : 2372 } }))].sort((a, b) => depth(a) - depth(b)), build = q => q.wall ? drawWall(q.team) : q.n ? drawStand(q) : drawFort(q); drawLying();
+  const later = [...forts.filter(f => f.rise > 0 && seenFort(f)), ...STAND.filter(q => onScreen(q.at) && (q.site === undefined || isLit(q)) && !(q.rear && g.teams[q.team].civ === 'ming') && (!q.civ || q.civ === g.teams[q.team].civ)), ...g.teams.filter(T => T.civ === 'ming').map(T => ({ wall: true, team: T.i, at: { x: 1000, y: T.i ? 57 : 2372 } }))].sort((a, b) => depth(a) - depth(b)), build = q => q.wall ? drawWall(q.team) : q.n ? drawStand(q) : drawFort(q); drawLying();
   for (const { u, x, y } of vis) { // rings on the ground first
     const r = u.type === 'knight' ? 18 : 10; if (!u.team && sel.includes(u.k % 10)) oval(x, y, r, PICK, 2.2); if (u.team) { oval(x, y, r, '#2a0906', 3.8); oval(x, y, r, '#ff4034', 2.2); }
     const h = g.teams[u.team].hero; if (h && g.t < h.until && (h.id === 'charles' || h.id === 'joan' || (h.id === 'edward' && u.type === 'archer') || (h.id === 'guesclin' && u.type === 'knight') || h.id === 'moctezuma' || (h.id === 'cuauhtemoc' && u.type === 'archer'))) oval(x, y, r + 3, HERO_COL[h.id], 2.5);
@@ -2126,7 +2134,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 71';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 72';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
