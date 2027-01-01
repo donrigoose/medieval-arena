@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 72</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 73</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -342,7 +342,7 @@ const heroOn = (g, team) => { const h = g.teams[team].hero; return h && g.t < h.
 // Blue's strong site is the left one: cliffs shield it from red's side and it is open toward blue's base.
 // Each player's own site stands on raised ground. A cliff nobody can cross runs round the outside, and one gentler wooded slope lets men on foot climb up, never horses. Painted by art/ridge/ridge.py ('raised') on the same ground
 const BLUE_SIDE = [['cliff', -200, 818, 10, 905], ['cliff', 0, 762, 106, 838], ['cliff', 100, 733, 222, 810], ['cliff', 216, 712, 350, 784], ['cliff', 344, 730, 430, 810], ['cliff', 424, 762, 500, 842], ['cliff', 482, 804, 558, 895], ['cliff', 522, 880, 600, 940], ['cliff', 557, 920, 634, 980], ['woods', 545, 980, 700, 1126],
-  ['cliff', 606, 1126, 687, 1222], ['cliff', 592, 1216, 682, 1292], ['cliff', 567, 1286, 652, 1362], ['cliff', 555, 1356, 606, 1442]].map(([kind, x0, y0, x1, y1]) => ({ kind, x0, y0, x1, y1 }));
+  ['cliff', 606, 1126, 687, 1222], ['cliff', 592, 1216, 682, 1292], ['cliff', 567, 1286, 652, 1362], ['cliff', 555, 1356, 624, 1442]].map(([kind, x0, y0, x1, y1]) => ({ kind, x0, y0, x1, y1 }));
 // The map is turned half way round for red, so both players see the same thing from their own base: red's strong site is on the right.
 // Works: stakes, carts, tents and the palisade behind each base. They stop everyone, but arrows fly over them.
 // [what, x, y, size]. This one list places both the picture and the obstacle, for both players.
@@ -1226,7 +1226,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 72'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 73'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1813,7 +1813,6 @@ function draw(now) {
   for (const f of fx) if (f.e === 'death' && f.type) sprite(f.civ || g.teams[f.team].civ, f.type, 0, f.look ?? still(f.team), f.x, f.y, Math.max(0, 0.8 - (g.t - f.t)));
   paintRing(home); drawTroops(paused ? 0 : Math.min(0.05, frameDt) * speed, paused || g.over ? 0 : acc);
   // Tree tops partly cover troops walking through a shortcut
-  if (mapReady) { cx.globalAlpha = 0.5; for (const o of TERRAIN) if (o.kind === 'woods') drawMap(o.x0 - 6, o.y0 - 10, o.x1 + 6, o.y1 + 10); cx.globalAlpha = 1; }
   fx = fx.filter(f => g.t - f.t < (f.e === 'death' ? 0.8 : f.fly ?? 0.18));
   for (const f of fx) { const a = g.t - f.t;
     if (f.e !== 'death' && a >= 0) arrow(f, a / f.fly); }
@@ -1871,7 +1870,7 @@ for (const f of ['700 20px "Grenze Gotisch"', '500 20px Alegreya', '500 16px "Al
 const SHEET = { archer: 96, spear: 140, knight: 148 }, PX = 2, SIZE = { archer: 1.42, spear: 1.42, knight: 1.32 }, art = {}, TALL = { archer: 29, spear: 29, knight: 43 };
 for (const c in CIVS) for (const k in SHEET) { const im = picture(`units/${c}-${k}.webp`, 2); im.decode?.().catch(() => {}); art[c + k] = im; }
 for (const c in CIVS) { const im = picture(`units/${c}-cards.webp`); art[c + 'cards'] = im; }
-for (const f of ['icons', 'aztec-icons', 'ming-icons', 'ming-wall0', 'ming-wall1', 'battle', 'cover-frame', 'cover-medal', 'vinebar', 'parchment', 'leather', 'init-blue', 'towers', 'flags', 'props', 'camps', 'camp-ground0', 'camp-ground1', ...Object.keys(CIVS).flatMap(c => ['back-' + c, 'base-' + c, 'base-' + c + 1, 'base-' + c + 2])]) { const im = picture(`units/${f}.webp`); art[f] = im; } // loaded up front, so menus work offline
+for (const f of ['icons', 'aztec-icons', 'ming-icons', 'ming-wall0', 'ming-wall1', 'battle', 'cover-frame', 'cover-medal', 'vinebar', 'parchment', 'leather', 'init-blue', 'towers', 'flags', 'props', 'trees', 'camps', 'camp-ground0', 'camp-ground1', ...Object.keys(CIVS).flatMap(c => ['back-' + c, 'base-' + c, 'base-' + c + 1, 'base-' + c + 2])]) { const im = picture(`units/${f}.webp`); art[f] = im; } // loaded up front, so menus work offline
 for (const k in HEROES) for (const f of ['hero', 'init']) { const im = picture(`units/${f}-${k}.webp`); art[f + '-' + k] = im; }
 for (const k in COMING) { const im = picture(FLAGS[k]); art[k + 'flag'] = im; }
 const still = team => team ? Math.PI / 2 : -Math.PI / 2, turn = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
@@ -1936,6 +1935,9 @@ const CAMPS = {
 const STAND = [], LYING = [];
 for (const civ in CAMPS) for (const team of [0, 1]) for (const [n, x, y, s, lit = 0] of CAMPS[civ]) STAND.push({ n, team, s, lit, civ, at: team ? { x: 2000 - x, y: -6 - (y - 2405) * 0.5 } : { x, y } });
 for (const team of [0, 1]) for (const [n, x, y, s = 1.18, lit = 0] of [...CAMP, ...WORKS]) STAND.push({ n, team, s, lit, rear: y > 2340, at: team ? { x: 2000 - x, y: 2400 - y } : { x, y } });
+// Trees of the wooded climb, drawn in the same view as the castles (art/land). Men pass behind them, and a tree thins out while it hides someone
+const TREE = {"oak3":[0,0,230,241,-115,-228],"oak4":[232,0,219,271,-121,-258],"oak5":[453,0,183,206,-82,-194],"oak7":[638,0,185,243,-92,-232],"oak8":[825,0,216,264,-121,-253],"spruce1":[1043,0,147,290,-73,-249],"spruce2":[1192,0,132,243,-67,-207],"spruce3":[1326,0,115,212,-56,-178]};
+for (const team of [0, 1]) for (const [x, y, n, s] of [[560,1004,"oak5",0.74],[604,990,"spruce2",0.8],[652,1002,"oak7",0.72],[688,1030,"spruce3",0.86],[574,1046,"spruce3",0.9],[628,1040,"oak3",0.68],[664,1066,"oak5",0.8],[702,1080,"oak8",0.66],[560,1088,"oak7",0.74],[606,1090,"spruce1",0.68],[646,1112,"oak4",0.64],[690,1124,"spruce2",0.78],[584,1130,"oak5",0.7]]) STAND.push({ n, tree: true, s, fade: 1, at: team ? { x: 2000 - x, y: 2400 - y } : { x, y } });
 // A captured site gets a campfire by the tower's door. Nobody stands in it
 const HEARTH = { x: 37, y: 43, r: 17 };
 for (const [id, x] of [300, 1000, 1700].entries()) STAND.push({ n: 'fire', site: id, s: 1.3, lit: 9, at: { x: x + HEARTH.x, y: 1200 + HEARTH.y } });
@@ -1970,6 +1972,11 @@ function drawLying() { // under the troops
   for (const q of LYING) if (onScreen(q)) prop(q.n === 'shield' ? 'shield-' + g.teams[q.team].civ : q.n, q.x, q.y, BIG[q.n]);
   litter = litter.filter(q => g.t - q.t < LASTS); for (const q of litter) if (g.t >= q.t && onScreen(q)) { cx.globalAlpha = Math.min(1, (LASTS - g.t + q.t) / 6); prop(q.n, q.x, q.y, BIG[q.n.split('-')[0]] * 0.9); } cx.globalAlpha = 1;
   for (const q of STAND) if (isLit(q) && onScreen(q.at)) glow(q.at.x, q.at.y, 62, 0.2 + 0.03 * Math.sin(burnAt() * 9 + q.at.x));
+}
+function drawTree(q, vis, dt) {
+  const t = TREE[q.n], k = q.s / 3, { x, y } = q.at, hides = vis.some(v => v.y < y && v.y > y - 78 * q.s && Math.abs(v.x - x) < 30 * q.s + 6);
+  q.fade += ((hides ? 0.42 : 1) - q.fade) * Math.min(1, dt * 7); if (!art.trees.naturalWidth) return;
+  cx.globalAlpha = q.fade; cx.drawImage(art.trees, t[0], t[1], t[2], t[3], x + t[4] * k, y + t[5] * k, t[2] * k, t[3] * k); cx.globalAlpha = 1;
 }
 function drawStand(q) { const { x, y } = q.at;
   prop(q.n.endsWith('-') ? q.n + g.teams[q.team].civ : q.n, x, y, q.s); if (isLit(q)) { const top = y - q.lit * 0.707 * q.s; flame(x, top + 2, (q.n === 'torch' ? 11 : q.n === 'cookpot' ? 7 : 13) * Math.min(1.25, q.s), x + y); if (q.n === 'fire') smoke(x, top - 14, 9, 0.22, x); } }
@@ -2010,7 +2017,7 @@ function drawTroops(dt, ahead) {
   updateForts(paused ? 0 : frameDt * speed);
   const vis = g.soldiers.filter(u => !u.team || u.seen).map(u => { const [x, y] = aside(u, u.x + (u.vx || 0) * ahead, u.y + (u.vy || 0) * ahead); return { u, x, y }; }).sort((a, b) => a.y - b.y);
   const depth = q => q.T && !q.T.i && q.T.civ === 'ming' ? 2373 : q.at.y; // the wall runs in behind the fort
-  const later = [...forts.filter(f => f.rise > 0 && seenFort(f)), ...STAND.filter(q => onScreen(q.at) && (q.site === undefined || isLit(q)) && !(q.rear && g.teams[q.team].civ === 'ming') && (!q.civ || q.civ === g.teams[q.team].civ)), ...g.teams.filter(T => T.civ === 'ming').map(T => ({ wall: true, team: T.i, at: { x: 1000, y: T.i ? 57 : 2372 } }))].sort((a, b) => depth(a) - depth(b)), build = q => q.wall ? drawWall(q.team) : q.n ? drawStand(q) : drawFort(q); drawLying();
+  const later = [...forts.filter(f => f.rise > 0 && seenFort(f)), ...STAND.filter(q => onScreen(q.at) && (q.site === undefined || isLit(q)) && !(q.rear && g.teams[q.team].civ === 'ming') && (!q.civ || q.civ === g.teams[q.team].civ)), ...g.teams.filter(T => T.civ === 'ming').map(T => ({ wall: true, team: T.i, at: { x: 1000, y: T.i ? 57 : 2372 } }))].sort((a, b) => depth(a) - depth(b)), build = q => q.wall ? drawWall(q.team) : q.tree ? drawTree(q, vis, frameDt) : q.n ? drawStand(q) : drawFort(q); drawLying();
   for (const { u, x, y } of vis) { // rings on the ground first
     const r = u.type === 'knight' ? 18 : 10; if (!u.team && sel.includes(u.k % 10)) oval(x, y, r, PICK, 2.2); if (u.team) { oval(x, y, r, '#2a0906', 3.8); oval(x, y, r, '#ff4034', 2.2); }
     const h = g.teams[u.team].hero; if (h && g.t < h.until && (h.id === 'charles' || h.id === 'joan' || (h.id === 'edward' && u.type === 'archer') || (h.id === 'guesclin' && u.type === 'knight') || h.id === 'moctezuma' || (h.id === 'cuauhtemoc' && u.type === 'archer'))) oval(x, y, r + 3, HERO_COL[h.id], 2.5);
@@ -2134,7 +2141,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 72';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 73';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');

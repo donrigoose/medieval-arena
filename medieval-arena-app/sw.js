@@ -1,7 +1,7 @@
 // Made by art/tools/build_sw.py. Do not edit by hand.
 // The whole game is kept on the phone and opens from there at once. A new version downloads in the background, only the files that changed.
-const VERSION = 'Version 72', FILES = {
- "battlefield.webp": "66bc60ea865a0bf25266",
+const VERSION = 'Version 73', FILES = {
+ "battlefield.webp": "cfa9d700d556bee3d896",
  "book-192.png": "c0486a13b8f4bd6a3100",
  "book-512.png": "7ff52a6e05f90d9d381e",
  "book-maskable.png": "a334eb5de13fd496e9bf",
@@ -10,7 +10,7 @@ const VERSION = 'Version 72', FILES = {
  "fonts/sans-500.woff2": "11b7c3f477fac7d8bccb",
  "fonts/sans-700.woff2": "c5d2dd2060e0de5ad849",
  "fonts/sans-800.woff2": "33d7b4b14c24dc44e833",
- "index.html": "74c2b963e4a3afb75e81",
+ "index.html": "65ccf4ce5bdf023e7458",
  "manifest.webmanifest": "d0bb0ed69e2376cb9cef",
  "sounds/ball4a.mp3": "f4ba4348bdec1a8f9eb3",
  "sounds/ball4b.mp3": "9c964aeb4618ff57ce5d",
@@ -78,8 +78,8 @@ const VERSION = 'Version 72', FILES = {
  "units/base-scottish1.webp": "d16ff68a935efeb36a63",
  "units/base-scottish2.webp": "176b63d0934264cb1c4d",
  "units/battle.webp": "fc7ee7cfdb2bc1448ccb",
- "units/camp-ground0.webp": "c64f403bea099222d9f2",
- "units/camp-ground1.webp": "c85d9e553b104c05cfa9",
+ "units/camp-ground0.webp": "34cf60fd1b669124b94d",
+ "units/camp-ground1.webp": "fea11994c437d14b9539",
  "units/camps.webp": "d7b42bcb3f3e01d0e116",
  "units/cover-frame.webp": "9824cec6975270117ade",
  "units/cover-medal.webp": "9d4865fc157728bf4a24",
@@ -145,6 +145,7 @@ const VERSION = 'Version 72', FILES = {
  "units/scottish-knight.webp": "6989aa53634177906a58",
  "units/scottish-spear.webp": "5c449fcb3c1d5b51cf2a",
  "units/towers.webp": "43c7451da99bc3b40291",
+ "units/trees.webp": "1fe4564ac06160415cd2",
  "units/vinebar.webp": "a51af1ba74a1b4b3ad51"
 };
 const LATER = /^(sounds\/music[^1]|book-|manifest)/, STORE = 'vanward', at = f => new URL(f, self.registration.scope).href, key = f => at(f) + '?h=' + FILES[f];
