@@ -1,6 +1,6 @@
 // Made by art/tools/build_sw.py. Do not edit by hand.
 // The whole game is kept on the phone and opens from there at once. A new version downloads in the background, only the files that changed.
-const VERSION = 'Version 75', FILES = {
+const VERSION = 'Version 76', FILES = {
  "battlefield.webp": "a3c9b49674e0aec2c9e3",
  "book-192.png": "c0486a13b8f4bd6a3100",
  "book-512.png": "7ff52a6e05f90d9d381e",
@@ -10,7 +10,7 @@ const VERSION = 'Version 75', FILES = {
  "fonts/sans-500.woff2": "11b7c3f477fac7d8bccb",
  "fonts/sans-700.woff2": "c5d2dd2060e0de5ad849",
  "fonts/sans-800.woff2": "33d7b4b14c24dc44e833",
- "index.html": "3d32b1659ae52093bebb",
+ "index.html": "9336888a5e353f6e0359",
  "manifest.webmanifest": "d0bb0ed69e2376cb9cef",
  "sounds/ball4a.mp3": "f4ba4348bdec1a8f9eb3",
  "sounds/ball4b.mp3": "9c964aeb4618ff57ce5d",

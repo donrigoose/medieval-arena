@@ -203,7 +203,7 @@ dt{color:var(--rub)}
 #bar{background:#4a1a10 url(units/leather.webp) 0 0/260px;box-shadow:0 -2px 0 #d9a532,0 -4px 0 #23160f}#bar button{background:#4b3216;border-color:#a9782a;border-radius:5px;box-shadow:0 0 0 1.5px #23160f}#bar button.on{border-color:#ffe07a;box-shadow:0 0 0 1.5px #23160f,0 0 9px 1px #ffd75e}
 #clock{background:url(units/parchment.webp) 0 0/300px;color:var(--ink);border:2px solid #a9782a;box-shadow:0 0 0 1.5px #23160f;font-family:var(--black);font-size:25px;line-height:1}#timebox{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);left:8px;display:flex;gap:7px;z-index:2}#timebox #clock{position:static}#pauseBtn{width:46px;padding:0;background:#1d0d0440;border:2px solid #f3dc9c80;opacity:.75;display:grid;place-items:center}#pauseBtn svg{width:24px;height:24px;stroke:#fff3d6;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 1px 2px #000a)}#pauseBtn:active{opacity:1;background:#1d0d04a0}@media(max-width:540px){#pauseBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--mini,92px)*1.2 + 21px);right:8px}}
 #count{position:absolute;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,#0008,#0002 60%,#0000)}#count b{display:grid;place-items:center;width:min(46vw,38vh,230px);aspect-ratio:1;background:url(units/init-blue.webp) 0 0/100% 100%;filter:drop-shadow(0 8px 16px #000b);font:700 min(38vw,31vh,190px)/1 var(--black);color:#f6cf5a;text-shadow:3px 0 #23160f,-3px 0 #23160f,0 3px #23160f,0 -3px #23160f,2px 2px #23160f,-2px -2px #23160f,2px -2px #23160f,-2px 2px #23160f;animation:strike 1s ease-out both}#count b.red{background-image:url(units/init-red.webp)}@keyframes strike{0%{transform:scale(1.7);opacity:0}22%{transform:scale(1);opacity:1}78%{transform:scale(1);opacity:1}100%{transform:scale(.86);opacity:0}}
-#mini{border:2.5px solid #d9a532;box-shadow:0 0 0 1.5px #23160f;border-radius:2px}
+#dCode{font:700 clamp(40px,14vw,64px)/1.2 var(--black);letter-spacing:.14em;text-align:center;color:#8f1d1d;margin:6px 0;user-select:all;-webkit-user-select:all}#dIn{text-transform:uppercase;letter-spacing:.12em;font-weight:700}#dMsg{margin-top:14px;text-align:center;font-weight:700}.dArmy{text-align:center;margin-bottom:14px}#again:disabled{opacity:.55}#game.online #speed{display:none}#mini{border:2.5px solid #d9a532;box-shadow:0 0 0 1.5px #23160f;border-radius:2px}
 </style>
 <section id="home">
  <button id="gear" data-go="options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.800v3M12 18.200v3M2.800 12h3M18.200 12h3M5.500 5.500l2.100 2.100M16.400 16.400l2.100 2.100M18.500 5.500l-2.100 2.100M7.600 16.400l-2.100 2.100"/><circle cx="12" cy="12" r="6.300"/></svg>Settings</button>
@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 75</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 76</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -235,7 +235,7 @@ dt{color:var(--rub)}
  <div class="card"><h2>Add a friend</h2><p>Paste your friend's player code.</p><div class="addrow"><input id="fCode" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Friend's player code"><button id="fAdd">Add</button></div><p id="fMsg" aria-live="polite"></p></div>
  <div class="card"><h2>Your player code</h2><p id="fMine"></p><div class="two" style="margin-top:8px"><button id="fCopy">Copy code</button><button id="fShare">Send invite</button></div></div>
  <div id="fList"></div>
- <p style="color:var(--mute);font-size:15px">Finding people by name, seeing who's online and inviting friends to a match will come with online play.</p>
+ <p style="color:var(--mute);font-size:15px">To fight a friend, tap Play a friend on the main page and send them your match code. Finding people by name will come later.</p>
 </section>
 <section id="kingdoms" class="sheet page kpage" hidden>
  <div class="bar"><button class="back" data-go="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Kingdoms</h1></div>
@@ -249,6 +249,9 @@ dt{color:var(--rub)}
  <div><h2>Hero</h2><div id="heroes" role="group" aria-label="Hero"></div><p id="heroWhat" aria-live="polite"></p></div>
  <div><h2>Starting squads</h2><div id="picks"></div></div></div>
  <button class="go" id="start">Start battle</button>
+</section>
+<section id="duel" class="sheet page" hidden>
+ <div class="bar"><button class="back" data-go="setup" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><h1>Play a friend</h1></div><div id="dBody"></div>
 </section>
 <section id="incipit" class="sheet over" hidden><p id="iText" class="tale2"></p><div id="iFlags"></div></section>
 <div id="board" hidden></div><div id="shade" hidden></div>
@@ -1122,8 +1125,8 @@ $('setup').addEventListener('click', e => {
   const d = e.target.closest('button')?.dataset; if (d?.hero) { me.heroes[cfg.civ] = d.hero; save(); return drawSetup(); } if (!d?.t) return;
   cfg.picks[+d.pick] = d.t; drawSetup();
 });
-const PAGES = ['tutorial', 'options', 'home', 'profile', 'edit', 'friends', 'kingdoms', 'setup'], ALL = [...PAGES, 'incipit', 'pause', 'result', 'award'];
-const DEPTH = { tutorial: 1, award: 2.5, home: 0, options: 1, profile: 1, friends: 1, kingdoms: 1, setup: 1, edit: 2, pause: 2.5, result: 2.5, incipit: 3 }; // how far into the book each page is
+const PAGES = ['tutorial', 'options', 'home', 'profile', 'edit', 'friends', 'kingdoms', 'setup', 'duel'], ALL = [...PAGES, 'incipit', 'pause', 'result', 'award'];
+const DEPTH = { tutorial: 1, award: 2.5, home: 0, options: 1, profile: 1, friends: 1, kingdoms: 1, setup: 1, duel: 2, edit: 2, pause: 2.5, result: 2.5, incipit: 3 }; // how far into the book each page is
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Turn a whole page around the spine. `top` is the page that moves: the old one going forward, the new one coming back
 let leafing = null;
@@ -1156,7 +1159,7 @@ function plumb(el = document) {
 }
 const titled = (el, t) => { el.innerHTML = `<span class="cap"><i>${t[0]}</i></span>${esc(t.slice(1))}`; plumb(el); };
 document.fonts?.ready.then(() => plumb()); addEventListener('load', () => plumb());
-function openPage(id) { g = null; endLesson(); $('game').hidden = true; sample.n++; tuneFor(); ({ tutorial: drawTutorial, home: drawHome, options: drawOptions, profile: drawProfile, edit: startEdit, friends: drawFriends, kingdoms: drawKingdoms, setup: () => { looking = cfg.civ; drawSetup(); } })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
+function openPage(id) { if (id !== 'duel') hangUp(); g = null; endLesson(); $('game').hidden = true; sample.n++; tuneFor(); ({ tutorial: drawTutorial, home: drawHome, options: drawOptions, profile: drawProfile, edit: startEdit, friends: drawFriends, kingdoms: drawKingdoms, setup: () => { looking = cfg.civ; drawSetup(); $('start').textContent = duelling ? 'Continue' : 'Start battle'; }, duel: drawDuel })[id](); show(id); $(id).scrollTop = 0; centerSwipe(); }
 const pageName = () => { const h = location.hash.slice(1); return h === 'army' ? 'setup' : h === 'battle' || PAGES.includes(h) ? h : 'home'; };
 const go = id => { const h = id === 'setup' ? 'army' : id; if (location.hash.slice(1) === h) route_(); else location.hash = h; };
 function route_() {
@@ -1168,8 +1171,8 @@ function route_() {
 }
 addEventListener('hashchange', route_);
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
-$('play').onclick = () => go('setup');
-$('pvp').onclick = () => { $('homeNote').textContent = "Player matches aren't ready yet. Try an AI match."; };
+$('play').onclick = () => { duelling = false; go('setup'); };
+$('pvp').onclick = () => { duelling = true; duelSay = ''; if (!ONLINE.url) return void ($('homeNote').textContent = 'Online matches are almost ready. Try an AI match for now.'); go('setup'); };
 
 // Your profile and match results, kept on this phone. Rating will only exist for matches between players.
 const KEY = 'arena.profile'; let me = { games: [], friends: [], name: '', coat: null, heroes: {}, sound: null, trained: false };
@@ -1257,7 +1260,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 75'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 76'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1367,7 +1370,7 @@ function drawProfile() {
   let run = 0, best = 0; for (const x of G) { run = x.r === 1 ? run + 1 : 0; best = Math.max(best, run); }
   $('pBody').innerHTML = `<div class="who">${coat(me.coat)}<div><b>${esc(me.name)}</b><button data-go="edit" style="margin-top:8px;width:100%">Edit name and coat of arms</button></div></div>
    <div class="two" id="pMode" style="margin:18px 0 10px"><button data-m="ai" aria-pressed="${statMode === 'ai'}" style="text-align:center">Against AI</button><button data-m="pvp" aria-pressed="${statMode === 'pvp'}" style="text-align:center">Against players</button></div>
-   ${statMode === 'pvp' ? '<p style="margin-bottom:10px">Player matches aren\'t ready yet. Your rating will start with your first one.</p>' : ''}
+   ${statMode === 'pvp' ? '<p style="margin-bottom:10px">Battles against friends. Ratings will come with ranked matches.</p>' : ''}
    <div class="nums">${box(w, 'Wins')}${box(l, 'Losses')}${box(d, 'Draws')}${box(dash((sum('kills') / Math.max(1, sum('lost'))).toFixed(2)), 'Kill/death')}${box(dash(Math.round(w / n * 100) + '%'), 'Win rate')}${box(dash(mmss(sum('len') / n)), 'Avg. time')}${box(sum('kills').toLocaleString(), 'Defeated')}${box(sum('lost').toLocaleString(), 'Troops lost')}${box(best, 'Best streak')}</div>
    ${n ? `<div class="card" style="margin-top:10px"><h2>By kingdom</h2>${Object.keys(CIVS).map(k => { const m = tally(G.filter(x => x.civ === k)); return `<p>${CIVS[k].name}: ${plural(m[0], 'win')}, ${plural(m[1], 'loss')}${m[2] ? `, ${plural(m[2], 'draw')}` : ''}</p>`; }).join('')}</div>
    <h2 style="margin-top:18px">Recent matches</h2><ul id="hist">${G.slice(-20).reverse().map(x => `<li><img src="${FLAGS[x.civ] || ''}" alt="${CIVS[x.civ]?.name || ''}"><div><b>${x.r === 1 ? 'Victory' : x.r === 0 ? 'Defeat' : 'Draw'}</b><small>${new Date(x.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, ${mmss(x.len)}</small></div><small>${x.kills} defeated, ${x.lost || 0} lost</small></li>`).join('')}</ul><button id="wipe" style="width:100%;margin-top:16px">Reset my stats</button>` : statMode === 'ai' ? '<button class="go" style="width:100%;margin-top:14px" data-go="setup">Play your first match</button>' : ''}`;
@@ -1401,10 +1404,10 @@ $('fCopy').onclick = () => copy(codeOf(me), 'Your code was copied.');
 $('fShare').onclick = async () => { const t = `Play Vanward with me: https://donrigoose.github.io/medieval-arena/medieval-arena-app/\nMy player code: ${codeOf(me)}`; try { await navigator.share({ text: t }); } catch (e) { if (e?.name !== 'AbortError') copy(t, 'Your invite was copied. Paste it into a message.'); } };
 
 function start() {
-  const all = Object.keys(CIVS).filter(k => heroFor(k)), foe = all[Math.floor(Math.random() * all.length)], foeHeroes = heroesOf(foe), foeHero = cfg.hero && foeHeroes[Math.floor(Math.random() * foeHeroes.length)], rp = () => botPick(foe, Math.random());
-  g = createGame({ civs: [cfg.civ, foe], heroes: [cfg.hero, foeHero], picks: [cfg.picks, [0, 1, 2, 3, 4, 5].map(rp)], seed: Math.floor(Math.random() * 1e9) });
+  const rival = net?.foe, all = Object.keys(CIVS).filter(k => heroFor(k)), foe = rival ? rival.civ : all[Math.floor(Math.random() * all.length)], foeHeroes = heroesOf(foe), foeHero = rival ? rival.hero : cfg.hero && foeHeroes[Math.floor(Math.random() * foeHeroes.length)], rp = () => botPick(foe, Math.random());
+  g = createGame({ civs: [cfg.civ, foe], heroes: [cfg.hero, foeHero], picks: [cfg.picks, rival ? rival.picks : [0, 1, 2, 3, 4, 5].map(rp)], seed: Math.floor(Math.random() * 1e9) });
   $('game').style.setProperty('--you', KINGDOM[cfg.civ]); for (const k of ['aztec', 'ming']) $('game').classList.toggle(k, cfg.civ === k); $('game').classList.toggle('yellow', cfg.civ === 'ming' || foe === 'ming'); PICK = cfg.civ === 'ming' || foe === 'ming' ? '#7df0ff' : '#ffd75e'; $('game').classList.toggle('nohero', !cfg.hero); barKey = '';
-  bot = createBot(1, cfg.bot, Math.floor(Math.random() * 1e9));
+  bot = rival ? null : createBot(1, cfg.bot, Math.floor(Math.random() * 1e9)); if (rival) speed = 1; $('game').classList.toggle('online', !!rival); $('again').disabled = false; $('again').textContent = rival ? 'Rematch' : 'Play again'; titled(document.querySelector('#pause h1'), rival ? 'The battle goes on' : 'Paused');
   sel = [0]; forts = []; turns = []; booms = []; paused = false; acc = 0; fx = []; pings = []; shownOver = false; aiming = false; editing = null; alarm = 0; litter = []; glide.x = glide.y = 0; told = towerNews = warned = false; cam = { x: F.w / 2, y: F.h - 420 };
   hints = [[0, 'Tap to attack. Double-tap to move without fighting.'], [7, 'Swipe across squads to pick several.'], [14, 'Hold a squad to swap its troop type for the next respawn.'], [21, 'The card is your hero. It turns face up when the ability is ready.'], [28, `The left site is easiest for you to defend. The right is the enemy's.`], [36, 'Hurt squads recover at your base and your sites when they are out of combat.'], [44, `Archers and spearmen can cut through the woods. ${unitName(cfg.civ, 'knight')} can't.`]].filter(h => cfg.hero || h[0] !== 21);
   if (cfg.hero) { const id = g.teams[0].hero.id; $('hero').className = 'wait'; $('hero').innerHTML = `<span class="card"><span class="fc up" style="background-image:url(units/hero-${id}.webp)"><b></b></span><span class="fc bk" style="background-image:url(units/back-${cfg.civ}.webp)"><b></b></span></span>`; $('hero').style.setProperty('--hc', HERO_COL[id]); }
@@ -1414,8 +1417,8 @@ function start() {
 let opening = 0, counting = 0;
 function incipit() {
   start(); const f = g.teams[1].civ; paused = true; tuneFor(); loadPicks();
-  $('iText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere begins the battle</span> between the ${CIVS[cfg.civ].name}, led by ${esc(me.name)}${cfg.hero ? ' with ' + HEROES[cfg.hero].name : ''}, and the ${CIVS[f].name}.`;
-  plumb($('iText')); const sides = [{ civ: cfg.civ, name: me.name, coat: me.coat }, { civ: f, name: 'AI opponent', coat: randomCoat() }]; // who leads each side. A player match will put the other player's name and coat of arms here
+  $('iText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere begins the battle</span> between the ${CIVS[cfg.civ].name}, led by ${esc(me.name)}${cfg.hero ? ' with ' + HEROES[cfg.hero].name : ''}, and the ${CIVS[f].name}${net?.foe ? `, led by ${esc(net.foe.name)} with ${HEROES[net.foe.hero].name}` : ''}.`;
+  plumb($('iText')); const sides = [{ civ: cfg.civ, name: me.name, coat: me.coat }, { civ: f, name: net?.foe ? net.foe.name : 'AI opponent', coat: net?.foe ? net.foe.coat : randomCoat() }]; // who leads each side
   $('iFlags').innerHTML = sides.map(p => `<div>${coat(p.coat)}<b>${esc(p.name || 'Commander')}</b><img src="${FLAGS[p.civ]}" alt=""></div>`).join('<span>against</span>'); $('incipit').classList.remove('burn'); show('incipit');
   clearTimeout(opening); $('count').hidden = true; opening = setTimeout(enterBattle, 3000);
 }
@@ -1430,14 +1433,15 @@ function countdown(n) {
   play('count1', { rate: COUNT_RATE[3 - n] });
   c.hidden = false; c.innerHTML = `<b class="${n === 2 ? 'red' : ''}"><i>${n}</i></b>`; plumb(c); counting = setTimeout(() => countdown(n - 1), 1000);
 }
-$('start').onclick = $('again').onclick = incipit;
+$('start').onclick = () => duelling ? go('duel') : incipit();
+$('again').onclick = () => { if (!net) return incipit(); net.meAgain = true; tell('again', { card: card() }); rematch(); };
 $('change').onclick = () => { g = null; go('setup'); };
 $('menu').onclick = $('quit').onclick = () => { g = null; go('home'); };
-$('clock').onclick = $('pauseBtn').onclick = () => { if (g && !g.over && !paused) { paused = true; show('pause'); } };
+$('clock').onclick = $('pauseBtn').onclick = () => { if (g && !g.over && !paused) { paused = !net; show('pause'); } }; // a friend's battle doesn't stop for a menu
 $('cPause').onclick = () => $('pauseBtn').click();
 $('resume').onclick = () => { paused = false; show(null); };
 $('speed').onclick = () => { speed = speed === 4 ? 1 : speed * 2; $('speed').textContent = `Test speed: ${speed}x`; };
-document.addEventListener('visibilitychange', () => { if (document.hidden && g && !g.over && !paused) $('clock').click(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && g && !g.over && !paused && !net) $('clock').click(); });
 
 // Training. Ten short lessons on the real battlefield, each finished by doing it. Played before anything else the first time, and again from Settings
 let lesson = null;
@@ -1611,7 +1615,7 @@ $('hero').onclick = () => {
   if (spec.ride && g.t >= h.readyAt && !g.teams[0].squads.some(s => s.state === 'alive' && s.type === 'knight')) return say('Save it for when you have knights on the field.');
   if (h.id === 'cuauhtemoc' && g.t >= h.readyAt && !g.teams[0].squads.some(s => s.state === 'alive' && s.type === 'archer')) return say('Save it for when you have atlatl throwers on the field.');
   if (spec.hide && g.t >= h.readyAt && !g.teams[0].squads.some(s => s.state === 'alive' && s.type !== 'knight' && g.t - s.combat > 1)) return say('Your archers and spearmen can\'t hide in the middle of a fight.');
-  if (command(g, 0, { type: 'hero' })) { buzz(50); heroButton(); }
+  if (give({ type: 'hero' })) { buzz(50); heroButton(); }
   else if (g.t >= h.until) say(`${spec.name} is ready in ${Math.ceil(h.readyAt - g.t)}s. ${heroLine(spec)}`);
 };
 function selectAll() { const up = g.teams[0].squads.filter(s => s.state === 'alive').map(s => s.k); if (up.length) sel = up; allPick = sel.join(); bar(); }
@@ -1627,7 +1631,7 @@ function openTypes(k) {
 const closeTypes = () => { editing = null; $('types').hidden = true; };
 function pickType(t) {
   if (!g || editing === null) return; const s = g.teams[0].squads[editing];
-  command(g, 0, { type: 'next', squad: editing, unit: t });
+  give({ type: 'next', squad: editing, unit: t });
   say(s.state === 'alive' && s.type === t ? `Squad ${editing + 1} stays as ${unitName(cfg.civ, t).toLowerCase()}.` : `Squad ${editing + 1} respawns as ${unitName(cfg.civ, t).toLowerCase()}.`); closeTypes(); bar();
 }
 $('typeRow').onclick = e => { const b = e.target.closest('button'); if (b) pickType(b.dataset.t); };
@@ -1666,12 +1670,12 @@ function near(p, team) {
   for (const u of g.soldiers) if (u.team === team && (team === 0 || u.seen)) { const d = dist(u, p); if (d < bd) { bd = d; hit = u; } }
   return hit;
 }
-const orderFor = (live, p, kind) => live.forEach((k, i) => command(g, 0, { type: kind, squad: k, x: p.x + (i - (live.length - 1) / 2) * 90, y: p.y }));
+const orderFor = (live, p, kind) => live.forEach((k, i) => give({ type: kind, squad: k, x: p.x + (i - (live.length - 1) / 2) * 90, y: p.y }));
 // Everyone picked, with the All button or by hand, marches as one army
 let allPick = ''; const together = (picked, live) => live.length > 1 && (picked.join() === allPick || live.length === g.teams[0].squads.filter(s => s.state === 'alive').length);
 function order(p, kind) {
   const live = sel.filter(alive); if (!live.length) return say('That squad is not on the field.');
-  if (together(sel, live)) command(g, 0, { type: 'march', then: kind, squads: live, x: p.x, y: p.y }); else orderFor(live, p, kind);
+  if (together(sel, live)) give({ type: 'march', then: kind, squads: live, x: p.x, y: p.y }); else orderFor(live, p, kind);
   pings.push({ ...p, t: performance.now(), foe: kind === 'advance' });
 }
 // Troops wait a moment for a possible second tap, so a double-tap never starts as an attack
@@ -1680,16 +1684,16 @@ const NO_KEEP = { fog: 'You can only build where you can see.', site: 'Too close
 function placeKeep(p) {
   const H = HEROES[g.teams[0].hero.id]; if (H.guard && !guardPost(g, 0, p)) { buzz(40); return say('Guards can only go to a site you hold or your base.'); } if (H.barrage && !canSee(g, 0, p)) { buzz(40); return say('Your cannons can only aim where you can see.'); }
   const why = H.keep && noKeep(g, 0, p); if (why) { buzz(40); return say(NO_KEEP[why]); }
-  if (command(g, 0, { type: 'hero', x: p.x, y: p.y })) { aiming = false; buzz(50); heroButton(); }
+  if (give({ type: 'hero', x: p.x, y: p.y })) { aiming = false; buzz(50); heroButton(); }
 }
 function clearPending() { if (first) clearTimeout(first.timer); first = null; }
 function attackFrom(f) {
   if (!g || g.over) return; const live = f.sel.filter(alive); if (!live.length) return say('That squad is not on the field.');
   if (together(f.sel, live)) {
     const p = f.foe !== null && seenCenter(g, g.teams[1].squads[f.foe]);
-    if (command(g, 0, { type: 'march', then: p ? 'attack' : 'advance', target: f.foe, squads: live, x: p ? p.x : f.p.x, y: p ? p.y : f.p.y })) return;
+    if (give({ type: 'march', then: p ? 'attack' : 'advance', target: f.foe, squads: live, x: p ? p.x : f.p.x, y: p ? p.y : f.p.y })) return;
   }
-  if (f.foe !== null && live.filter(k => command(g, 0, { type: 'attack', squad: k, target: f.foe })).length) return;
+  if (f.foe !== null && live.filter(k => give({ type: 'attack', squad: k, target: f.foe })).length) return;
   orderFor(live, f.p, 'advance');
 }
 function flush() { const f = first; clearPending(); if (f && !f.picked) attackFrom(f); }
@@ -1709,7 +1713,7 @@ function holdAt(x, y) {
   if (aiming) return placeKeep(toField(x, y));
   const site = siteAt(toField(x, y)); if (!site) return; closeTypes();
   const name = site.id < 0 ? 'your base' : `the ${site.name.toLowerCase()} site`;
-  if (!command(g, 0, { type: 'spawn', zone: site.id })) return say('Capture this site before you respawn here.');
+  if (!give({ type: 'spawn', zone: site.id })) return say('Capture this site before you respawn here.');
   buzz(25); told = false;
   say(spawnPoint(g, 0) === (site.id < 0 ? g.teams[0].base : site) ? `Squads now respawn at ${name}.` : 'This site is contested. Squads respawn at your base until it is clear.');
 }
@@ -2117,22 +2121,205 @@ function status() {
 function finish() {
   shownOver = true; closeTypes(); const { winner: w, reason, t } = g.over;
   $('rTitle').textContent = w === 0 ? 'Victory' : w === 1 ? 'Defeat' : 'Draw'; const min = Math.floor(t / 60), sec = Math.floor(t % 60), long = [min && plural(min, 'minute'), sec && plural(sec, 'second')].filter(Boolean).join(' and ');
-  const how = { base: w ? 'the enemy destroyed our base' : 'we destroyed the enemy base', health: `time ran out with the sites even, and ${w ? 'the enemy base' : 'our base'} had more health left`, zones: `time ran out, and ${w ? 'the enemy' : 'we'} held more sites`, army: `time ran out, and ${w ? 'the enemy' : 'our side'} had the larger army left`, draw: 'time ran out with sites and armies even' }[reason];
-  $('rText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere ends the battle</span> of ${esc(me.name)} and the ${CIVS[cfg.civ].name} against ${g.teams[1].civ === cfg.civ ? 'a rival army of ' : ''}the ${CIVS[g.teams[1].civ].name}. After ${long}, ${how}.`;
-  plumb($('rText')); me.games.push({ t: Date.now(), mode: 'ai', civ: cfg.civ, r: w === 0 ? 1 : w === 1 ? 0 : 0.5, len: Math.round(t), kills: g.teams[0].killed, lost: g.teams[0].lost }); if (me.games.length > 500) me.games.shift(); save();
-  $('rStats').textContent = `We defeated ${plural(g.teams[0].killed, 'soldier')} and lost ${g.teams[0].lost}.`; show('result');
+  const how = { base: w ? 'the enemy destroyed our base' : 'we destroyed the enemy base', health: `time ran out with the sites even, and ${w ? 'the enemy base' : 'our base'} had more health left`, zones: `time ran out, and ${w ? 'the enemy' : 'we'} held more sites`, army: `time ran out, and ${w ? 'the enemy' : 'our side'} had the larger army left`, draw: 'time ran out with sites and armies even', left: `${esc(net?.foe.name || '')} left the field`, gone: w ? 'our line to the battle was lost' : `${esc(net?.foe.name || '')} did not come back` }[reason];
+  $('rText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere ends the battle</span> of ${esc(me.name)} and the ${CIVS[cfg.civ].name} against ${net ? `${esc(net.foe.name)} and ` : ''}${g.teams[1].civ === cfg.civ ? 'a rival army of ' : ''}the ${CIVS[g.teams[1].civ].name}. After ${long}, ${how}.`;
+  plumb($('rText')); me.games.push({ t: Date.now(), mode: net ? 'pvp' : 'ai', civ: cfg.civ, r: w === 0 ? 1 : w === 1 ? 0 : 0.5, len: Math.round(t), kills: g.teams[0].killed, lost: g.teams[0].lost }); if (me.games.length > 500) me.games.shift(); save();
+  $('rStats').textContent = `We defeated ${plural(g.teams[0].killed, 'soldier')} and lost ${g.teams[0].lost}.`; if (net) { net.stage = 'over'; rematchText(); if (net.gone === undefined) net.gone = false; } show('result');
 }
+// ---------------------------------------------------------------- Playing a friend
+// Two phones meet in a room with a five-letter code. The phone that made the room runs the battle with the same rules as an AI match, and eight times a second
+// it sends the other one what that player's side can see, already turned half way round, so both players have their own base at the bottom. Orders come back the other way.
+// Messages pass through Supabase Realtime. Both values are public by design: they only open the message channel, and nothing is stored there
+const ONLINE = { url: '', key: '' };
+const RATE = 125, LAG = 0.2, AWAY = 5000, GIVE_UP = 40000, LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+let net = null, duelling = false, preCode = '', duelSay = '';
+const VERSION = $('homeNote').textContent.match(/\d+/)[0], KINDS = ['archer', 'spear', 'knight'], CIVN = Object.keys(CIVS), STATES = ['locked', 'respawning', 'alive'], ORDERS = ['hold', 'move', 'advance', 'attack', 'retreat', 'march'];
+const fx_ = x => 2000 - x, fy_ = y => 2400 - y, other = t => t === null || t === undefined ? t : 1 - t, zoneOver = z => z === null || z === undefined || z < 0 ? z : 2 - z, r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+const num = (v, a, b) => typeof v === 'number' && Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : NaN, whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+
+// The line to the other phone. It comes back by itself when the signal drops
+function wire(room, on) {
+  const topic = 'realtime:vanward-' + room.toLowerCase(), L = { up: false }; let ws = null, ref = 0, jr = '0', beat = 0, tries = 0, shut = false, again = 0;
+  const raw = (t, event, payload, r = String(++ref)) => { if (ws?.readyState === 1) ws.send(JSON.stringify({ topic: t, event, payload, ref: r, join_ref: t === topic ? jr : null })); };
+  const open = () => {
+    if (shut) return; try { ws = new WebSocket(`${ONLINE.url.replace(/^http/, 'ws').replace(/\/+$/, '')}/realtime/v1/websocket?apikey=${encodeURIComponent(ONLINE.key)}&vsn=1.0.0`); } catch { return on.fail(); }
+    const mine = ws; clearInterval(beat);
+    ws.onopen = () => { jr = String(++ref); raw(topic, 'phx_join', { config: { broadcast: { ack: false, self: false }, presence: { enabled: false, key: '' }, postgres_changes: [], private: false } }, jr); beat = setInterval(() => raw('phoenix', 'heartbeat', {}), 20000); };
+    ws.onmessage = e => {
+      let m; try { m = JSON.parse(e.data); } catch { return; } if (m.topic !== topic) return;
+      if (m.event === 'phx_reply' && m.ref === jr) { if (m.payload?.status === 'ok') { L.up = true; tries = 0; on.up(); } else { console.warn('Online match refused', m.payload?.response); if (++tries > 3) on.fail(); mine.close(); } }
+      else if (m.event === 'broadcast' && m.payload?.event === 'm') on.hear(m.payload.payload);
+      else if (m.event === 'phx_error' || m.event === 'phx_close') mine.close();
+    };
+    ws.onclose = () => { if (ws !== mine) return; clearInterval(beat); L.up = false; if (shut) return; if (++tries > 4) on.fail(); again = setTimeout(open, Math.min(8000, 400 * 2 ** tries)); };
+  };
+  L.send = p => { if (L.up) raw(topic, 'broadcast', { type: 'broadcast', event: 'm', payload: p }); };
+  L.close = () => { shut = true; clearTimeout(again); clearInterval(beat); raw(topic, 'phx_leave', {}); const w = ws; setTimeout(() => w?.close(), 200); };
+  open(); return L;
+}
+
+const card = () => ({ name: me.name, coat: tidyCoat(me.coat), civ: cfg.civ, hero: cfg.hero, picks: [...cfg.picks] });
+function readCard(c) { // never trust what comes in from outside
+  if (!c || !CIVN.includes(c.civ) || !heroFor(c.civ)) return null; const picks = Array.isArray(c.picks) ? c.picks.slice(0, 6) : [];
+  return { name: tidyName(String(c.name ?? '')) || 'Commander', coat: tidyCoat(c.coat), civ: c.civ, hero: heroesOf(c.civ).includes(c.hero) ? c.hero : heroFor(c.civ), picks: [0, 1, 2, 3, 4, 5].map(i => KINDS.includes(picks[i]) ? picks[i] : 'spear') };
+}
+const tell = (k, more = {}) => net?.line.send({ k, from: net.id, ...more });
+function call(role, code) {
+  hangUp(false); duelSay = '';
+  const N = net = { role, code, id: Math.random().toString(36).slice(2, 10), stage: 'wait', foe: null, heard: performance.now(), since: performance.now(), ev: [], out: [], snaps: [], men: new Map(), clock: null, next: 0, hold: false, mute: {}, n: 0 };
+  N.line = wire(code, { up: () => { if (net === N) { N.ok = true; if (role === 'guest' && N.stage === 'wait') { N.since = performance.now(); tell('hello', { v: VERSION, card: card() }); } drawDuel(); } }, hear: m => { if (net === N && m && typeof m === 'object' && m.from !== N.id) hear(m); }, fail: () => { if (net === N && N.stage === 'wait') { hangUp(false); duelSay = "Can't reach the online service. Check your connection and try again."; drawDuel(); } } });
+  N.pulse = setInterval(pulse, 1000); drawDuel();
+}
+function hangUp(bye = true) { const N = net; if (!N) return; if (bye && N.foe) tell('bye'); net = null; clearInterval(N.pulse); N.line.close(); $('game').classList.remove('online'); }
+
+function hear(m) {
+  const N = net, now = performance.now();
+  if (N.role === 'host' && m.k === 'hello') {
+    if (m.v !== VERSION) return tell('old', { to: m.from, v: VERSION }); if (N.foe && N.foeId !== m.from) return tell('full', { to: m.from });
+    const c = readCard(m.card); if (!c) return; const fresh = !N.foe; N.foe = c; N.foeId = m.from; N.heard = now; tell('start', { to: m.from, v: VERSION, card: card() }); if (fresh) begin(); return;
+  }
+  if (N.role === 'guest' && N.stage === 'wait' && m.to === N.id) {
+    if (m.k === 'old') { const newer = +m.v > +VERSION; hangUp(false); duelSay = newer ? 'Your app is older than your friend\'s. Close it fully, open it again, and retry.' : 'Your friend\'s app is older than yours. They need to close it fully and open it again.'; return drawDuel(); }
+    if (m.k === 'full') { hangUp(false); duelSay = 'That match already has two players.'; return drawDuel(); }
+    if (m.k === 'start') { const c = readCard(m.card); if (!c) return; N.foe = c; N.foeId = m.from; N.heard = now; begin(); } return;
+  }
+  if (!N.foe || m.from !== N.foeId) return; N.heard = now; N.away = !!m.away;
+  if (m.k === 'bye') { N.gone = true; if (g && !g.over) end(g, 0, 'left'); rematchText(); }
+  else if (m.k === 'claim') { if (g && !g.over) end(g, 1, 'gone'); }
+  else if (m.k === 'again') { N.foeAgain = true; const c = readCard(m.card); if (c) N.foe = c; rematch(); }
+  else if (m.k === 'start' && N.role === 'guest' && N.stage === 'over' && N.meAgain) { const c = readCard(m.card); if (c) N.foe = c; begin(); }
+  else if (m.k === 'cmd' && N.role === 'host' && N.stage === 'fight' && Array.isArray(m.c) && g && !g.over && !paused) for (const c of m.c.slice(0, 12)) { const o = theirs(c); if (o) try { command(g, 1, o); } catch (e) { console.warn(e); } }
+  else if (m.k === 's' && N.role === 'guest' && N.stage === 'fight' && m.n === N.n) take(m);
+}
+// An order from the other player, checked and turned round
+function theirs(c) {
+  if (!c || typeof c !== 'object') return null; const o = { type: c.type };
+  if (c.x !== undefined) { o.x = num(fx_(c.x), 0, 2000); o.y = num(fy_(c.y), 0, 2400); if (Number.isNaN(o.x) || Number.isNaN(o.y)) return null; }
+  if (c.type === 'hero') return o;
+  if (c.type === 'spawn') return whole(c.zone, -1, 2) ? { type: 'spawn', zone: zoneOver(c.zone) } : null;
+  if (c.type === 'march') { const list = Array.isArray(c.squads) ? [...new Set(c.squads)].filter(k => whole(k, 0, 5) && g.teams[1].squads[k].state === 'alive') : []; if (!list.length || o.x === undefined || !['attack', 'advance', 'move'].includes(c.then)) return null; return { ...o, squads: list, then: c.then, target: whole(c.target, 0, 5) ? c.target : undefined }; }
+  if (!whole(c.squad, 0, 5)) return null; o.squad = c.squad;
+  if (c.type === 'next') return KINDS.includes(c.unit) ? { ...o, unit: c.unit } : null;
+  if (c.type === 'attack') return whole(c.target, 0, 5) ? { ...o, target: c.target } : null;
+  return c.type === 'retreat' || ((c.type === 'move' || c.type === 'advance') && o.x !== undefined) ? o : null;
+}
+// Every order the player gives goes through here. In a friend's room it shows at once and travels to the phone that runs the battle
+function give(c) {
+  if (net?.role !== 'guest' || net.stage !== 'fight') return command(g, 0, c);
+  const until = performance.now() + 700; let ok;
+  if (c.type === 'hero') { ok = command(structuredClone(g), 0, c); if (ok) { const h = g.teams[0].hero; h.readyAt = g.t + HEROES[h.id].cooldown; net.mute.hero = until; } }
+  else { const n = g.events.length; ok = command(g, 0, c); g.events.length = n; g.marches = []; if (ok) { if (c.type === 'spawn') net.mute.spawn = until; for (const k of c.squads || [c.squad]) net.mute[k] = until; } }
+  if (ok) net.out.push(c); return ok;
+}
+
+function begin() {
+  const N = net; N.stage = 'fight'; N.n++; N.snaps = []; N.ev = []; N.out = []; N.men.clear(); N.clock = null; N.hold = false; N.meAgain = N.foeAgain = N.gone = false; N.mute = {}; N.heard = performance.now(); N.sentOver = 0; incipit();
+}
+function pulse() {
+  const N = net, now = performance.now(); if (!N) return;
+  if (N.stage === 'wait') { if (N.role === 'guest' && N.line.up) { if (now - N.since > 9000) { hangUp(false); duelSay = 'Nobody is waiting with that code. Check it with your friend.'; return drawDuel(); } tell('hello', { v: VERSION, card: card() }); } return; }
+  tell('beat', { away: document.hidden });
+  if (N.stage === 'over' && N.role === 'host' && N.last && N.sentOver++ < 5) N.line.send(N.last);
+  if (N.stage !== 'fight' || !g || g.over) return; const quiet = now - N.heard;
+  if (quiet > GIVE_UP || (N.away && now - (N.awayAt ??= now) > GIVE_UP)) { tell('claim'); end(g, 0, 'gone'); } if (!N.away) N.awayAt = undefined;
+}
+// Is the other phone silent? Then the battle stands still until it is back
+function waiting(now) {
+  const N = net; if (!N || N.stage !== 'fight' || !g || g.over || paused) return false; const quiet = now - N.heard;
+  const was = N.hold; N.hold = quiet > AWAY || N.away || (!N.line.up && now - (N.downAt ??= now) > 1500); if (N.line.up) N.downAt = undefined;
+  if (N.hold) say(N.line.up ? `Waiting for ${N.foe.name}. You win in ${Math.max(0, Math.ceil((GIVE_UP - Math.max(quiet, N.away ? now - (N.awayAt ?? now) : 0)) / 1000))} seconds if they don't come back.` : 'Connection lost. Trying to get back in.', 700); else if (was) say(`${N.foe.name} is back.`, 2000);
+  return N.hold;
+}
+
+// ---- host: what the other player may see, from their side
+const ageByte = a => a >= 0 && a < 5 ? Math.round(a * 50) : 255, turnByte = a => Math.round(((a % (2 * Math.PI)) + 2 * Math.PI) / (2 * Math.PI) * 256) & 255;
+function gather(events) {
+  for (const e of events) { if (e.x !== undefined && e.team !== 1 && !canSee(g, 1, e)) continue;
+    const o = { ...e, t: r2(e.t), team: other(e.team) }; if (o.x !== undefined) { o.x = Math.round(fx_(e.x)); o.y = Math.round(fy_(e.y)); } if (o.tx !== undefined) { o.tx = Math.round(fx_(e.tx)); o.ty = Math.round(fy_(e.ty)); } if (o.look !== undefined) o.look = r2(e.look + Math.PI); if (o.zone !== undefined) o.zone = zoneOver(e.zone); net.ev.push(o); }
+}
+function picture_() {
+  const men = g.soldiers.filter(u => !u.dead && (u.team === 1 || u.seen)), d = new DataView(new ArrayBuffer(men.length * 14)); let i = 0;
+  for (const u of men) {
+    const max = statOf(g, u).hp; d.setUint16(i, u.id & 65535); d.setUint8(i + 2, (1 - u.team) | KINDS.indexOf(u.type) << 1 | (u.civ ? CIVN.indexOf(u.civ) + 1 : 0) << 3 | (hid(g, u) ? 64 : 0) | (g.t - (u.mend ?? -9) < 0.3 ? 128 : 0)); d.setUint8(i + 3, u.k);
+    d.setUint16(i + 4, Math.max(0, Math.min(65535, Math.round(fx_(u.x) * 30)))); d.setUint16(i + 6, Math.max(0, Math.min(65535, Math.round(fy_(u.y) * 27)))); d.setUint8(i + 8, Math.max(1, Math.min(255, Math.ceil(u.hp / max * 255))));
+    d.setUint8(i + 9, ageByte(g.t - (u.swing ?? -9))); d.setUint8(i + 10, turnByte((u.face ?? 0) + Math.PI)); d.setUint8(i + 11, ageByte(g.t - (u.healed ?? -9))); d.setUint8(i + 12, Math.max(0, Math.min(255, Math.round(((u.stun ?? -1) - g.t) * 50)))); i += 14;
+  }
+  let bin = ''; for (const b of new Uint8Array(d.buffer)) bin += String.fromCharCode(b);
+  const order = o => o && [ORDERS.indexOf(o.kind), Math.round(fx_(o.x)), Math.round(fy_(o.y)), o.target ?? -1, o.then ?? 0], cd = s => s.block ? r1(s.block.cd ?? 1) : -1;
+  const side = i => { const T = g.teams[i], K = T.keep && (i || canSee(g, 1, T.keep)) ? T.keep : null, G = T.bands[GUARD - 10]; return { b: [Math.round(T.base.hp), r1(T.base.hitAt)], h: T.hero && [r1(T.hero.readyAt), r1(T.hero.until)], k: K && [Math.round(fx_(K.x)), Math.round(fy_(K.y)), Math.round(K.hp), K.max, r1(K.hitAt)], n: [T.killed, T.lost], ...(i ? { p: zoneOver(T.spawnPref), g: G.state === 'alive' && G.site ? [Math.round(fx_(G.site.x)), Math.round(fy_(G.site.y)), G.site.sight] : 0 } : {}) }; };
+  const s = { k: 's', from: net.id, n: net.n, t: Math.round(g.t * 1000) / 1000, u: btoa(bin), z: [2, 1, 0].map(i => { const z = g.zones[i]; return [other(z.owner) ?? -1, other(z.taker) ?? -1, r2(z.progress), +z.contested]; }), T: [side(1), side(0)],
+    q: g.teams[1].squads.map(s => [STATES.indexOf(s.state), KINDS.indexOf(s.type), KINDS.indexOf(s.next), r1(s.timer), r1(s.combat), r1(s.hidden ?? -1), r1(s.hideAt ?? -1), order(s.order) || 0, cd(s)]), f: g.teams[0].squads.map(s => [s.state === 'alive' && men.some(u => !u.team && u.k === s.k) ? 1 : 0, KINDS.indexOf(s.type), cd(s)]), e: net.ev };
+  const shells = g.shells.filter(q => q.team === 1 || canSee(g, 1, { x: q.cx, y: q.cy })).map(q => [other(q.team), q.i, Math.round(fx_(q.x)), Math.round(fy_(q.y)), r2(q.from), r2(q.at), Math.round(fx_(q.cx)), Math.round(fy_(q.cy))]); if (shells.length) s.w = shells;
+  if (g.over) s.o = [other(g.over.winner) ?? -1, g.over.reason, r1(g.over.t)]; net.ev = []; return s;
+}
+function report(now) {
+  const N = net; if (N.out.length && N.role === 'guest') { tell('cmd', { c: N.out.splice(0, 12) }); }
+  if (N.role !== 'host' || N.stage !== 'fight' || (now < N.next && !g.over)) return; N.next = now + (N.hold ? 1000 : RATE); if (!N.line.up && !g.over) { N.ev = N.ev.filter(e => e.e !== 'shot' && e.e !== 'death' && e.e !== 'hit'); return; } const s = picture_(); N.line.send(s); if (g.over) { N.last = s; N.stage = 'over'; }
+}
+
+// ---- guest: follow the battle a fifth of a second behind, so movement stays smooth when messages come unevenly
+function take(m) {
+  const N = net; try {
+    if (typeof m.t !== 'number' || (N.snaps.length && m.t < N.snaps.at(-1).t)) return; const raw = atob(m.u), d = new DataView(Uint8Array.from(raw, c => c.charCodeAt(0)).buffer), men = new Map();
+    for (let i = 0; i + 14 <= d.byteLength; i += 14) { const a = d.getUint8(i + 2); men.set(d.getUint16(i), { team: a & 1, type: KINDS[a >> 1 & 3] || 'spear', civ: CIVN[(a >> 3 & 7) - 1], hid: a & 64, mend: a & 128, k: Math.min(16, d.getUint8(i + 3)), x: d.getUint16(i + 4) / 30, y: d.getUint16(i + 6) / 27, hp: d.getUint8(i + 8) / 255, swing: d.getUint8(i + 9), face: d.getUint8(i + 10) / 256 * 2 * Math.PI, healed: d.getUint8(i + 11), stun: d.getUint8(i + 12) / 50 }); }
+    m.men = men; N.snaps.push(m); if (N.snaps.length > 40) N.snaps.shift(); for (const e of Array.isArray(m.e) ? m.e.slice(0, 400) : []) if (e && typeof e.t === 'number' && whole(e.team, 0, 1)) N.ev.push(e);
+  } catch (e) { console.warn('Bad picture', e); }
+}
+function follow(dt) {
+  const N = net, q = N.snaps; if (!q.length) return; const aim = q.at(-1).t - LAG, off = aim - (N.clock ?? aim); acc = 0;
+  N.clock = N.clock === null || Math.abs(off) > 1.2 ? aim : N.clock + dt * Math.max(0.7, Math.min(1.6, 1 + off * 0.7)); N.clock = Math.min(N.clock, q.at(-1).t); if (q.at(-1).o) N.clock = Math.max(N.clock, Math.min(q.at(-1).t, N.clock + dt));
+  while (q.length > 1 && q[1].t <= N.clock) q.shift(); const a = q[0], b = q[1] || a; g.t = Math.max(0, N.clock); if (N.at !== a) { N.at = a; apply(a); }
+  const gap = b.t - a.t, f = gap > 0 ? Math.max(0, Math.min(1, (N.clock - a.t) / gap)) : 0;
+  for (const u of g.soldiers) { const p = a.men.get(u.id), v = b.men.get(u.id) || p, far = Math.hypot(v.x - p.x, v.y - p.y) > 60; u.x = far ? p.x : p.x + (v.x - p.x) * f; u.y = far ? p.y : p.y + (v.y - p.y) * f; u.vx = gap > 0 && !far ? (v.x - p.x) / gap : 0; u.vy = gap > 0 && !far ? (v.y - p.y) / gap : 0; }
+  g.events.push(...N.ev.filter(e => e.t <= N.clock)); N.ev = N.ev.filter(e => e.t > N.clock);
+}
+function apply(a) {
+  const N = net, now = performance.now(), held = k => (N.mute[k] ?? 0) > now, seen = new Set();
+  g.zones.forEach((z, i) => { const [o, t, p, c] = a.z[i]; z.owner = o < 0 ? null : o; z.taker = t < 0 ? null : t; z.progress = p; z.contested = !!c; });
+  a.T.forEach((s, i) => { const T = g.teams[i]; T.base.hp = s.b[0]; T.base.hitAt = s.b[1]; [T.killed, T.lost] = s.n; if (T.hero && s.h && !(i === 0 && held('hero'))) [T.hero.readyAt, T.hero.until] = s.h;
+    if (!s.k) T.keep = null; else { const [x, y, hp, max, hitAt] = s.k; if (!T.keep || T.keep.x !== x || T.keep.y !== y) T.keep = { x, y, team: i, cd: 1, reach: RULES.keep.reach }; Object.assign(T.keep, { hp, max, hitAt }); }
+    for (const B of T.bands) { B.state = 'gone'; B.order ||= { kind: 'hold', x: 0, y: 0 }; } if (i === 0) { if (!held('spawn')) T.spawnPref = s.p; T.bands[GUARD - 10].site = s.g ? { x: s.g[0], y: s.g[1], sight: s.g[2] } : undefined; } });
+  a.q.forEach((v, k) => { const s = g.teams[0].squads[k], o = v[7]; s.state = STATES[v[0]]; s.type = KINDS[v[1]]; if (!held(k)) { s.next = KINDS[v[2]]; s.order = o ? { kind: ORDERS[o[0]], x: o[1], y: o[2], target: o[3] < 0 ? undefined : o[3], then: o[4] || undefined } : null; } else if (s.state === 'alive') s.order ||= { kind: 'hold', x: o[1], y: o[2] }; s.timer = v[3]; s.combat = v[4]; s.hidden = v[5]; s.hideAt = v[6]; s.block = v[8] < 0 ? null : { cd: v[8] }; });
+  a.f.forEach((v, k) => { const s = g.teams[1].squads[k]; s.state = v[0] ? 'alive' : 'respawning'; s.type = s.next = KINDS[v[1]]; s.timer = 1; s.order ||= { kind: 'hold', x: 1000, y: 170 }; s.block = v[2] < 0 ? null : { cd: v[2] }; });
+  g.soldiers = [...a.men].map(([id, p]) => { let u = N.men.get(id); if (!u || u.type !== p.type || u.team !== p.team) { u = { id, team: p.team, type: p.type, cd: 1, hit: -99 }; N.men.set(id, u); } seen.add(id); u.k = p.k; u.civ = p.civ; u.seen = true; u.hp = p.hp * statOf(g, u).hp; if (p.hp > 0.996) u.hp = statOf(g, u).hp; u.swing = p.swing === 255 ? -9 : a.t - p.swing / 50; u.face = p.face; u.healed = p.healed === 255 ? -9 : a.t - p.healed / 50; u.mend = p.mend ? a.t + 0.1 : -9; u.stun = p.stun ? a.t + p.stun : -1; if (u.k > 9 && g.teams[u.team].bands[u.k - 10]) g.teams[u.team].bands[u.k - 10].state = 'alive'; if (u.team && p.hid) g.teams[1].squads[u.k] && (g.teams[1].squads[u.k].hidden = -1); return u; });
+  for (const id of N.men.keys()) if (!seen.has(id)) N.men.delete(id);
+  g.shells = (a.w || []).map(([team, i, x, y, from, at, cx, cy]) => ({ team, i, x, y, from, at, cx, cy })); layGround(g);
+  if (a.o && !g.over) { g.over = { winner: a.o[0] < 0 ? null : a.o[0], reason: String(a.o[1]), t: a.o[2] }; N.stage = 'over'; }
+}
+
+// ---- the page where two players meet
+function drawDuel() {
+  if ($('duel').hidden && pageName() !== 'duel') return; const B = $('dBody'), N = net;
+  if (!ONLINE.url) { B.innerHTML = '<div class="card"><h2>Almost ready</h2><p>Online matches are being set up. Until then, you can play an AI match.</p></div>'; return; }
+  const army = `<p class="dArmy">You lead the ${CIVS[cfg.civ].name}${cfg.hero ? ` with ${HEROES[cfg.hero].name}` : ''}.</p>`, msg = `<p id="dMsg" aria-live="polite">${esc(duelSay)}</p>`;
+  if (N?.stage === 'wait' && N.role === 'host') B.innerHTML = `${army}<div class="card"><h2>Your match code</h2><p id="dCode">${N.code}</p><p>${N.ok ? 'Waiting for your friend to join. Keep this page open.' : 'Opening the match...'}</p><div class="two" style="margin-top:12px"><button id="dShare">Send invite</button><button id="dStop">Cancel</button></div></div>${msg}`;
+  else if (N?.stage === 'wait') B.innerHTML = `${army}<div class="card"><h2>Joining ${N.code}</h2><p>Looking for your friend's match...</p><button id="dStop" style="margin-top:12px">Cancel</button></div>${msg}`;
+  else B.innerHTML = `${army}<div class="card"><h2>Start a match</h2><p>You get a code to send to your friend.</p><button class="go" id="dHost" style="margin-top:12px;width:100%">Get a code</button></div><div class="card" style="margin-top:12px"><h2>Join a match</h2><p>Type the code your friend sent you.</p><div class="addrow"><input id="dIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Match code" value="${esc(preCode)}"><button id="dJoin">Join</button></div></div>${msg}`;
+}
+const joinNow = () => { const c = $('dIn').value.toUpperCase().replace(/[^A-Z]/g, ''); preCode = ''; if (c.length !== 5) { duelSay = 'A match code has 5 letters.'; preCode = c; return drawDuel(); } call('guest', c); };
+$('dBody').onclick = async e => {
+  const id = e.target.closest('button')?.id;
+  if (id === 'dHost') call('host', [0, 1, 2, 3, 4].map(() => pickOf([...LETTERS])).join(''));
+  else if (id === 'dJoin') joinNow(); else if (id === 'dStop') { hangUp(false); duelSay = ''; drawDuel(); }
+  else if (id === 'dShare' && net) { const t = `Play Vanward against me: ${location.origin}${location.pathname}?duel=${net.code}\nMatch code: ${net.code}`; try { await navigator.share({ text: t }); } catch (x) { if (x?.name !== 'AbortError') try { await navigator.clipboard.writeText(t); duelSay = 'Your invite was copied. Paste it into a message.'; drawDuel(); } catch { duelSay = `Tell your friend the code: ${net.code}`; drawDuel(); } } }
+};
+$('dBody').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'dIn') joinNow(); };
+function rematchText() { if (!net) return; $('again').textContent = net.gone ? `${net.foe.name} left` : net.meAgain ? `Waiting for ${net.foe.name}...` : net.foeAgain ? `${net.foe.name} wants a rematch` : 'Rematch'; $('again').disabled = net.gone || net.meAgain; }
+function rematch() { const N = net; rematchText(); if (N.stage === 'over' && N.meAgain && N.foeAgain && N.role === 'host') { tell('start', { to: N.foeId, v: VERSION, card: card() }); begin(); } }
+document.addEventListener('visibilitychange', () => { if (net?.stage === 'fight') tell('beat', { away: document.hidden }); });
+addEventListener('pagehide', e => { if (!e.persisted && net) hangUp(); });
 let tickAt = 0, frameDt = 0;
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; frameDt = dt; if (!g) return;
   if (!paused && !g.over) {
-    acc += dt * speed; while (acc >= 0.05 && !g.over) { acc -= 0.05; if (bot) botThink(g, bot); step(g, 0.05); }
+    if (waiting(now)) acc = 0; else if (net?.role === 'guest') follow(dt); else { acc += dt * speed; while (acc >= 0.05 && !g.over) { acc -= 0.05; if (bot) botThink(g, bot); step(g, 0.05); } }
+    if (net?.role === 'host') gather(g.events);
     for (const e of g.events) {
       if (e.e === 'capture') {
         const n = zonesOf(g, 0).length, early = g.t < RULES.baseTowerSafeUntil;
         say(e.team ? `The enemy captured the ${g.zones[e.zone].name.toLowerCase()} site.` : n >= 2 && early ? `${n === 3 ? 'All' : 'Two'} sites held. The enemy base tower weakens at ${mmss(RULES.baseTowerSafeUntil)}.` : n === 3 ? 'All sites held. The enemy base tower is down. Attack!' : n === 2 ? 'Two sites held. The enemy base tower is at half strength.' : 'Site captured. Hold your finger on it to respawn there.');
       }
-      else if (e.e === 'hero') { const h = HEROES[g.teams[e.team].hero.id]; const ms = Math.max(3500, h.duration * 1000); if (!e.team) say(h.keep ? 'Your tower is up.' : h.guard ? 'Your guards are here. They will defend this ground.' : h.barrage ? 'Fire!' : `${h.name}! ${heroLine(h)}`, h.keep || h.barrage ? 2500 : h.guard ? 3500 : ms); else if (h.guard ? g.soldiers.some(u => u.team && u.k === GUARD && u.seen) : h.barrage ? g.shells.some(q => q.team && canSee(g, 0, { x: q.cx, y: q.cy })) : h.keep ? canSee(g, 0, g.teams[1].keep) : h.hide || h.reveal || g.soldiers.some(u => u.team && u.seen)) say(`Enemy hero: ${h.name}. ${FOE_HERO[g.teams[e.team].hero.id]}`, ms); }
+      else if (e.e === 'hero') { const h = HEROES[g.teams[e.team].hero.id]; const ms = Math.max(3500, h.duration * 1000); if (!e.team) say(h.keep ? 'Your tower is up.' : h.guard ? 'Your guards are here. They will defend this ground.' : h.barrage ? 'Fire!' : `${h.name}! ${heroLine(h)}`, h.keep || h.barrage ? 2500 : h.guard ? 3500 : ms); else if (h.guard ? g.soldiers.some(u => u.team && u.k === GUARD && u.seen) : h.barrage ? g.shells.some(q => q.team && canSee(g, 0, { x: q.cx, y: q.cy })) : h.keep ? g.teams[1].keep && canSee(g, 0, g.teams[1].keep) : h.hide || h.reveal || g.soldiers.some(u => u.team && u.seen)) say(`Enemy hero: ${h.name}. ${FOE_HERO[g.teams[e.team].hero.id]}`, ms); }
       else if (e.e === 'keepdown') { if (!e.swap) { if (!e.team) say('Your tower was destroyed.'); else if (canSee(g, 0, e)) say('Enemy tower destroyed!'); } if (canSee(g, 0, e)) fell(e); }
       else if (e.e === 'blast') { if (canSee(g, 0, e)) { booms.push(e); boom(e, cannon('ball'), 0.85, 1); } }
       else if (e.e === 'dismiss') { if (!e.team || canSee(g, 0, e)) turns.push(e); }
@@ -2148,7 +2335,7 @@ function frame(now) {
         leave(e);
       }
     }
-    g.events = [];
+    g.events = []; if (net) report(now);
   }
   if (isSudden(g) && !g.over && !warned) { warned = true; play('sudden', { gain: 1.1 }); buzz([80, 60, 160]); say(`Sudden death! The base towers are down. The battle ends at ${mmss(RULES.timeLimit)}.`, 5000); }
   if (lesson && !paused) teach(now, dt); if (!g) return;
@@ -2160,6 +2347,8 @@ for (const h of document.querySelectorAll('.bar h1,#eNew,#pause h1')) if (h.text
   const c = $('cover'), open = () => { if (c.classList.contains('opening')) return; c.classList.add('opening'); setTimeout(() => { c.remove(); }, calm() ? 0 : 1300); }; let x = null;
   c.onclick = open; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') open(); }; c.addEventListener('pointerdown', e => { x = e.clientX; }); c.addEventListener('pointermove', e => { if (x !== null && x - e.clientX > 40) open(); });
 }
+{ const c = (new URLSearchParams(location.search).get('duel') || '').toUpperCase(); if (/^[A-Z]{5}$/.test(c)) { preCode = c; duelling = true; history.replaceState(null, '', location.pathname + (me.name ? '#army' : location.hash)); } } // opened from a friend's invite
+if (!ONLINE.url) document.querySelector('#pvp small').textContent = 'Almost ready';
 route_(); requestAnimationFrame(frame);
 // The loading page: the shield and the bar fill up as the pictures arrive, then the book is there. A very slow connection stops waiting after 40 seconds and loads the rest behind the book
 {
@@ -2178,7 +2367,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 75';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 76';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
