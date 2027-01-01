@@ -201,7 +201,7 @@ dt{color:var(--rub)}
 #board{position:absolute;inset:0;z-index:4;background:#5a2015 url(units/leather.webp) 0 0/320px}#board.gone{opacity:0;transition:opacity .5s}#shade{position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(90deg,#1d0d04,#1d0d0440 60%,#1d0d0400)}
 /* Battle controls bound in the same leather and gold */
 #bar{background:#4a1a10 url(units/leather.webp) 0 0/260px;box-shadow:0 -2px 0 #d9a532,0 -4px 0 #23160f}#bar button{background:#4b3216;border-color:#a9782a;border-radius:5px;box-shadow:0 0 0 1.5px #23160f}#bar button.on{border-color:#ffe07a;box-shadow:0 0 0 1.5px #23160f,0 0 9px 1px #ffd75e}
-#clock{background:url(units/parchment.webp) 0 0/300px;color:var(--ink);border:2px solid #a9782a;box-shadow:0 0 0 1.5px #23160f;font-family:var(--black);font-size:25px;line-height:1}#timebox{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);left:8px;display:flex;gap:7px;z-index:2}#timebox #clock{position:static}#pauseBtn{width:46px;padding:0;background:#1d0d0440;border:2px solid #f3dc9c80;opacity:.75;display:grid;place-items:center}#pauseBtn svg{width:24px;height:24px;stroke:#fff3d6;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 1px 2px #000a)}#pauseBtn:active{opacity:1;background:#1d0d04a0}
+#clock{background:url(units/parchment.webp) 0 0/300px;color:var(--ink);border:2px solid #a9782a;box-shadow:0 0 0 1.5px #23160f;font-family:var(--black);font-size:25px;line-height:1}#timebox{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);left:8px;display:flex;gap:7px;z-index:2}#timebox #clock{position:static}#pauseBtn{width:46px;padding:0;background:#1d0d0440;border:2px solid #f3dc9c80;opacity:.75;display:grid;place-items:center}#pauseBtn svg{width:24px;height:24px;stroke:#fff3d6;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 1px 2px #000a)}#pauseBtn:active{opacity:1;background:#1d0d04a0}@media(max-width:540px){#pauseBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--mini,92px)*1.2 + 21px);right:8px}}
 #count{position:absolute;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,#0008,#0002 60%,#0000)}#count b{display:grid;place-items:center;width:min(46vw,38vh,230px);aspect-ratio:1;background:url(units/init-blue.webp) 0 0/100% 100%;filter:drop-shadow(0 8px 16px #000b);font:700 min(38vw,31vh,190px)/1 var(--black);color:#f6cf5a;text-shadow:3px 0 #23160f,-3px 0 #23160f,0 3px #23160f,0 -3px #23160f,2px 2px #23160f,-2px -2px #23160f,2px -2px #23160f,-2px 2px #23160f;animation:strike 1s ease-out both}#count b.red{background-image:url(units/init-red.webp)}@keyframes strike{0%{transform:scale(1.7);opacity:0}22%{transform:scale(1);opacity:1}78%{transform:scale(1);opacity:1}100%{transform:scale(.86);opacity:0}}
 #mini{border:2.5px solid #d9a532;box-shadow:0 0 0 1.5px #23160f;border-radius:2px}
 </style>
@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 61</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 62</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -1219,7 +1219,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 61'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 62'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1740,6 +1740,23 @@ function paintFog(c, w, h, k, ox, oy, alpha) {
 function ring(c, p, r, prog, col, w = 10) { c.beginPath(); c.arc(p.x, p.y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog); c.strokeStyle = col; c.lineWidth = w; c.stroke(); }
 function towerAt(p, col, s) { cx.fillStyle = '#0003'; cx.fillRect(p.x - s + 6, p.y - s + 6, s * 2, s * 2); cx.fillStyle = '#d8d2c0'; cx.fillRect(p.x - s, p.y - s, s * 2, s * 2); cx.fillStyle = col; cx.fillRect(p.x - s + 6, p.y - s + 6, s * 2 - 12, s * 2 - 12); }
 function flag(c, p, s) { c.fillStyle = '#14190f'; c.fillRect(p.x - s * 0.08, p.y - s * 1.5, s * 0.16, s * 1.5); c.beginPath(); c.moveTo(p.x + s * 0.08, p.y - s * 1.5); c.lineTo(p.x + s * 1.1, p.y - s * 1.15); c.lineTo(p.x + s * 0.08, p.y - s * 0.8); c.closePath(); c.fillStyle = PICK; c.fill(); c.lineWidth = s * 0.08; c.strokeStyle = '#14190f'; c.stroke(); }
+// The health of any building: a little castle wall in its owner's color. It loses color from the right as it takes damage. Each part (1,000 health on a base) cracks when it is empty, and the pale bricks were lost just now.
+// x: middle, y: top of the wall without its teeth. To use it for another building, call it with that building's place, size and health
+const WALL_PAINT = [['#7fb4ff', '#2f7bff', '#1a4fb8'], ['#ff7a66', '#e8352c', '#a31c16']];
+function healthWall(x, y, w, h, team, hp, q, shown, parts, px) {
+  const gap = parts > 1 ? 8 : 0, bw = (w - gap * (parts - 1)) / parts, m = parts > 1 ? 5 : 7, u = bw / (2 * m - 1), t = h * 0.3, row = h / 2, paint = cx.createLinearGradient(0, y - t, 0, y + h); cx.lineJoin = 'round';
+  WALL_PAINT[team].forEach((c, i) => paint.addColorStop([0, 0.45, 1][i], c));
+  for (let i = 0; i < parts; i++) {
+    const a = x - w / 2 + i * (bw + gap), part = v => bw * Math.max(0, Math.min(1, v * parts - i)), full = part(q), wall = new Path2D(); wall.moveTo(a, y + h); wall.lineTo(a, y - t);
+    for (let j = 0; j < m; j++) { const c = a + 2 * j * u; wall.lineTo(c, y - t); wall.lineTo(c + u, y - t); wall.lineTo(c + u, y); if (j < m - 1) wall.lineTo(c + 2 * u, y); }
+    wall.lineTo(a + bw, y + h); wall.closePath(); cx.strokeStyle = '#23160f'; cx.lineWidth = parts > 1 ? 9 : 6; cx.stroke(wall); cx.save(); cx.clip(wall);
+    cx.fillStyle = '#6d675c'; cx.fillRect(a, y - t, bw, h + t); cx.fillStyle = '#fff0c0'; cx.fillRect(a, y - t, part(shown), h + t); cx.fillStyle = paint; cx.fillRect(a, y - t, full, h + t);
+    cx.beginPath(); for (let k = 0; k < 2; k++) { cx.moveTo(a, y + k * row); cx.lineTo(a + bw, y + k * row); for (let c = a + u * (k ? 1.5 : 0.6); c < a + bw; c += u * 2.2) { cx.moveTo(c, y + k * row); cx.lineTo(c, y + (k + 1) * row); } } cx.strokeStyle = '#0000003d'; cx.lineWidth = 1.5; cx.stroke();
+    if (full <= 0) { cx.beginPath(); cx.moveTo(a + bw * 0.55, y - t); for (const [p, v] of [[0.48, 0.15], [0.6, 0.4], [0.44, 0.65], [0.54, 1]]) cx.lineTo(a + bw * p, y + h * v); cx.moveTo(a + bw * 0.6, y + h * 0.4); cx.lineTo(a + bw * 0.75, y + h * 0.62); cx.strokeStyle = '#23160f'; cx.lineWidth = 3; cx.stroke(); }
+    cx.restore(); cx.strokeStyle = '#f3dc9c'; cx.lineWidth = 1.7; cx.stroke(wall);
+  }
+  label(Math.ceil(Math.max(0, hp)).toLocaleString('en-US'), x, y + h / 2 + px * 0.33 / scale, px);
+}
 function label(t, x, y, px = 14, col = '#fff') { cx.font = `800 ${px / scale}px "Alegreya Sans",sans-serif`; cx.textAlign = 'center'; cx.lineWidth = 3.5 / scale; cx.strokeStyle = '#1c2618'; cx.lineJoin = 'round'; cx.strokeText(t, x, y); cx.fillStyle = col; cx.fillText(t, x, y); }
 const BAR_TOP = -30, BAR_LOW = F.h + 28; // base names and health sit over the trees at each end, never over ground where troops fight
 function draw(now) {
@@ -1770,15 +1787,11 @@ function draw(now) {
   for (const z of g.zones) if (!canSee(g, 0, z)) label(z.name, z.x, z.y + RULES.zoneRadius + 34);
   const chosen = g.teams[0].spawnPref; if (chosen !== null && chosen >= 0 && home === g.teams[0].base) label('Respawn blocked', g.zones[chosen].x, g.zones[chosen].y - 112, 14, '#ff9d8f');
   const weak = i => { if (g.drill) return ''; const s = towerStrength(g, i); return s === 0 ? ': tower off' : s < 1 ? ': tower at half' : ''; };
-  label('Enemy base' + weak(1), F.w / 2, BAR_TOP - 9); label('Your base' + weak(0), F.w / 2, BAR_LOW - 9);
-  for (const T of g.teams) { // health bars, always visible. The pale part shows what was just lost
-    const b = T.base, q = b.hp / RULES.baseHealth, w = 190, x = b.x - w / 2, y = T.i ? BAR_TOP : BAR_LOW; b.shown = Math.max(q, (b.shown ?? 1) - frameDt * 0.12);
-    cx.fillStyle = '#14190f'; cx.fillRect(x - 4, y - 4, w + 8, 24); cx.fillStyle = '#4a4438'; cx.fillRect(x, y, w, 16); cx.fillStyle = '#fff0c0'; cx.fillRect(x, y, w * b.shown, 16);
-    cx.fillStyle = COL[T.i]; cx.fillRect(x, y, w * q, 16); cx.fillStyle = '#ffffff30'; cx.fillRect(x, y, w * q, 5); label(Math.ceil(b.hp), b.x, y + 13, 13);
+  label('Enemy base' + weak(1), F.w / 2, BAR_TOP - 19); label('Your base' + weak(0), F.w / 2, BAR_LOW - 19);
+  for (const T of g.teams) { // health, always visible on the bases
+    const b = T.base, q = b.hp / RULES.baseHealth; b.shown = Math.max(q, (b.shown ?? 1) - frameDt * 0.12); healthWall(b.x, T.i ? BAR_TOP : BAR_LOW, 264, 34, T.i, b.hp, q, b.shown, 3, 18);
   }
-  for (const T of g.teams) if (T.keep && (!T.i || canSee(g, 0, T.keep))) { // the health of a tower William built
-    const K = T.keep, q = Math.max(0, K.hp / K.max), w = 76, x = K.x - w / 2, y = K.y - 128; cx.fillStyle = '#14190f'; cx.fillRect(x - 3, y - 3, w + 6, 14); cx.fillStyle = '#4a4438'; cx.fillRect(x, y, w, 8); cx.fillStyle = COL[T.i]; cx.fillRect(x, y, w * q, 8);
-  }
+  for (const T of g.teams) if (T.keep && (!T.i || canSee(g, 0, T.keep))) { const K = T.keep, q = Math.max(0, K.hp / K.max); K.shown = Math.max(q, (K.shown ?? 1) - frameDt * 0.12); healthWall(K.x, K.y - 134, 98, 17, T.i, K.hp, q, K.shown, 1, 12); } // a tower William built
   const guards = g.teams[0].bands[GUARD - 10].state === 'alive' && center(g, g.teams[0].bands[GUARD - 10]); if (guards) label('Guard', guards.x, guards.y - 46, 13);
   const aim = aiming && HEROES[g.teams[0].hero.id];
   if (aim.guard) for (const p of [g.teams[0].base, ...zonesOf(g, 0)]) { cx.beginPath(); cx.arc(p.x, p.y, 132 + 6 * Math.sin(now / 160), 0, 7); cx.fillStyle = '#ffffff1c'; cx.fill(); cx.lineWidth = 6; cx.strokeStyle = '#23160fa0'; cx.stroke(); cx.lineWidth = 3.5; cx.strokeStyle = '#fff'; cx.stroke(); }
@@ -2055,7 +2068,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 61';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 62';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
