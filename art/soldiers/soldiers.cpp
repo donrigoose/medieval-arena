@@ -96,12 +96,16 @@ void helm(V h,V flap){Shell(h+V(-.1,0,.55),V(2.95,2.75,3.1),9,.0,STEEL,STL,STL);
  Bx(h+V(-2.3,0,-1.5),V(2.3,2.3,.2),V(-.25,0,-1),V(1,0,0),.35,STUD,flap);for(F s:{-1.f,1.f})Bx(h+V(-.5,s*2.45,-1.3),V(2.0,1.35,.15),V(-.05,s*.18,-1),V(0,s,0),.3,STUD,flap);}
 void pudao(V butt,V dir,F L,V edge){dir=norm(dir);V e=norm(edge-dir*dot(edge,dir));V n=butt+dir*(L-13.5f);C(butt,n,.68,.68,WOOD,V(.34,.075,.035));C(butt-dir*.8f,butt+dir*.7f,.95,.8,GOLD,GLD);C(n-dir*2.2f,n,.95,1.05,GOLD,GLD);D(n+dir*.3f,dir,1.75,.32,GOLD,GLD,V());C(n-dir*.6f-e*.9f,n-dir*4.2f-e*1.5f,.5,1.0,CLOTH,RED);
  F w[9]={.95,1.12,1.35,1.6,1.8,1.85,1.65,1.1,.25};for(int i=0;i<44;i++){F t=i/43.f;int j=min(7,(int)(t*8));F ww=w[j]+(w[j+1]-w[j])*(t*8-j);V p=n+dir*(1.2f+t*11.8f)+e*(-.1f+ww*.35f-1.9f*t*t);Bx(p,V(.16,ww,.12),dir,cross(dir,e),.1,STEEL,V(.62,.66,.70));}V b=n+dir*7.6f-e*1.6f;C(b,b-e*1.2f+dir*1.5f,.4,.1,STEEL,V(.62,.66,.7));}
-void jinyi(int f){Walk W=walkOf(f);bool ft=f>4;F th=f==6?1.f:f==7?.5f:0;F lean=ft?1.3f+th*1.6f:f?.7f:0;V hip(ft?-.4f+th:0,0,(ft?13.3f:14.6f)+W.bob),chest=hip+V(lean,0,6.6-.12f*lean);F tw=ft?.9f:0;
+void jinyi(int f){Walk W=walkOf(f);bool ft=f>4;F th=f==6?1.f:f==7?.5f:0;F lean=ft?1.3f+th*1.6f:f?.7f:0;V hip(ft?-.4f+th:0,0,(ft?13.3f:14.6f)+W.bob),chest=hip+V(lean,0,6.6-.12f*lean);F tw=f==5?2.2f:f==6?.2f:f==7?-1.8f:0;
  if(ft)legsB(hip,-4.6,4.4+th*1.2,0,0,DRD);else legsB(hip,W.r,W.l,W.rl,W.ll,DRD);skirt(hip,ft?th*.6f:(W.r+W.l)*.5f,YEL,RED);trunk(hip,chest,LAMEL,STL);belt(hip,chest);
  for(F s:{-1.f,1.f}){Bx(hip+V(3.6,s*2.1,-2.2),V(3.0,1.7,.22),V(.22,s*.08,-1),V(1,0,0),.25,LAMEL,STL);E(chest+V(0,s*4.0,1.5),V(2.35,1.6,2.4),LAMEL,STL,V(1,0,0));D(chest+V(0,s*4.9,.2),V(0,s,-.5),1.9,.25,GOLD,GLD,V());}
  D(chest+V(2.75,0,.5),V(1,0,.05),1.35,.25,GOLD,GLD,V());V hd=chest+V(.5+lean*.15f,0,6.2);mface(hd);helm(hd,YEL);
  V rs=chest+V(-tw*.6,-3.8,1.5),ls=chest+V(tw*.6,3.8,1.5);
- if(ft){V d=f==5?norm(V(.80,.22,.56)):f==6?norm(V(.98,.10,-.20)):norm(V(.90,.05,-.44));V hR=chest+(f==5?V(-1.8,-4.6,-3.0):f==6?V(1.6,-4.4,-2.6):V(1.8,-4.2,-2.0));V hL=hR+d*7.4f;sleeve(rs,hR,V(-1,-.8,-.4),YEL,DRD);sleeve(ls,hL,V(-.1,1,-.8),YEL,DRD);pudao(hR-d*9.5f,d,37,V(d.z*.6f,0,-1));}
+ if(ft){ // a wide cut from right to left: wound up behind the shoulder, blade level in front, carried through
+  V d=f==5?norm(V(-.42,-.86,.34)):f==6?norm(V(.94,.16,-.16)):norm(V(.16,.97,-.10)),edge=f==5?V(.9,-.4,-.15):f==6?V(-.15,1,-.25):V(-1,.15,-.2);
+  V rear=chest+(f==5?V(3.4,1.6,-3.4):f==6?V(1.4,-3.4,-3.0):V(3.0,-2.0,-3.0)),front=rear+d*7.2f;
+  if(f==5){sleeve(rs,front,V(-.6,-1,-.5),YEL,DRD);sleeve(ls,rear,V(.3,1,-.8),YEL,DRD);}else{sleeve(rs,rear,V(-1,-.8,-.4),YEL,DRD);sleeve(ls,front,V(f==6?-.1:-.5,1,-.6),YEL,DRD);}
+  pudao(rear-d*9.0f,d,37,edge);}
  else{V hR=chest+V(1.8+W.l*.12f,-5.7,-1.6);sleeve(rs,hR,V(-.4,-1,-1),YEL,DRD);V d=norm(V(.05+W.l*.006f,-.02,1));pudao(V(hR.x-d.x*hR.z,hR.y-d.y*hR.z,1.0+max(0.f,W.bob)),d,38,V(1,-.25,0));V hL=chest+V(1.2-W.l*.4f,5.0,-6.0);sleeve(ls,hL,V(-1,.7,-.3),YEL,DRD);}
  C(hip+V(-1.0,3.6,.4),hip+V(-6.8,4.6,-5.0),.62,.5,LEATH,V(.05,.02,.02));C(hip+V(-.8,3.55,.6),hip+V(1.6,3.2,2.6),.45,.5,GOLD,GLD);} // the sabre at his side
 void bow(V grip,V up,V fw,V nock,bool strung){up=norm(up);fw=norm(fw-up*dot(fw,up));F b=strung?.0f:1.f;V p[5]={grip,grip+up*2.2f+fw*.5f,grip+up*5.4f-fw*(.5f+1.1f*b),grip+up*(7.9f-b*.6f)-fw*(2.0f+1.9f*b),grip+up*(9.5f-b*.9f)-fw*(1.5f+2.1f*b)};for(int m=0;m<2;m++){auto M=[&](V q){V d=q-grip;return m?q-up*(2*dot(d,up)):q;};for(int i=0;i<4;i++)C(M(p[i]),M(p[i+1]),i?.62f-.08f*i:.75f,i<3?.54f-.08f*i:.3f,WOOD,i==0?V(.10,.02,.015):V(.30,.10,.035));V t=M(p[4]);V nk=strung?nock:t-up*dot(t-grip,up)*.0f;if(strung)C(t,nk,.1,.1,BONE,WHT);}if(!strung)return;}
