@@ -1,6 +1,6 @@
 // Made by art/tools/build_sw.py. Do not edit by hand.
 // The whole game is kept on the phone and opens from there at once. A new version downloads in the background, only the files that changed.
-const VERSION = 'Version 68', FILES = {
+const VERSION = 'Version 69', FILES = {
  "battlefield.webp": "eb54ad66d76ce42a0aae",
  "book-192.png": "c0486a13b8f4bd6a3100",
  "book-512.png": "7ff52a6e05f90d9d381e",
@@ -10,7 +10,7 @@ const VERSION = 'Version 68', FILES = {
  "fonts/sans-500.woff2": "11b7c3f477fac7d8bccb",
  "fonts/sans-700.woff2": "c5d2dd2060e0de5ad849",
  "fonts/sans-800.woff2": "33d7b4b14c24dc44e833",
- "index.html": "1e4d66b0747d527d8e52",
+ "index.html": "2775552e53e34b8d2619",
  "manifest.webmanifest": "d0bb0ed69e2376cb9cef",
  "sounds/ball4a.mp3": "f4ba4348bdec1a8f9eb3",
  "sounds/ball4b.mp3": "9c964aeb4618ff57ce5d",
@@ -78,9 +78,9 @@ const VERSION = 'Version 68', FILES = {
  "units/base-scottish1.webp": "d16ff68a935efeb36a63",
  "units/base-scottish2.webp": "176b63d0934264cb1c4d",
  "units/battle.webp": "fc7ee7cfdb2bc1448ccb",
- "units/camp-ground0.webp": "5bf7e88bca8c4147b34b",
- "units/camp-ground1.webp": "e3e2daa58b489490b406",
- "units/camps.webp": "d779e7730e8ca11047b6",
+ "units/camp-ground0.webp": "c64f403bea099222d9f2",
+ "units/camp-ground1.webp": "c85d9e553b104c05cfa9",
+ "units/camps.webp": "d7b42bcb3f3e01d0e116",
  "units/cover-frame.webp": "9824cec6975270117ade",
  "units/cover-medal.webp": "9d4865fc157728bf4a24",
  "units/english-archer.webp": "0cc9b840c155d5395510",

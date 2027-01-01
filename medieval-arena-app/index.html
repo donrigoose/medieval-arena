@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 68</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 69</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -1222,7 +1222,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 68'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 69'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1758,7 +1758,7 @@ function painted(civ, r) {
   })();
 }
 const ringOf = home => home === g.teams[0].base ? 128 : 112;
-function paintRing(home) { const r = ringOf(home), q = painted(g.teams[0].civ, r), h = r + 20; cx.drawImage(q, home.x - h, home.y - h, h * 2, h * 2); }
+function paintRing(home) { const r = ringOf(home), q = painted(g.teams[0].civ, r), h = r + 20; const wall = home === g.teams[0].base && g.teams[0].civ !== 'ming' ? 2346 - home.y + h : h * 2; cx.drawImage(q, 0, 0, q.width, wall / (h * 2) * q.height, home.x - h, home.y - h, h * 2, wall); } // at home the wooden wall hides the far edge
 const myArms = {}; // the player's shield, as a picture for the small map
 function arms() { const k = JSON.stringify(me.coat || PLAIN); return myArms[k] ??= (() => { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(coat(me.coat || PLAIN).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="118" ')); return i; })(); }
 // The health of any building: a little castle wall in its owner's color. It loses color from the right as it takes damage. Each part (1,000 health on a base) cracks when it is empty, and the pale bricks were lost just now.
@@ -1778,8 +1778,21 @@ function healthWall(x, y, w, h, team, hp, q, shown, parts, px) {
   }
   label(Math.ceil(Math.max(0, hp)).toLocaleString('en-US'), x, y + h / 2 + px * 0.33 / scale, px);
 }
+// An arrow in flight: a wooden shaft, a steel head and feathers, rising and falling on its way. Aztec throwers send longer darts with colored feathers
+const ARROW = {}; function arrowPic(k) {
+  return ARROW[k] ??= (() => { const az = k === 'dart', L = az ? 104 : 84, q = document.createElement('canvas'); q.width = (L + 8) / 2; q.height = 13; const c = q.getContext('2d'), m = 13; c.scale(0.5, 0.5); c.lineJoin = 'round'; c.lineCap = 'round';
+    const line = (x0, x1, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0, m); c.lineTo(x1, m); c.stroke(); }; line(6, L - 10, 8, '#1d1108'); line(6, L - 10, 4.6, '#8a5a2c'); c.fillStyle = '#c99a5b'; c.fillRect(8, m - 1.8, L - 24, 1.5);
+    for (const d of [-1, 1]) { c.beginPath(); c.moveTo(4, m + d * 10); c.lineTo(20, m + d * 10); c.lineTo(28, m + d * 2); c.lineTo(10, m + d * 2); c.closePath(); c.fillStyle = az ? (d > 0 ? '#c5302a' : '#2f8f4a') : '#f4efe2'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#1d1108'; c.stroke(); }
+    c.beginPath(); c.moveTo(L + 5, m); c.lineTo(L - 15, m - 8); c.lineTo(L - 10, m); c.lineTo(L - 15, m + 8); c.closePath(); c.fillStyle = az ? '#2a3036' : '#d5dce2'; c.fill(); c.lineWidth = 2.4; c.strokeStyle = '#1d1108'; c.stroke(); return q; })();
+}
+function loose(e) { const d = Math.hypot(e.tx - e.x, e.ty - e.y), az = g.teams[e.team].civ === 'aztec' && !e.tower; return { ...e, t: e.t + (e.tower ? 0 : Math.random() * 0.22), x: e.x + (Math.random() - 0.5) * 6, y: e.y - (e.tower ? 0 : 15), tx: e.tx + (Math.random() - 0.5) * 30, ty: e.ty - 9 + (Math.random() - 0.5) * 20, fly: Math.max(0.16, Math.min(0.5, d / 560)), high: Math.min(30, d * 0.13) * (0.85 + Math.random() * 0.3), pic: az ? 'dart' : 'arrow', size: e.tower ? 34 : az ? 33 : 28 }; }
+function arrow(f, q) {
+  const dx = f.tx - f.x, dy = f.ty - f.y, x = f.x + dx * q, y = f.y + dy * q, up = Math.sin(q * Math.PI) * f.high, p = arrowPic(f.pic), w = f.size, h = w * p.height / p.width, turn = Math.atan2(dy - Math.cos(q * Math.PI) * Math.PI * f.high, dx), at = (X, Y, t) => { cx.save(); cx.translate(X, Y); cx.rotate(t); };
+  at(x + 3, y + 12, Math.atan2(dy, dx)); cx.globalAlpha = 0.22; cx.fillStyle = '#0a1206'; cx.fillRect(-w * 0.45, -1.3, w * 0.9, 2.6); cx.restore();
+  at(x, y - up, turn); cx.drawImage(p, -w / 2, -h / 2, w, h); cx.restore();
+}
 function label(t, x, y, px = 14, col = '#fff') { cx.font = `800 ${px / scale}px "Alegreya Sans",sans-serif`; cx.textAlign = 'center'; cx.lineWidth = 3.5 / scale; cx.strokeStyle = '#1c2618'; cx.lineJoin = 'round'; cx.strokeText(t, x, y); cx.fillStyle = col; cx.fillText(t, x, y); }
-const BAR_TOP = -30, BAR_LOW = F.h + 10; // base names and health sit just behind each base's wall, never over ground where troops fight
+const BAR_TOP = -18, BAR_LOW = F.h - 38; // health sits on each base's wall: yours blue, the enemy's red
 function draw(now) {
   const k = scale * dpr, home = spawnPoint(g, 0);
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#1f2a18'; cx.fillRect(0, 0, cv.width, cv.height);
@@ -1796,17 +1809,17 @@ function draw(now) {
   paintRing(home); drawTroops(paused ? 0 : Math.min(0.05, frameDt) * speed, paused || g.over ? 0 : acc);
   // Tree tops partly cover troops walking through a shortcut
   if (mapReady) { cx.globalAlpha = 0.5; for (const o of TERRAIN) if (o.kind === 'woods') drawMap(o.x0 - 6, o.y0 - 10, o.x1 + 6, o.y1 + 10); cx.globalAlpha = 1; }
-  fx = fx.filter(f => g.t - f.t < (f.e === 'death' ? 0.8 : 0.18));
+  fx = fx.filter(f => g.t - f.t < (f.e === 'death' ? 0.8 : f.fly ?? 0.18));
   for (const f of fx) { const a = g.t - f.t;
-    if (f.e !== 'death') { const q = a / 0.18, d = Math.hypot(f.tx - f.x, f.ty - f.y) || 1, l = f.tower ? 22 : 13, x = f.x + (f.tx - f.x) * q, y = f.y + (f.ty - f.y) * q; cx.strokeStyle = '#fffbe6'; cx.lineWidth = f.tower ? 4 : 2; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - (f.tx - f.x) / d * l, y - (f.ty - f.y) / d * l); cx.stroke(); } }
+    if (f.e !== 'death' && a >= 0) arrow(f, a / f.fly); }
   const fk = fog.width / vw; paintFog(fc, fog.width, fog.height, fk, fog.width / 2 - cam.x * fk, fog.height / 2 - cam.y * fk, 0.62);
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(fog, 0, 0, cv.width, cv.height); world();
   for (const f of forts) if (f.rise > 0 && !f.K && !canSee(g, 0, f.at)) drawFlag(f); // who owns what is never hidden
   for (const s of g.teams[0].squads) { const c = s.state === 'alive' && center(g, s); if (c) label(s.k + 1, c.x, c.y - (s.type === 'knight' ? 50 : 46), 17, sel.includes(s.k) ? PICK : '#fff'); }
   for (const z of g.zones) if (!canSee(g, 0, z)) label(z.name, z.x, z.y + RULES.zoneRadius + (z === home ? 62 : 34));
   const chosen = g.teams[0].spawnPref; if (chosen !== null && chosen >= 0 && home === g.teams[0].base) label('Respawn blocked', g.zones[chosen].x, g.zones[chosen].y - 112, 14, '#ff9d8f');
-  const weak = i => { if (g.drill) return ''; const s = towerStrength(g, i); return s === 0 ? ': tower off' : s < 1 ? ': tower at half' : ''; };
-  label('Enemy base' + weak(1), F.w / 2, BAR_TOP - 19); label('Your base' + weak(0), F.w / 2, BAR_LOW - 19);
+  const weak = i => { if (g.drill) return ''; const s = towerStrength(g, i); return s === 0 ? 'Tower off' : s < 1 ? 'Tower at half' : ''; }; // only said when it changes the fight
+  if (weak(1)) label(weak(1), F.w / 2, BAR_TOP - 19); if (weak(0)) label(weak(0), F.w / 2, BAR_LOW + 62);
   for (const T of g.teams) { // health, always visible on the bases
     const b = T.base, q = b.hp / RULES.baseHealth; b.shown = Math.max(q, (b.shown ?? 1) - frameDt * 0.12); healthWall(b.x, T.i ? BAR_TOP : BAR_LOW, 264, 34, T.i, b.hp, q, b.shown, 3, 18);
   }
@@ -1882,7 +1895,7 @@ Object.assign(FORT, Object.fromEntries(Object.entries({
   english: { top: 44, foot: 47, men: [[-15, 13], [15, 13]], flag: [0, -61] },
   scottish: { top: 40, foot: 47, men: [[-15, 21], [15, 21]], flag: [39, -26] },
   aztec: { top: 44, foot: 47, men: [[-13, 17], [13, 17]], flag: [0, -46] },
-  ming: { top: 40, foot: 47, men: [[-14, 34], [14, 34]], flag: [0, -60], big: 1.75 }, // part of the Great Wall
+  ming: { top: 40, foot: 47, men: [[-63, 21], [63, 21]], flag: [0, -50], big: 1.75 }, // part of the Great Wall
 }).map(([k, v]) => { const big = v.big || LAND; return [k, { big, top: v.top * big, foot: v.foot * LAND, men: v.men.map(m => m.map(q => q * big)), flag: v.flag.map(q => q * big) }]; })));
 // A base breaks a step further with every 1,000 health it loses: 0 whole, 1 battered, 2 in ruins. Its archers show the tower: two at full strength, one at half, none when it is off
 const wreck = T => Math.max(0, Math.min(2, Math.floor((RULES.baseHealth - T.base.hp) / 1000)));
@@ -1890,7 +1903,7 @@ let forts = [], turns = [], booms = [];
 // Scenery (units/props.webp, made by art/props.cpp). The rules know only the pieces in WORKS and the camp wall. [x, y, w, h, left, top], 3 pixels to a unit
 const PROP = {"tent-french":[0,0,263,185,-102,-110],"tent-english":[265,0,263,185,-102,-110],"tent-scottish":[530,0,263,185,-102,-110],"tent-ming":[0,187,245,170,-102,-95],"palisade2":[247,187,346,162,-138,-90],"tent-aztec":[595,187,225,160,-98,-100],"palisade":[0,359,345,144,-138,-95],"catapult":[347,359,210,143,-111,-87],"torch":[559,359,141,141,-30,-90],"tent":[702,359,170,135,-85,-74],"cart":[0,505,203,123,-63,-71],"volley":[205,505,171,116,-77,-57],"stakes":[378,505,261,115,-113,-68],"volley2":[641,505,162,108,-75,-65],"brazier":[805,505,101,86,-35,-52],"barrel":[0,630,127,84,-30,-43],"sword":[129,630,66,72,-24,-38],"fire":[197,630,96,71,-45,-36],"shield-aztec":[295,630,86,68,-39,-28],"arrowC":[383,630,64,64,-19,-50],"stones":[449,630,99,64,-42,-33],"shield-ming":[550,630,79,60,-36,-29],"shield-french":[631,630,78,59,-36,-29],"shield-english":[711,630,78,59,-36,-29],"shield-scottish":[791,630,78,59,-36,-29],"arrowA":[871,630,45,51,-25,-25],"arrowB":[918,630,82,51,-18,-30],"arrowD":[0,716,49,51,-19,-14],"helmet":[51,716,61,47,-27,-23]};
 // Camp pieces (units/camps.webp, made by art/camps/run.py), laid out like PROP
-const CAMPROP = {"palisade-side":[0,0,165,273,-42,-154],"gate":[167,0,537,234,-234,-145],"post":[706,0,206,229,-45,-142],"hall-aztec":[914,0,366,201,-123,-102],"hall-ming":[0,275,378,199,-137,-113],"hall-french":[380,275,375,194,-161,-115],"hall-english":[757,275,350,184,-150,-109],"pikes":[1109,275,277,181,-95,-116],"banners-ming":[0,476,328,167,-101,-109],"hall-scottish":[330,476,308,160,-135,-92],"banners-aztec":[640,476,273,154,-93,-104],"banners-french":[915,476,226,152,-59,-99],"banners-english":[1143,476,226,152,-59,-99],"banners-scottish":[1371,476,226,152,-59,-99],"lances":[0,645,254,145,-87,-102],"forge":[256,645,203,144,-72,-87],"wagon":[461,645,223,142,-83,-84],"halberds":[686,645,249,140,-84,-98],"ridge-english":[937,645,150,139,-75,-77],"bows":[1089,645,227,139,-81,-84],"ridge-french":[1318,645,154,138,-77,-76],"drums-ming":[0,792,191,131,-60,-81],"ridge-scottish":[193,792,154,124,-77,-68],"awning-aztec":[349,792,189,121,-71,-75],"horses":[540,792,228,120,-101,-61],"granary":[770,792,206,120,-75,-71],"chargers":[978,792,228,118,-101,-60],"butts":[1208,792,212,114,-89,-59],"cattle":[0,925,199,112,-79,-67],"guns-ming":[201,925,212,111,-92,-56],"steeds":[415,925,186,99,-81,-53],"ponies":[603,925,187,96,-81,-49],"clubs":[792,925,201,95,-81,-54],"bothy":[995,925,210,94,-89,-49],"stores":[1207,925,177,94,-80,-57],"cookpot":[1386,925,166,92,-81,-55],"woodpile":[0,1039,160,91,-62,-54],"drums-aztec":[162,1039,155,90,-61,-55]};
+const CAMPROP = {"palisade-side":[0,0,165,273,-42,-154],"hall-english":[167,0,272,251,-108,-150],"hall-french":[441,0,330,244,-127,-142],"gate":[773,0,537,234,-234,-145],"post":[1312,0,206,229,-45,-142],"hall-aztec":[0,275,366,201,-123,-102],"hall-ming":[368,275,378,199,-137,-113],"hall-scottish":[748,275,292,192,-118,-118],"pikes":[1042,275,277,181,-95,-116],"banners-ming":[0,478,328,167,-101,-109],"banners-aztec":[330,478,273,154,-93,-104],"banners-french":[605,478,226,152,-59,-99],"banners-english":[833,478,226,152,-59,-99],"banners-scottish":[1061,478,226,152,-59,-99],"lances":[1289,478,254,145,-87,-102],"forge":[0,647,203,144,-72,-87],"wagon":[205,647,223,142,-83,-84],"halberds":[430,647,249,140,-84,-98],"ridge-english":[681,647,150,139,-75,-77],"bows":[833,647,227,139,-81,-84],"ridge-french":[1062,647,154,138,-77,-76],"drums-ming":[1218,647,191,131,-60,-81],"ridge-scottish":[1411,647,154,124,-77,-68],"awning-aztec":[0,793,189,121,-71,-75],"horses":[191,793,228,120,-101,-61],"granary":[421,793,206,120,-75,-71],"chargers":[629,793,228,118,-101,-60],"butts":[859,793,212,114,-89,-59],"cattle":[1073,793,199,112,-79,-67],"guns-ming":[1274,793,212,111,-92,-56],"steeds":[0,916,186,99,-81,-53],"ponies":[188,916,187,96,-81,-49],"clubs":[377,916,201,95,-81,-54],"bothy":[580,916,210,94,-89,-49],"stores":[792,916,177,94,-80,-57],"cookpot":[971,916,166,92,-81,-55],"woodpile":[1139,916,160,91,-62,-54],"drums-aztec":[1301,916,155,90,-61,-55]};
 function prop(name, x, y, s = 1) { const q = PROP[name] || CAMPROP[name], im = PROP[name] ? art.props : art.camps, k = s / 3; if (im.naturalWidth) cx.drawImage(im, q[0], q[1], q[2], q[3], x + q[4] * k, y + q[5] * k, q[2] * k, q[3] * k); }
 const onScreen = (p, m = 90) => Math.abs(p.x - cam.x) < vw / 2 + m && Math.abs(p.y - cam.y) < vh / 2 + m;
 // The camp behind blue's base; red has the same one turned half way round. A name that ends in a dash takes the kingdom's own piece
@@ -1903,7 +1916,7 @@ const CAMPS = {
   // France: the king's pavilion, round noble tents, lances, war horses, and a smith for the armor
   french: [['hall-french', 772, 2476, 1.55], ['tent-french', 585, 2468, 1.5], ['horses', 470, 2430, 1.5], ['ridge-french', 505, 2486, 1.45], ['ridge-french', 430, 2496, 1.45], ['lances', 590, 2412, 1.35], ['cookpot', 912, 2478, 1.4, 4], ['banners-french', 1000, 2508, 1.5], ['stores', 1085, 2474, 1.35], ['ridge-french', 655, 2514, 1.45], ['tent-french', 880, 2534, 1.5], ['tent-french', 1215, 2472, 1.5], ['ridge-french', 1300, 2482, 1.45], ['forge', 1430, 2428, 1.45], ['wagon', 1540, 2436, 1.45], ['lances', 1250, 2412, 1.35], ['tent-french', 1400, 2500, 1.5], ['fire', 1490, 2476, 1.35, 9], ['ridge-french', 1565, 2500, 1.45], ['ridge-french', 1145, 2526, 1.45]],
   // England: rows of archers' tents, straw targets for practice, barrels of arrows, and supply wagons drawn up at the side
-  english: [['hall-english', 1230, 2476, 1.55], ['butts', 465, 2432, 1.5], ['bows', 590, 2414, 1.35], ['ridge-english', 430, 2494, 1.45], ['ridge-english', 510, 2480, 1.45], ['ridge-english', 590, 2492, 1.45], ['ridge-english', 670, 2476, 1.45], ['ridge-english', 750, 2490, 1.45], ['ridge-english', 830, 2474, 1.45], ['cookpot', 920, 2480, 1.4, 4], ['banners-english', 1000, 2508, 1.5], ['woodpile', 1085, 2474, 1.35], ['bows', 1420, 2414, 1.35], ['fire', 1345, 2468, 1.35, 9], ['ridge-english', 1420, 2490, 1.45], ['wagon', 1535, 2434, 1.45], ['wagon', 1550, 2490, 1.45], ['ridge-english', 1130, 2520, 1.45]],
+  english: [['hall-english', 1230, 2466, 1.45], ['butts', 465, 2432, 1.5], ['bows', 590, 2414, 1.35], ['ridge-english', 430, 2494, 1.45], ['ridge-english', 510, 2480, 1.45], ['ridge-english', 590, 2492, 1.45], ['ridge-english', 670, 2476, 1.45], ['ridge-english', 750, 2490, 1.45], ['ridge-english', 830, 2474, 1.45], ['cookpot', 920, 2480, 1.4, 4], ['banners-english', 1000, 2508, 1.5], ['woodpile', 1085, 2474, 1.35], ['bows', 1420, 2414, 1.35], ['fire', 1345, 2468, 1.35, 9], ['ridge-english', 1420, 2490, 1.45], ['wagon', 1535, 2434, 1.45], ['wagon', 1550, 2490, 1.45], ['ridge-english', 1130, 2520, 1.45]],
   // Scotland: turf shelters with heather roofs, hide tents, stacked pikes, hill ponies, and cattle driven along for food
   scottish: [['hall-scottish', 785, 2470, 1.6], ['cattle', 470, 2436, 1.5], ['bothy', 480, 2494, 1.5], ['bothy', 620, 2464, 1.5], ['ridge-scottish', 560, 2508, 1.4], ['pikes', 565, 2418, 1.35], ['cookpot', 690, 2500, 1.4, 4], ['fire', 920, 2474, 1.35, 9], ['banners-scottish', 1000, 2508, 1.5], ['woodpile', 1085, 2474, 1.35], ['ridge-scottish', 880, 2524, 1.4], ['bothy', 1215, 2462, 1.5], ['pikes', 1435, 2418, 1.35], ['ridge-scottish', 1310, 2480, 1.4], ['bothy', 1420, 2486, 1.5], ['ponies', 1535, 2436, 1.5], ['ridge-scottish', 1550, 2498, 1.4], ['ridge-scottish', 1140, 2510, 1.4]],
   // Aztecs: the commander's house, thatched huts, feather standards, clay maize stores, war drums, and obsidian clubs
@@ -1925,7 +1938,7 @@ function leave(e) {
   if (e.e === 'death') { const az = g.teams[e.team].civ === 'aztec'; if (Math.random() < 0.6) litter.push({ n: az ? (e.type !== 'archer' && Math.random() < 0.7 ? 'shield-aztec' : 'arrowB') : e.type === 'archer' ? (Math.random() < 0.5 ? 'helmet' : 'arrowB') : Math.random() < 0.6 ? 'shield-' + g.teams[e.team].civ : Math.random() < 0.6 ? 'sword' : 'helmet', x: e.x + Math.random() * 16 - 8, y: e.y + Math.random() * 12 - 6, t: g.t + 0.35 }); }
   else if (Math.random() < 0.3) {
     const x = e.tx + (Math.random() - 0.5) * 56, y = e.ty + (Math.random() - 0.5) * 44, dx = e.x - x, dy = e.y - y; if (forts.some(f => f.rise > 0 && Math.hypot(f.at.x - x, f.at.y - y) < 54)) return;
-    litter.push({ n: Math.abs(dx) > Math.abs(dy) ? dx < 0 ? 'arrowA' : 'arrowB' : dy < 0 ? 'arrowC' : 'arrowD', x, y, t: g.t + 0.18 });
+    litter.push({ n: Math.abs(dx) > Math.abs(dy) ? dx < 0 ? 'arrowA' : 'arrowB' : dy < 0 ? 'arrowC' : 'arrowD', x, y, t: g.t + Math.max(0.16, Math.min(0.5, Math.hypot(dx, dy) / 560)) }); // it sticks in the ground once it has flown there
   }
   if (litter.length > 220) litter.shift();
 }
@@ -2070,8 +2083,8 @@ function frame(now) {
       if (e.e === 'death' && canSee(g, 0, e)) fell(e);
       if ((e.e === 'shot' || e.e === 'death') && canSee(g, 0, e)) {
         const f = e.tower && forts.find(q => q.at.x === e.x && q.at.y === e.y);
-        if (f && f.kind !== undefined) { const S = FORT[f.kind], n = Math.max(1, Math.min(S.men.length, f.men)), [mx, my] = S.men[f.turn = ((f.turn ?? -1) + 1) % n]; f.shot = g.t; f.look = Math.atan2(e.ty - e.y, e.tx - e.x); fx.push({ ...e, x: e.x + mx, y: e.y - S.top + my - 14 }); } // arrows leave from the archers on top
-        else fx.push(e);
+        if (f && f.kind !== undefined) { const S = FORT[f.kind], n = Math.max(1, Math.min(S.men.length, f.men)), [mx, my] = S.men[f.turn = ((f.turn ?? -1) + 1) % n]; f.shot = g.t; f.look = Math.atan2(e.ty - e.y, e.tx - e.x); fx.push(loose({ ...e, x: e.x + mx, y: e.y - S.top + my - 14 })); } // arrows leave from the archers on top
+        else fx.push(e.e === 'shot' ? loose(e) : e);
         leave(e);
       }
     }
@@ -2105,7 +2118,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 68';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 69';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
