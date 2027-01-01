@@ -54,6 +54,8 @@ def shelf(t):
     g=cv2.remap(C.astype(f32),px(gx),py(gy),cv2.INTER_LINEAR);g=g*(1-wn)+np.array([150,131,98],f32)*wn;al=r[...,3:4];out=np.clip(g*r[...,6:7]*(1-al)+r[...,:3]*al,0,255);out=cv2.resize(out,(W_//2,H_//2),interpolation=cv2.INTER_AREA)
     a,b=int(round(px(X0))),int(round(py(y0+30)));hh,ww=out.shape[:2];yy,xx=np.mgrid[0:hh,0:ww];k=np.clip(np.minimum.reduce([yy,hh-1-yy,xx+(0 if t else 999),ww-1-xx+(999 if t else 0)])/36,0,1)[...,None];C[b:b+hh,a:a+ww]=C[b:b+hh,a:a+ww]*(1-k)+out*k
 for t in(0,1):shelf(t)
+# ---- more land past both camps, for phones with a camera in the screen and for the strip behind the squad buttons
+PAD=180;C=np.pad(C,((int(PAD*q),int(PAD*q)),(0,0),(0,0)),mode='reflect');TOP-=PAD;BOT+=PAD;HC=C.shape[0]
 # ---- trees
 KIND=[('oak1',1,0,96,62,0),('oak2',2,0,104,58,.35),('oak3',3,0,90,64,-.2),('oak4',4,0,110,60,.15),('oak5',5,0,80,52,.45),('oak6',6,0,98,66,-.35),('oak7',7,0,92,54,.1),('oak8',21,0,100,60,-.1),('spruce1',8,1,118,45,0),('spruce2',9,1,98,39,.3),('spruce3',31,1,84,36,.1),('bush1',11,2,18,27,.2),('bush2',12,2,14,23,-.2),('bush3',13,2,22,32,.4)]
 T={}
@@ -64,11 +66,17 @@ def inside(x,y): # is this forest floor?
     return x<-8+wav(y,1) or x>2006+wav(y,2) or ((x<322+wav(y,3)*.6 or x>1678+wav(y,4)*.6) and (y<4+wav(x,5) or y>2462+wav(x,6)))
 pts=[]
 for _ in range(60000):
-    x,y=rt.uniform(-150,2150),rt.uniform(TOP-5,BOT+110)
+    x,y=rt.uniform(-150,2150),rt.uniform(-195,2700)
     if inside(x,y) and (not pts or min((x-a)**2+((y-b)*.80)**2 for a,b in pts)>35**2):pts.append((x,y))
 for x,y in pts:
     edge=not all(inside(x+a,y+b) for a,b in((26,0),(-26,0),(0,26),(0,-26)));kind=rt.choice(fir) if rt.random()<(.10+.22*(np.sin(x/170+1)*np.sin(y/210)>.35)) else rt.choice(oaks);L.append((x,y,kind,rt.uniform(.74,.98) if edge else rt.uniform(.88,1.12)))
     if edge and rt.random()<.55:L.append((x+rt.uniform(-20,20),y+rt.uniform(4,16),rt.choice(bush),rt.uniform(.7,1.1)))
+# a wood closes off the view behind each camp
+rb=np.random.default_rng(91);far=[]
+for _ in range(50000):
+    x,y=rb.uniform(-150,2150),rb.uniform(TOP-5,BOT+100);back=y<-132+wav(x,7)*1.4 or y>2648+wav(x,8)*1.4
+    if not(back or (inside(x,y) and not -195<y<2700)):continue
+    if min((x-a)**2+((y-b)*.80)**2 for a,b in pts+far)>35**2:far.append((x,y));L.append((x,y,rb.choice(fir) if rb.random()<.2 else rb.choice(oaks),rb.uniform(.82,1.08)))
 # the wooded climb: these stand in the game itself, so men pass in front of them and behind them
 CLIMB=[(560,1004,'oak5',.74),(604,990,'spruce2',.80),(652,1002,'oak7',.72),(688,1030,'spruce3',.86),(574,1046,'spruce3',.90),(628,1040,'oak3',.68),(664,1066,'oak5',.80),(702,1080,'oak8',.66),(560,1088,'oak7',.74),(606,1090,'spruce1',.68),(646,1112,'oak4',.64),(690,1124,'spruce2',.78),(584,1130,'oak5',.70)]
 BUSH=[(540,1024,'bush2',.8),(720,1052,'bush1',.9),(622,1134,'bush3',.7),(526,1100,'bush1',.8),(716,1136,'bush2',.9),(200,690,'bush1',1),(226,700,'bush2',.8),(440,735,'bush3',.8),(665,870,'bush1',1),(690,890,'bush2',.8),(712,1230,'bush3',.8),(330,850,'bush2',.9),(352,858,'bush1',.7),(500,950,'bush1',.8),(560,1215,'bush2',.8),(655,1400,'bush3',.8),(540,1520,'bush1',.9),(120,890,'bush2',.9)]
@@ -86,12 +94,12 @@ SH=G(SH,1.5)[...,None];FL=G(FL,6)[...,None];C=C*(1-SH*np.array([.50,.46,.44],f32
 for x,y,k,z in sorted(ALL,key=lambda v:v[1]):
     I_,s_,ax,ay=T[k];w,h=patch(k,z,s_);a=I_[...,3:4]/255;im=cv2.resize(np.dstack([I_[...,:3]*a,a]),(w,h),interpolation=cv2.INTER_AREA);r=put(C,im,px(x+ax*z),py(y+ay*z))
     if r:v=im[r[1]];tint=.86+.30*((x*7.3+y*3.1)%1);C[r[0]]=C[r[0]]*(1-v[...,3:4])+v[...,:3]*tint
-Image.fromarray(np.clip(C[int(70*q):int(70*q)+HH],0,255).astype(np.uint8)).save(OUT+'/battlefield.webp',quality=88,method=6)
+Image.fromarray(np.clip(C[int((-E-TOP)*q):int((-E-TOP)*q)+HH],0,255).astype(np.uint8)).save(OUT+'/battlefield.webp',quality=88,method=6)
 # ---- the ground behind the bases, trampled inside the camps
 src=open(HERE+'/../camps/ground.py').read();LANES=eval(src.split('LANES=')[1].split('\n')[0]);SPOTS=eval(src.split('SPOTS=')[1].split('\n')[0]);R=np.random.default_rng(4);exec('def worn'+src.split('def worn')[1].split('\ndef ')[0])
-h=int(300*q)
+h=int((300+PAD)*q)
 for t in(0,1):
-    Y0=-190 if t else 2290;b=int((Y0-TOP)*q);A=C[b:b+h].copy();Yv,Xv=np.mgrid[0:h,0:WW].astype(f32);yv=Yv/q+Y0;xv=Xv/q-E;back=(42-yv) if t else (yv-2358);m=worn(yv,2000-xv if t else xv,back);n=noise(h,WW,26)*.5+noise(h,WW,9)*.35+noise(h,WW,3)*.25
+    Y0=-190-PAD if t else 2290;b=int((Y0-TOP)*q);A=C[b:b+h].copy();Yv,Xv=np.mgrid[0:h,0:WW].astype(f32);yv=Yv/q+Y0;xv=Xv/q-E;back=(42-yv) if t else (yv-2358);m=worn(yv,2000-xv if t else xv,back);n=noise(h,WW,26)*.5+noise(h,WW,9)*.35+noise(h,WW,3)*.25
     m=np.clip(m*1.15+n*.24*np.minimum(1,m*3)-.1,0,1)*np.clip((back+6)/22,0,1)*np.clip((xv-385)/25,0,1)*np.clip((1615-xv)/25,0,1);lum=A.mean(2);m=G(m,2)[...,None];fine=(lum-G(lum,7))[...,None];tone=(G(lum,14)/118)[...,None]
     dirt=np.array([158,131,96],f32)*np.clip(tone,.55,1.12)*(1+.055*noise(h,WW,20)[...,None]+.05*noise(h,WW,2)[...,None])+fine*.55;A=A*(1-m*.86)+dirt*m*.86;st=(noise(h,WW,1.1)>2.2)*(m[...,0]>.5);A[st]=A[st]*.6+np.array([208,184,118])*.4
     al=np.ones((h,WW),f32);f=int(12*q);r=np.linspace(0,1,f)[:,None]
