@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 60</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 61</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -289,7 +289,7 @@ const UNITS = {
   knight: { name: 'Knights', pop: 2, hp: 100, armor: 0.3, speed: 90, range: 22, dmg: 11, cd: 1.1, bonus: { archer: 1.5 }, arrowDefense: 1, r: 10 },
 };
 const CIVS = {
-  french: { name: 'Kingdom of France', note: 'Gendarmes: +5% health, +5% speed', mods: { knight: { hp: 1.05, speed: 1.05 } }, names: { knight: 'Gendarmes' } },
+  french: { name: 'Kingdom of France', note: 'Gendarmes: 6 in a squad, +5% health, +5% speed', mods: { knight: { hp: 1.05, speed: 1.05 } }, more: { knight: 1 }, names: { knight: 'Gendarmes' } },
   english: { name: 'Kingdom of England', note: 'Longbowmen: +5% range, +5% damage', mods: { archer: { range: 1.05, dmg: 1.05 } }, names: { archer: 'Longbowmen' } },
   scottish: { name: 'Kingdom of Scotland', note: 'Schiltrons: +5% health, +5% damage', mods: { spear: { hp: 1.05, dmg: 1.05 } }, names: { spear: 'Schiltrons' } },
   aztec: { name: 'Aztec Empire', note: 'All troops: +10% speed', mods: { archer: { speed: 1.1 }, spear: { speed: 1.1 }, knight: { speed: 1.1 } }, names: { archer: 'Atlatl throwers' } },
@@ -298,7 +298,7 @@ const CIVS = {
 // Heroes are not units. Each is one ability on a cooldown that is counted from the moment it is used.
 const HEROES = {
   charles: { name: 'King Charles VII', civ: 'french', duration: 6, cooldown: 90, damageTaken: 0.5, text: 'All your troops take 50% less damage' },
-  joan: { name: 'Joan of Arc', civ: 'french', duration: 5, cooldown: 90, heal: 100, flow: 25, text: 'All your troops on the field heal 100 health, then 25 more each second' },
+  joan: { name: 'Joan of Arc', civ: 'french', duration: 5, cooldown: 60, heal: 100, flow: 25, text: 'All your troops on the field heal 100 health, then 25 more each second' },
   edward: { name: 'Edward I', civ: 'english', duration: 8, cooldown: 40, archerDamage: 2, kiteSpeed: 1, text: 'Longbowmen do +2 damage and step back at full speed' },
   bruce: { name: 'Robert the Bruce', civ: 'scottish', duration: 0, cooldown: 75, rally: 10, text: 'All respawning squads return 10 seconds sooner' },
   guesclin: { name: 'Bertrand du Guesclin', civ: 'french', duration: 15, cooldown: 60, ride: true, text: 'Your knights can ride through forests' },
@@ -407,7 +407,8 @@ function walkTo(g, u, type, goal) {
 const TYPES = ['archer', 'spear', 'knight'];
 const COUNTER = { archer: 'knight', spear: 'archer', knight: 'spear' }; // what beats the key
 const unitName = (civ, t) => CIVS[civ].names?.[t] || UNITS[t].name;
-const squadSize = t => RULES.popPerSquad / UNITS[t].pop;
+const squadSize = (t, civ) => RULES.popPerSquad / UNITS[t].pop + (CIVS[civ].more?.[t] || 0); // men in a full squad; `more` is a kingdom's bonus
+const fullSize = (g, s) => squadSize(s.type, g.teams[s.team].civ);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 function statsFor(civ, t) {
@@ -468,7 +469,7 @@ function spawnPoint(g, team) {
   return z && z.owner === team && !siteContested(g, team, z) ? z : T.base;
 }
 function slot(type, i, n, face) {
-  const cols = type === 'knight' ? 5 : 5, gap = type === 'knight' ? 25 : 18;
+  const cols = type === 'knight' ? 6 : 5, gap = type === 'knight' ? 25 : 18;
   const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols);
   return { x: ((i % cols) - (inRow - 1) / 2) * gap, y: row * gap * face };
 }
@@ -598,7 +599,7 @@ function stepMarches(g, dt) {
       lines.forEach((l, i) => l.forEach((s, j) => Object.assign(M.place.get(s), { ahead: (lines.length / 2 - i) * line - 10, side: l.length > 1 ? (j ? 1 : -1) * half(l[0].type) : 0 })));
     }
     // The leading point slows down for squads that have fallen behind
-    let lag = 0; for (const s of army) { const p = M.place.get(s), c = center(g, s), n = slot(s.type, squadSize(s.type) - 1, squadSize(s.type), 1).y / 2; lag = Math.max(lag, (M.x - c.x) * fx + (M.y - c.y) * fy + p.ahead - n, p.x === undefined ? 0 : dist(c, p) - 60); if (p.x !== undefined && dist(c, p) > 420) s.order = p.order; } // someone cut off goes on alone
+    let lag = 0; for (const s of army) { const p = M.place.get(s), c = center(g, s), n = slot(s.type, fullSize(g, s) - 1, fullSize(g, s), 1).y / 2; lag = Math.max(lag, (M.x - c.x) * fx + (M.y - c.y) * fy + p.ahead - n, p.x === undefined ? 0 : dist(c, p) - 60); if (p.x !== undefined && dist(c, p) > 420) s.order = p.order; } // someone cut off goes on alone
     const v = M.speed * Math.max(lag > 90 ? 0 : 0.25, Math.min(1, 1 - (lag - 22) / 60)), go = Math.min(d, v * dt); if (d > 0.01) { M.x += (to.x - M.x) / d * go; M.y += (to.y - M.y) / d * go; } M.vx = d > 0.01 ? (to.x - M.x) / d * go / dt : 0; M.vy = d > 0.01 ? (to.y - M.y) / d * go / dt : 0;
     for (const s of army) { // where each squad belongs now. Beside a cliff it closes in on the leading point instead of ending up across it
       const p = M.place.get(s); for (const k of [1, 0.6, 0.3, 0]) { p.k = k; p.x = M.x + fx * p.ahead - fy * p.side * k; p.y = M.y + fy * p.ahead + fx * p.side * k; if (clearWalk(legsOf(g, M.team, s.type), M, p)) break; if (!k) { p.x = M.x; p.y = M.y; } }
@@ -619,7 +620,7 @@ function addSoldier(g, s, p, off) {
 }
 function spawnSquad(g, s) {
   s.type = s.next; s.state = 'alive'; s.timer = 0; s.refill = 0; s.combat = -99; s.block = null; s.post = null; s.hidden = -1;
-  const p = spawnPoint(g, s.team), face = s.team ? -1 : 1, n = squadSize(s.type);
+  const p = spawnPoint(g, s.team), face = s.team ? -1 : 1, n = fullSize(g, s);
   const spread = p === g.teams[s.team].base ? (s.k % 3 - 1) * 105 : (s.k - 2.5) * 22;
   const c = { x: Math.max(60, Math.min(RULES.field.w - 60, p.x + spread)), y: p.y - face * 30 };
   for (let i = 0; i < n; i++) addSoldier(g, s, c, slot(s.type, i, n, face));
@@ -876,7 +877,7 @@ function step(g, dt = 0.05) {
       else if (s.state === 'alive') {
         const c = center(g, s);
         const home = c && (safeGround(g, T.i, c) || (s.order.kind === 'hold' && dist(c, s.order) < 230 && safeGround(g, T.i, s.order)));
-        if (home && c.n < squadSize(s.type) && g.t - s.combat > 4) {
+        if (home && c.n < fullSize(g, s) && g.t - s.combat > 4) {
           s.refill += dt; if (s.refill >= RULES.soldierRefill * UNITS[s.type].pop) { s.refill = 0; addSoldier(g, s, c, { x: 10, y: 10 }); }
         } else s.refill = 0;
         if (home && g.t - s.combat >= RULES.mend.after) for (const u of members(g, s)) {
@@ -955,7 +956,7 @@ function botThink(g, b) {
   } else if (s.state === 'alive') s.picked = false;
   const free = [];
   for (const m of mine) {
-    const frac = m.c.n / squadSize(m.s.type), calm = !foes.some(f => dist(f.c, m.c) < 260);
+    const frac = m.c.n / fullSize(g, m.s), calm = !foes.some(f => dist(f.c, m.c) < 260);
     if (m.s.order.kind === 'retreat' && !isSudden(g)) continue;
     if (frac <= b.retreat && !isSudden(g) && !safeGround(g, me, m.c)) command(g, me, { type: 'retreat', squad: m.s.k });
     else if (b.retreat && frac < 0.8 && calm && safeGround(g, me, m.c) && !isSudden(g)) continue;
@@ -1218,7 +1219,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 60'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 61'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1285,7 +1286,7 @@ function drawKingdoms() {
   $('kBody').innerHTML = plate + `<p style="margin:0 0 12px;font-size:19px"><span class="cap init2"><i>${L.about[0]}</i></span>${L.about.slice(1)}</p><div class="card"><h2>Kingdom bonus</h2><p>${c.note}</p></div>
    <h2 style="margin:18px 0 8px">Home base</h2><div class="card land"><img src="units/base-${shown}.webp" alt="" draggable="false"><div><b>${LANDMARK[shown][0]}</b><p>${LANDMARK[shown][1]}</p></div></div>
    <h2 style="margin:18px 0 8px">Hero${list.length > 1 ? 'es' : ''}</h2>${list.map(k => book(k)).join('') || '<div class="card"><p>This kingdom has no hero yet. Until it does, neither side has one in its battles.</p></div>'}
-   <h2 style="margin-top:18px">Troops</h2>` + TYPES.map((t, i) => `<div class="card unit"><i style="background-image:url(units/${shown}-cards.webp);background-position:${i * 50}% 0"></i><div><b>${name(t)}</b><p>${L[t]}</p><p>Strong against ${UNITS[beats[t]].name.toLowerCase()}, weak against ${UNITS[COUNTER[t]].name.toLowerCase()}. ${squadSize(t)} in a squad.</p><div class="st">${bar('Health', S[t].hp, top.hp)}${bar('Damage', S[t].dmg, top.dmg)}${bar('Speed', S[t].speed, top.speed)}${bar('Range', S[t].range, top.range)}</div></div></div>`).join('');
+   <h2 style="margin-top:18px">Troops</h2>` + TYPES.map((t, i) => `<div class="card unit"><i style="background-image:url(units/${shown}-cards.webp);background-position:${i * 50}% 0"></i><div><b>${name(t)}</b><p>${L[t]}</p><p>Strong against ${UNITS[beats[t]].name.toLowerCase()}, weak against ${UNITS[COUNTER[t]].name.toLowerCase()}. ${squadSize(t, shown)} in a squad.</p><div class="st">${bar('Health', S[t].hp, top.hp)}${bar('Damage', S[t].dmg, top.dmg)}${bar('Speed', S[t].speed, top.speed)}${bar('Range', S[t].range, top.range)}</div></div></div>`).join('');
   plumb($('kBody'));
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -1405,7 +1406,7 @@ const HOMES = { 0: ['spear', 850, 1690], 1: ['knight', 1000, 1690], 2: ['archer'
 const mine = k => g.teams[0].squads[k], where = k => mine(k).state === 'alive' && center(g, mine(k)), upper = t => t[0].toUpperCase() + t.slice(1);
 const triangle = () => `<div class="tri" role="img" aria-label="Archers beat spearmen, spearmen beat knights, knights beat archers"><svg viewBox="0 0 136 118" aria-hidden="true"><g class="a"><path d="M89 40L103 63"/><path d="M85 97H54"/><path d="M33 72L47 49"/></g><path d="M109 73L95 66L108 58Z"/><path d="M45 97L58 89V105Z"/><path d="M53 39L52 54L39 46Z"/></svg>${['archer', 'spear', 'knight'].map(icon).join('')}</div>`;
 function muster(k, type, x, y) { // put a full, rested squad here
-  const s = mine(k); g.marches = []; g.soldiers = g.soldiers.filter(u => u.team || u.k !== k); s.type = s.next = type; s.state = 'alive'; s.timer = s.refill = 0; s.combat = -99; s.block = s.post = null; const n = squadSize(type); for (let i = 0; i < n; i++) addSoldier(g, s, { x, y }, slot(type, i, n, 1)); s.order = { kind: 'hold', x, y };
+  const s = mine(k); g.marches = []; g.soldiers = g.soldiers.filter(u => u.team || u.k !== k); s.type = s.next = type; s.state = 'alive'; s.timer = s.refill = 0; s.combat = -99; s.block = s.post = null; const n = squadSize(type, g.teams[0].civ); for (let i = 0; i < n; i++) addSoldier(g, s, { x, y }, slot(type, i, n, 1)); s.order = { kind: 'hold', x, y };
 }
 function enemy(type, n, x, y) { // a weakened enemy squad that waits here
   const s = g.teams[1].squads[0]; g.soldiers = g.soldiers.filter(u => !u.team); s.type = s.next = type; s.state = 'alive'; s.timer = 0; s.combat = -99; s.block = s.post = null; for (let i = 0; i < n; i++) { addSoldier(g, s, { x, y }, slot(type, i, n, -1)); g.soldiers.at(-1).hp *= 0.6; } s.order = { kind: 'hold', x, y }; updateVision(g);
@@ -1417,7 +1418,7 @@ const spot = { x: 1000, y: 1420 }, aimed = s => { const o = s.order; return s.st
 // One round of the triangle: the enemy waits, and only the right squad may go
 const duel = (foe, n, right, words) => ({
   say: `<p>${words}</p><p class="do">Tap the card of the squad that beats ${LOW[foe]}, then tap the enemy.</p>`, at: { x: 1000, y: 1550 }, mark: () => seenCenter(g, g.teams[1].squads[0]) || spot,
-  on() { const k = [0, 1, 2].find(k => HOMES[k][0] === right); lesson.right = k; for (const q of [0, 1, 2]) if (!where(q) || dist(where(q), { x: HOMES[q][1], y: HOMES[q][2] }) > 90 || members(g, mine(q)).length < squadSize(HOMES[q][0])) muster(q, ...HOMES[q]); enemy(foe, n, spot.x, spot.y); lesson.fought = false; },
+  on() { const k = [0, 1, 2].find(k => HOMES[k][0] === right); lesson.right = k; for (const q of [0, 1, 2]) if (!where(q) || dist(where(q), { x: HOMES[q][1], y: HOMES[q][2] }) > 90 || members(g, mine(q)).length < fullSize(g, mine(q))) muster(q, ...HOMES[q]); enemy(foe, n, spot.x, spot.y); lesson.fought = false; },
   done() {
     if ([0, 1, 2, 3].some(k => aimed(mine(k)) && mine(k).type === right)) $('cText').querySelector('.bad')?.remove();
     const sent = [0, 1, 2, 3].filter(k => aimed(mine(k))), wrong = sent.filter(k => mine(k).type !== right);
@@ -1428,7 +1429,7 @@ const duel = (foe, n, right, words) => ({
   end() { const k = lesson.right; if (where(k)) command(g, 0, { type: 'move', squad: k, x: HOMES[k][1], y: HOMES[k][2] }); }, rest: 2600, good: `${upper(LOW[right])} beat ${LOW[foe]}!`,
 });
 const resting = () => { const c = where(0); return !!c && safeGround(g, 0, c) && dist(c, g.zones[1]) < 130; };
-function hurtSquad() { const s = mine(0), n = squadSize(s.type) - 4; let k = 0; g.soldiers = g.soldiers.filter(u => u.team || u.k !== 0 || k++ < n); for (const u of members(g, s)) u.hp = g.teams[0].stats[u.type].hp * 0.65; s.combat = g.t; s.refill = 0; }
+function hurtSquad() { const s = mine(0), n = fullSize(g, s) - 4; let k = 0; g.soldiers = g.soldiers.filter(u => u.team || u.k !== 0 || k++ < n); for (const u of members(g, s)) u.hp = g.teams[0].stats[u.type].hp * 0.65; s.combat = g.t; s.refill = 0; }
 const LESSONS = [
   ['Look around', [
     { say: '<p>Welcome, Commander. This is your army.</p><p class="do">Drag the battlefield with your finger to look around.</p>', at: { x: 1000, y: 1800 }, on() { lesson.from = null; }, done: () => { if (lesson.pan) return false; lesson.from ||= { ...cam }; return dist(cam, lesson.from) > 240; } },
@@ -1455,7 +1456,7 @@ const LESSONS = [
   ]],
   ['Rest and recover', [
     { say: '<p>Squad 1 won, but it lost soldiers and the rest are hurt. Squads recover at <b>your base</b> and at <b>sites you own</b>.</p><p class="do">Tap card 1, then tap your site.</p>', at: { x: 1000, y: 1400 }, look: '0', on() { veil(() => { muster(0, 'spear', 1000, 1500); hurtSquad(); }); }, mark: () => ({ x: 1000, y: 1200 }), done: () => resting(), rest: 200, good: '' },
-    { say: '<p>Now keep out of combat. Lost soldiers return one by one, and after <b>6 seconds</b> the hurt ones slowly heal. Watch the green crosses.</p>', at: { x: 1000, y: 1260 }, look: '0', on() { if (members(g, mine(0)).every(u => u.hp >= g.teams[0].stats[u.type].hp)) hurtSquad(); }, mark: () => resting() ? null : { x: 1000, y: 1200 }, done: () => resting() && members(g, mine(0)).length >= squadSize(mine(0).type) && members(g, mine(0)).every(u => u.hp >= g.teams[0].stats[u.type].hp), rest: 1600, good: 'Good as new!' },
+    { say: '<p>Now keep out of combat. Lost soldiers return one by one, and after <b>6 seconds</b> the hurt ones slowly heal. Watch the green crosses.</p>', at: { x: 1000, y: 1260 }, look: '0', on() { if (members(g, mine(0)).every(u => u.hp >= g.teams[0].stats[u.type].hp)) hurtSquad(); }, mark: () => resting() ? null : { x: 1000, y: 1200 }, done: () => resting() && members(g, mine(0)).length >= fullSize(g, mine(0)) && members(g, mine(0)).every(u => u.hp >= g.teams[0].stats[u.type].hp), rest: 1600, good: 'Good as new!' },
     { say: '<p>If the squad fights or gets hit, healing stops and the 6 seconds start over. Double-tap to bring a hurt squad home before it falls.</p>', next: true },
   ]],
   ['Respawning', [
@@ -1547,7 +1548,7 @@ function bar() {
     $('bar').innerHTML = list.map(s => `<button data-k="${s.k}" aria-label="Squad ${s.k + 1}"><u></u>${icon(s.state === 'alive' ? s.type : s.next)}<b></b>${s.state === 'alive' && s.next !== s.type ? `<span class="nx">${icon(s.next)}</span>` : ''}</button>`).join('') + '<button data-k="all"><b>All</b></button>';
   }
   list.forEach((s, i) => {
-    const b = $('bar').children[i], up = s.state === 'alive', n = up ? members(g, s).length / squadSize(s.type) : 0;
+    const b = $('bar').children[i], up = s.state === 'alive', n = up ? members(g, s).length / fullSize(g, s) : 0;
     b.classList.toggle('on', sel.includes(s.k)); b.classList.toggle('out', !up); press(b, sel.includes(s.k));
     b.querySelector('u').style.height = n * 100 + '%'; b.querySelector('b').textContent = up ? s.k + 1 : Math.ceil(s.timer) + 's';
     const won = members(g, g.teams[0].bands[s.k]).length; let w = b.querySelector('.won'); if (won) { if (!w) { w = document.createElement('i'); w.className = 'won'; b.append(w); } if (w.textContent !== '+' + won) w.textContent = '+' + won; } else w?.remove(); b.classList.toggle('hid', up && s.hidden > g.t && s.combat <= s.hideAt);
@@ -2054,7 +2055,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 60';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 61';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
