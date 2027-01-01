@@ -1,6 +1,6 @@
 // Made by art/tools/build_sw.py. Do not edit by hand.
 // The whole game is kept on the phone and opens from there at once. A new version downloads in the background, only the files that changed.
-const VERSION = 'Version 63', FILES = {
+const VERSION = 'Version 64', FILES = {
  "battlefield.webp": "eb54ad66d76ce42a0aae",
  "book-192.png": "c0486a13b8f4bd6a3100",
  "book-512.png": "7ff52a6e05f90d9d381e",
@@ -10,7 +10,7 @@ const VERSION = 'Version 63', FILES = {
  "fonts/sans-500.woff2": "11b7c3f477fac7d8bccb",
  "fonts/sans-700.woff2": "c5d2dd2060e0de5ad849",
  "fonts/sans-800.woff2": "33d7b4b14c24dc44e833",
- "index.html": "caa091346bdc9f1c8d2a",
+ "index.html": "b33e6ef0c8bd9fd52156",
  "manifest.webmanifest": "d0bb0ed69e2376cb9cef",
  "sounds/ball4a.mp3": "f4ba4348bdec1a8f9eb3",
  "sounds/ball4b.mp3": "9c964aeb4618ff57ce5d",
@@ -47,6 +47,7 @@ const VERSION = 'Version 63', FILES = {
  "sounds/music5.mp3": "1f20860cbcf4e8da583f",
  "sounds/music6.mp3": "51afd98c43d3604ff002",
  "sounds/music7.mp3": "e5a48e8355a72b0de162",
+ "sounds/ready1.mp3": "eb630d359f4a884f5649",
  "sounds/start1.mp3": "f5ffda6245c4e7b1c7e3",
  "sounds/sudden.mp3": "9204aaa3dde749f7b226",
  "sounds/sudden2.mp3": "c71dfbf3adab8997d34d",

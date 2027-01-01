@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 63</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 64</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -1161,7 +1161,7 @@ document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? 
 const ARMS = ['spear', 'knight', 'archer'], TAKES = 'abcde', oneOf = l => l[Math.floor(Math.random() * l.length)];
 const fileFor = (k, v = '', i = CHOSEN[k] ?? me.sound.music) => (ARMS.includes(k) ? 'hit-' : '') + k + (i + 1) + v;
 const cannon = part => part + (CHOSEN.cannon + 1) + oneOf('abc'); // part: gun or ball
-function loadPicks() { for (const v of 'abc') { clip('gun' + (CHOSEN.cannon + 1) + v); clip('ball' + (CHOSEN.cannon + 1) + v); }  for (const v of TAKES) { for (const k of ARMS) clip(fileFor(k, v)); clip('hit-fall' + v); } for (const n of ['count1', 'start1', 'sudden', 'sudden2', fileFor('win'), fileFor('loss')]) clip(n); }
+function loadPicks() { for (const v of 'abc') { clip('gun' + (CHOSEN.cannon + 1) + v); clip('ball' + (CHOSEN.cannon + 1) + v); }  for (const v of TAKES) { for (const k of ARMS) clip(fileFor(k, v)); clip('hit-fall' + v); } for (const n of ['count1', 'start1', 'ready1', 'sudden', 'sudden2', fileFor('win'), fileFor('loss')]) clip(n); }
 async function play(name, { gain = 1, pan = 0, rate = 1, wait = 0 } = {}) {
   if (!ac || !me.sound.fxVol) return; const asked = ac.currentTime, b = await clip(name); if (!b || ac.currentTime - asked > 0.6 && wait >= 0) return;
   const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; v.gain.value = gain; s.connect(v); if (ac.createStereoPanner && pan) { const p = ac.createStereoPanner(); p.pan.value = pan; v.connect(p); p.connect(fxOut); } else v.connect(fxOut); s.start(ac.currentTime + Math.max(0, wait)); s.v = v; return s;
@@ -1219,7 +1219,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 63'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 64'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1559,7 +1559,7 @@ function heroButton() {
   if (!g.teams[0].hero) return;
   const h = g.teams[0].hero, spec = HEROES[h.id], b = $('hero'), on = g.t < h.until, ready = !on && g.t >= h.readyAt;
   if (spec.always) { if (b.className !== 'always') b.className = 'always'; return b.setAttribute('aria-label', `${spec.name}: always active`); }
-  const look = on ? 'on' : ready ? (aiming ? 'ready aim' : 'ready') : 'wait'; if (b.className !== look) b.className = look; if (!ready) b.querySelector(on ? '.up b' : '.bk b').textContent = Math.ceil(on ? h.until - g.t : h.readyAt - g.t);
+  const look = on ? 'on' : ready ? (aiming ? 'ready aim' : 'ready') : 'wait'; if (b.className !== look) { if (ready && b.className === 'wait' && !g.over) play('ready1', { gain: isSudden(g) ? 1.6 : 1.25, wait: 0.1 }); b.className = look; } /* only for your own card, never the other player's; the harp lands as the card shows its face */ if (!ready) b.querySelector(on ? '.up b' : '.bk b').textContent = Math.ceil(on ? h.until - g.t : h.readyAt - g.t);
   b.style.setProperty('--p', (on ? (h.until - g.t) / spec.duration : 1 - (h.readyAt - g.t) / spec.cooldown) * 100 + '%');
   b.setAttribute('aria-label', `${spec.name}: ${ready ? 'ready' : on ? 'active' : 'recharging'}`);
 }
@@ -2069,7 +2069,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 63';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 64';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
