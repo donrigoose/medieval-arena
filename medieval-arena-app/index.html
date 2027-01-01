@@ -37,7 +37,6 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 #news button{display:flex;align-items:center;min-height:42px;padding:0;text-align:left;background:none;border:0;color:var(--ink);font-family:var(--serif);animation:nIn .32s cubic-bezier(.2,.9,.3,1.15)}#news button[data-at]{pointer-events:auto}
 #news button.bye{opacity:0;transform:translateX(-30px);transition:opacity .25s,transform .25s}
 #news i{flex:none;position:relative;z-index:1;width:46px;height:46px;border-radius:50%;background:url(units/badges.webp) calc(var(--i)*100%/7) 0/800% 100%;filter:drop-shadow(0 2px 3px #0008)}
-#news i.face{width:42px;height:42px;margin:2px;background-size:215% auto;background-position:50% 36%;border:2.5px solid #d9a532;box-shadow:0 0 0 1.5px #23160f,inset 0 0 0 1.5px #23160f}
 #news span{display:block;max-width:min(214px,54vw);margin-left:-20px;padding:4px 13px 5px 27px;background:url(units/parchment.webp) 0 0/300px;border:2px solid #a9782a;box-shadow:0 0 0 1.5px #23160f,0 3px 8px #0006;border-radius:3px 7px 7px 3px}
 #news b{display:block;font-size:17px;line-height:1.1;font-weight:700}#news small{display:block;font-size:14px;line-height:1.14;font-weight:500}#news .foe b{color:#8f1f17}
 @keyframes nIn{from{opacity:0;transform:translateX(-46px)}}
@@ -234,7 +233,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 78</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 79</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -1081,7 +1080,6 @@ const HERO_ICON = {
 };
 let PICK = '#ffd75e'; // what the player has picked, in gold, or light blue when either side is yellow
 const HERO_COL = { charles: '#bfe3ff', edward: '#ffb03a', bruce: '#ffd75e', joan: '#fff3c4', guesclin: '#9be07a', william: '#ffd75e', prince: '#ffffff', douglas: '#b9a7ff', agnes: '#ffb03a', cuitlahuac: '#ffb03a', cuauhtemoc: '#9be07a', moctezuma: '#5fe0d8', hongwu: '#ffd75e', yuan: '#ff8a4a', qin: '#ffffff' };
-const FOE_HERO = { charles: 'Their troops take 50% less damage.', joan: 'Their troops heal 100 health, then 25 each second.', edward: 'Their longbowmen hit harder and back up faster.', bruce: 'Their fallen squads return 10 seconds sooner.', guesclin: 'Their knights can ride through forests.', william: 'They built a tower. Destroy it or stay away.', prince: 'The next 2 soldiers they kill will join them.', douglas: 'Their archers and spearmen are hidden. Stay alert!', agnes: 'Their sites and base shoot faster.', cuitlahuac: 'They can see all your troops.', cuauhtemoc: 'Their atlatl throwers reach farther and hit harder.', moctezuma: 'Their troops attack 20% faster.', hongwu: 'Imperial guards came to defend them.', yuan: 'Cannonballs are coming. Get out of the circle!', qin: '' };
 const heroLine = (h, s = 's') => h.lead ? `For ${h.duration}${s}, ${h.text[0].toLowerCase()}${h.text.slice(1)}.` : h.duration ? `${h.text} for ${h.duration}${s}.` : `${h.text}.`;
 const heroText = h => h.always ? `Always active: ${h.text[0].toLowerCase()}${h.text.slice(1)}.` : `${heroLine(h)} ${h.cooldown}s cooldown.`;
 const cfg = { civ: 'french', bot: 'normal', hero: 'charles', picks: ['spear', 'knight', 'archer', 'spear', 'knight', 'archer'] };
@@ -1096,7 +1094,7 @@ const BADGE = { won: 0, taken: 1, attack: 2, base: 3, weak: 4, broken: 5, sudden
 let flyTo = null, news = [], crests = ['', ''], tower = [1, 1], baseAlarm = 0, firstSite = true;
 function notify(key, art, title, { sub = '', at = null, foe = false, ms = 4500 } = {}) {
   if (!g || g.drill || g.over) return; const now = performance.now(); let n = news.find(q => q.key === key && !q.gone);
-  const html = `<i ${art in BADGE ? `style="--i:${BADGE[art]}"` : `class="face" style="background-image:url(units/hero-${art}.webp)"`}></i><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
+  const html = `<i style="--i:${BADGE[art]}"></i><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
   if (!n) { const el = document.createElement('button'); n = { key, el, born: now }; el.onclick = () => { if (n.at && g) { flyTo = n.at; glide.x = glide.y = 0; drop(n); } }; while (news.filter(q => !q.gone).length > (innerHeight < 430 ? 1 : 2)) drop(news.find(q => !q.gone)); news.push(n); $('news').append(el); }
   else if (now > n.born + 5000) n.born = now;
   n.at = at && { x: at.x, y: at.y }; n.foe = foe; n.until = now + ms; n.el.className = foe ? 'foe' : ''; n.el.toggleAttribute('data-at', !!at); n.el.tabIndex = at ? 0 : -1; if (n.html !== html) n.el.innerHTML = n.html = html;
@@ -1313,7 +1311,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 78'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 79'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -2380,12 +2378,11 @@ function frame(now) {
         if (e.team) { notify('took' + z.id, 'taken', `Enemy took ${z.name.toLowerCase()} site`, { at: z, foe: true }); if (zonesOf(g, 1).length > 1) botMood([1, 0, 4], 0.45); }
         else { notify('won' + z.id, 'won', `${z.name} site captured`, { at: z, sub: n > 1 && early ? `Their tower weakens at ${mmss(RULES.baseTowerSafeUntil)}` : firstSite ? 'Hold it to respawn there' : '' }); firstSite = false; if (n === 3) botMood([2, 6], 0.4); }
       }
-      else if (e.e === 'hero') { const h = HEROES[g.teams[e.team].hero.id]; if (!e.team) ; else if (h.guard ? g.soldiers.some(u => u.team && u.k === GUARD && u.seen) : h.barrage ? g.shells.some(q => q.team && canSee(g, 0, { x: q.cx, y: q.cy })) : h.keep ? g.teams[1].keep && canSee(g, 0, g.teams[1].keep) : h.hide || h.reveal || g.soldiers.some(u => u.team && u.seen)) notify('hero', g.teams[e.team].hero.id, h.name, { sub: FOE_HERO[g.teams[e.team].hero.id], foe: true, ms: 5500 }); }
       else if (e.e === 'keepdown') { if (!e.swap) { if (!e.team) notify('keep0', 'broken', 'Your tower fell', { at: e, foe: true }); else if (canSee(g, 0, e)) notify('keep1', 'weak', 'Enemy tower destroyed', { at: e }); } if (canSee(g, 0, e)) fell(e); }
       else if (e.e === 'blast') { if (canSee(g, 0, e)) { booms.push(e); boom(e, cannon('ball'), 0.85, 1); } }
       else if (e.e === 'dismiss') { if (!e.team || canSee(g, 0, e)) turns.push(e); }
       else if (e.e === 'stun') { if (canSee(g, 0, e)) boom(e, fileFor('spear', oneOf(TAKES)), 0.6, 0.85); }
-      else if (e.e === 'turn') { turns.push(e); const one = ONE[e.civ + e.type] || ONE[e.type]; if (!e.team) notify('turn', 'join', `${one[0].toUpperCase()}${one.slice(1)} joined squad ${e.k + 1}`, { at: e, ms: 3000 }); else if (canSee(g, 0, e)) notify('turn', 'join', 'A soldier was captured', { sub: 'He fights for the Black Prince now', at: e, foe: true, ms: 3500 }); }
+      else if (e.e === 'turn') { turns.push(e); const one = ONE[e.civ + e.type] || ONE[e.type]; if (!e.team) notify('turn', 'join', `${one[0].toUpperCase()}${one.slice(1)} joined squad ${e.k + 1}`, { at: e, ms: 3000 }); else if (canSee(g, 0, e)) notify('turn', 'join', 'A soldier was captured', { sub: 'He fights for the enemy now', at: e, foe: true, ms: 3500 }); }
       else if (e.e === 'lost' && e.team === 0) { const z = g.zones[e.zone]; unsay('site' + z.id); notify('lost' + z.id, 'taken', `${z.name} site lost`, { at: z, foe: true }); }
       if ((e.e === 'shot' || e.e === 'hit') && canSee(g, 0, e)) blow(e);
       if (e.e === 'death' && canSee(g, 0, e)) fell(e);
@@ -2428,7 +2425,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 78';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 79';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
