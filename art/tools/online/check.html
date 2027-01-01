@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Vanward: two players on one screen</title>
+<style>body{margin:0;font:15px system-ui;background:#222;color:#eee}#top{padding:8px 12px}#two{display:grid;grid-template-columns:1fr 1fr;gap:6px;height:calc(100vh - 44px)}iframe{border:0;width:100%;height:100%}</style>
+<div id="top">Connection: <b id="out">testing...</b></div><div id="two"></div>
+<script>
+// For testing online matches without a second phone. Left and right are two players. Also times messages through Supabase, 8 a second as in a battle
+const APP = '../../../medieval-arena-app/', KEY = 'arena.profile', out = document.getElementById('out');
+let p = {}; try { p = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {} if (!p.name) localStorage.setItem(KEY, JSON.stringify({ name: 'Tester', trained: true }));
+(async () => {
+  const src = await (await fetch(APP + 'index.html', { cache: 'no-store' })).text(), [, url, key] = src.match(/const ONLINE = \{ url: '([^']*)', key: '([^']*)' \}/) || [], version = src.match(/Version \d+/)[0];
+  if (!url) return void (out.textContent = version + ', no online service set');
+  const topic = 'realtime:vanward-check' + Math.floor(Math.random() * 1e6), open = hear => new Promise((ok, no) => {
+    const w = new WebSocket(url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(key) + '&vsn=1.0.0');
+    w.onopen = () => w.send(JSON.stringify({ topic, event: 'phx_join', payload: { config: { broadcast: { ack: false, self: false }, presence: { enabled: false, key: '' }, postgres_changes: [], private: false } }, ref: '1', join_ref: '1' }));
+    w.onmessage = e => { const m = JSON.parse(e.data); if (m.event === 'phx_reply' && m.ref === '1') m.payload.status === 'ok' ? ok(w) : no(Error('refused: ' + JSON.stringify(m.payload))); if (m.event === 'broadcast') hear(m.payload.payload); };
+    w.onerror = () => no(Error('could not connect')); w.onclose = e => no(Error('closed ' + e.code + ' ' + e.reason)); });
+  try {
+    const got = [], t0 = performance.now(), b = await open(m => got.push(performance.now() - m.t)), a = await open(() => {}), joined = Math.round(performance.now() - t0), pad = 'x'.repeat(1500);
+    for (let i = 0; i < 80; i++) { a.send(JSON.stringify({ topic, event: 'broadcast', payload: { type: 'broadcast', event: 'm', payload: { t: performance.now(), pad } }, ref: String(i + 2), join_ref: '1' })); await new Promise(r => setTimeout(r, 125)); }
+    await new Promise(r => setTimeout(r, 1500)); got.sort((x, y) => x - y); out.textContent = `${version}. Both joined in ${joined} ms. ${got.length} of 80 messages arrived, typical ${Math.round(got[got.length >> 1])} ms, slowest ${Math.round(got.at(-1))} ms`; a.close(); b.close();
+  } catch (e) { out.textContent = version + '. Failed: ' + e.message; }
+})();
+document.getElementById('two').innerHTML = `<iframe src="${APP}index.html#home" title="Player one"></iframe><iframe src="${APP}index.html#home" title="Player two"></iframe>`;
+</script></html>
