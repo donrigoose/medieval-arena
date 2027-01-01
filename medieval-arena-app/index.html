@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 59</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 60</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -298,7 +298,7 @@ const CIVS = {
 // Heroes are not units. Each is one ability on a cooldown that is counted from the moment it is used.
 const HEROES = {
   charles: { name: 'King Charles VII', civ: 'french', duration: 6, cooldown: 90, damageTaken: 0.5, text: 'All your troops take 50% less damage' },
-  joan: { name: 'Joan of Arc', civ: 'french', duration: 0, cooldown: 90, heal: 100, text: 'All your troops on the field heal 100 health' },
+  joan: { name: 'Joan of Arc', civ: 'french', duration: 5, cooldown: 90, heal: 100, flow: 25, text: 'All your troops on the field heal 100 health, then 25 more each second' },
   edward: { name: 'Edward I', civ: 'english', duration: 8, cooldown: 40, archerDamage: 2, kiteSpeed: 1, text: 'Longbowmen do +2 damage and step back at full speed' },
   bruce: { name: 'Robert the Bruce', civ: 'scottish', duration: 0, cooldown: 75, rally: 10, text: 'All respawning squads return 10 seconds sooner' },
   guesclin: { name: 'Bertrand du Guesclin', civ: 'french', duration: 15, cooldown: 60, ride: true, text: 'Your knights can ride through forests' },
@@ -307,7 +307,7 @@ const HEROES = {
   douglas: { name: 'The Black Douglas', civ: 'scottish', duration: 10, cooldown: 75, hide: true, lead: true, text: 'Your archers and spearmen are invisible until they fight' },
   agnes: { name: 'Black Agnes', civ: 'scottish', duration: 12, cooldown: 75, rate: { site: 2, base: 1.5 }, text: 'Your sites shoot twice as fast and your base 1.5 times as fast' },
   cuitlahuac: { name: 'Cuitláhuac', civ: 'aztec', duration: 6, cooldown: 60, reveal: true, text: 'See every enemy troop through the fog of war' },
-  cuauhtemoc: { name: 'Cuauhtémoc', civ: 'aztec', duration: 8, cooldown: 60, boost: { archer: { range: 1.2, dmg: 1.2 } }, home: 1.1, text: 'Atlatl throwers have 20% more range and damage', passive: 'Always active: your troops do 10% more damage near sites you own' },
+  cuauhtemoc: { name: 'Cuauhtémoc', civ: 'aztec', duration: 8, cooldown: 60, boost: { archer: { range: 1.2, dmg: 1.2 } }, text: 'Atlatl throwers have 20% more range and damage' },
   moctezuma: { name: 'Moctezuma II', civ: 'aztec', duration: 8, cooldown: 60, boost: { archer: { cd: 1 / 1.2 }, spear: { cd: 1 / 1.2 }, knight: { cd: 1 / 1.2 } }, text: 'All your troops attack 20% faster' },
   hongwu: { name: 'Hongwu', civ: 'ming', duration: 0, cooldown: 75, guard: true, text: 'Call 10 Jinyiwei to defend a site you hold or your base. They can\'t heal or be replaced, and a new squad replaces the old one' },
   yuan: { name: 'Yuan Chonghuan', civ: 'ming', duration: 5, cooldown: 60, barrage: true, lead: true, text: 'The cannons at your base bombard any spot you can see' },
@@ -335,8 +335,6 @@ function noKeep(g, team, p) {
   if (dist(p, g.teams[team].base) < RULES.keep.home || dist(p, g.teams[1 - team].base) < RULES.keep.foe) return 'base';
   return canSee(g, team, p) ? '' : 'fog';
 }
-// Cuauhtémoc: troops standing this close to a site they own hit harder, all match long
-const NEAR_SITE = 250, homeEdge = (g, team, p) => { const e = HEROES[g.teams[team].hero?.id]?.home; return e && g.zones.some(z => z.owner === team && dist(p, z) < NEAR_SITE) ? e : 1; };
 const heroOn = (g, team) => { const h = g.teams[team].hero; return h && g.t < h.until ? HEROES[h.id] : null; };
 // Terrain. Cliffs stop everyone. Woods are thin shortcuts through a cliff that stop mounted troops only. Both block arrows.
 // Blue's strong site is the left one: cliffs shield it from red's side and it is open toward blue's base.
@@ -501,7 +499,7 @@ function archerBlock(g, s, c, dt) {
         if (!b.prey || b.prey.dead) b.prey = pick(); // spare arrows go to the next target, none are wasted
         if (!b.prey) break;
         u.swing = g.t; u.face = Math.atan2(b.prey.y - u.y, b.prey.x - u.x);
-        hurt(g, b.prey, (st.dmg + (hero?.archerDamage || 0)) * homeEdge(g, s.team, u) * (0.8 + 0.4 * rnd(g)), 'archer', s.team, s);
+        hurt(g, b.prey, (st.dmg + (hero?.archerDamage || 0)) * (0.8 + 0.4 * rnd(g)), 'archer', s.team, s);
         g.events.push({ e: 'shot', x: u.x, y: u.y, tx: b.prey.x, ty: b.prey.y, team: s.team, type: 'archer', t: g.t });
       }
     } else if (b.cd > RULES.kite.aim) {
@@ -743,6 +741,7 @@ function step(g, dt = 0.05) {
   if (g.over) return;
   g.t += dt;
   // An ability that sharpens troops swaps in better numbers while it lasts
+  for (const T of g.teams) { const flow = heroOn(g, T.i)?.flow; if (flow) for (const u of wounded(g, T.i)) { u.hp = Math.min(T.stats[u.type].hp, u.hp + flow * dt); u.mend = g.t; } } // Joan of Arc keeps healing for a while
   for (const T of g.teams) { T.plain ??= T.stats; const up = heroOn(g, T.i)?.boost; T.stats = up ? T.sharp ??= Object.fromEntries(TYPES.map(t => [t, Object.fromEntries(Object.entries(T.plain[t]).map(([k, v]) => [k, up[t]?.[k] ? v * up[t][k] : v]))])) : T.plain; }
   // Orders and squad centres
   const cs = g.teams.map(T => T.squads.map(s => s.state === 'alive' ? center(g, s) : null));
@@ -805,7 +804,7 @@ function step(g, dt = 0.05) {
       if (u.cd <= 0) { u.cd = st.cd; S.combat = g.t; hitBase(g, keep, u, st.dmg); g.events.push({ e: 'hit', x: u.x, y: u.y, tx: keep.x, ty: keep.y, team: u.team, type: u.type, t: g.t }); }
     } else if (target && dist(u, target) <= reach) {
       if (u.cd <= 0) {
-        u.cd = st.cd; S.combat = g.t; u.swing = g.t; u.face = Math.atan2(target.y - u.y, target.x - u.x); const had = target.hp; hurt(g, target, st.dmg * homeEdge(g, u.team, u) * (0.8 + 0.4 * rnd(g)), u.type, u.team, S); sweep(g, u.team, u.type, target, had - target.hp);
+        u.cd = st.cd; S.combat = g.t; u.swing = g.t; u.face = Math.atan2(target.y - u.y, target.x - u.x); const had = target.hp; hurt(g, target, st.dmg * (0.8 + 0.4 * rnd(g)), u.type, u.team, S); sweep(g, u.team, u.type, target, had - target.hp);
         g.events.push({ e: ranged ? 'shot' : 'hit', x: u.x, y: u.y, tx: target.x, ty: target.y, team: u.team, type: u.type, t: g.t });
       }
     } else {
@@ -1023,9 +1022,9 @@ const HERO_ICON = {
 };
 let PICK = '#ffd75e'; // what the player has picked, and where squads respawn: gold, or light blue when either side is yellow
 const HERO_COL = { charles: '#bfe3ff', edward: '#ffb03a', bruce: '#ffd75e', joan: '#fff3c4', guesclin: '#9be07a', william: '#ffd75e', prince: '#ffffff', douglas: '#b9a7ff', agnes: '#ffb03a', cuitlahuac: '#ffb03a', cuauhtemoc: '#9be07a', moctezuma: '#5fe0d8', hongwu: '#ffd75e', yuan: '#ff8a4a', qin: '#ffffff' };
-const FOE_HERO = { charles: 'Their troops take 50% less damage.', joan: 'Their troops on the field heal 100 health.', edward: 'Their longbowmen hit harder and back up faster.', bruce: 'Their fallen squads return 10 seconds sooner.', guesclin: 'Their knights can ride through forests.', william: 'They built a tower. Destroy it or stay away.', prince: 'The next 2 soldiers they kill will join them.', douglas: 'Their archers and spearmen are hidden. Stay alert!', agnes: 'Their sites and base shoot faster.', cuitlahuac: 'They can see all your troops.', cuauhtemoc: 'Their atlatl throwers reach farther and hit harder.', moctezuma: 'Their troops attack 20% faster.', hongwu: 'Imperial guards came to defend them.', yuan: 'Cannonballs are coming. Get out of the circle!', qin: '' };
+const FOE_HERO = { charles: 'Their troops take 50% less damage.', joan: 'Their troops heal 100 health, then 25 each second.', edward: 'Their longbowmen hit harder and back up faster.', bruce: 'Their fallen squads return 10 seconds sooner.', guesclin: 'Their knights can ride through forests.', william: 'They built a tower. Destroy it or stay away.', prince: 'The next 2 soldiers they kill will join them.', douglas: 'Their archers and spearmen are hidden. Stay alert!', agnes: 'Their sites and base shoot faster.', cuitlahuac: 'They can see all your troops.', cuauhtemoc: 'Their atlatl throwers reach farther and hit harder.', moctezuma: 'Their troops attack 20% faster.', hongwu: 'Imperial guards came to defend them.', yuan: 'Cannonballs are coming. Get out of the circle!', qin: '' };
 const heroLine = (h, s = 's') => h.lead ? `For ${h.duration}${s}, ${h.text[0].toLowerCase()}${h.text.slice(1)}.` : h.duration ? `${h.text} for ${h.duration}${s}.` : `${h.text}.`;
-const heroText = h => h.always ? `Always active: ${h.text[0].toLowerCase()}${h.text.slice(1)}.` : `${heroLine(h)} ${h.cooldown}s cooldown.${h.passive ? ` ${h.passive}.` : ''}`;
+const heroText = h => h.always ? `Always active: ${h.text[0].toLowerCase()}${h.text.slice(1)}.` : `${heroLine(h)} ${h.cooldown}s cooldown.`;
 const cfg = { civ: 'french', bot: 'normal', hero: 'charles', picks: ['spear', 'knight', 'archer', 'spear', 'knight', 'archer'] };
 let g = null, bot = null, sel = [0], paused = false, speed = 1, acc = 0, last = 0, fx = [], pings = [], note = null, alarm = 0, told = false, towerNews = false, editing = null, shownOver = false;
 let cam = { x: 0, y: 0 }, scale = 1, vw = 0, vh = 0, hints = [];
@@ -1219,7 +1218,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 59'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 60'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1274,7 +1273,7 @@ const HERO_LORE = {
 };
 function book(k) {
   const H = HEROES[k], [name, story] = HERO_LORE[k];
-  return `<article class="book"><img class="pic" src="units/hero-${k}.webp" alt="Painting of ${H.name}" draggable="false"><div class="tale"><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p></div><div class="abil"><b class="rub">Ability</b><p>${H.always ? heroText(H) : `${heroLine(H, ' seconds')} ${H.cooldown} second cooldown.`}</p>${H.passive ? `<p>${H.passive}.</p>` : ''}</div></article>`;
+  return `<article class="book"><img class="pic" src="units/hero-${k}.webp" alt="Painting of ${H.name}" draggable="false"><div class="tale"><p><img class="init" src="units/init-${k}.webp" alt="${name[0]}" draggable="false"><span class="rub">${name.slice(1)}</span>${story}</p></div><div class="abil"><b class="rub">Ability</b><p>${H.always ? heroText(H) : `${heroLine(H, ' seconds')} ${H.cooldown} second cooldown.`}</p></div></article>`;
 }
 let shown = 'french';
 function drawKingdoms() {
@@ -1935,7 +1934,7 @@ function drawTroops(dt, ahead) {
   const later = [...forts.filter(f => f.rise > 0 && seenFort(f)), ...STAND.filter(q => onScreen(q.at) && !(q.rear && g.teams[q.team].civ === 'ming')), ...g.teams.filter(T => T.civ === 'ming').map(T => ({ wall: true, team: T.i, at: { x: 1000, y: T.i ? 57 : 2372 } }))].sort((a, b) => depth(a) - depth(b)), build = q => q.wall ? drawWall(q.team) : q.n ? drawStand(q) : drawFort(q); drawLying();
   for (const { u, x, y } of vis) { // rings on the ground first
     const r = u.type === 'knight' ? 18 : 10; if (!u.team && sel.includes(u.k % 10)) oval(x, y, r, PICK, 2.2); if (u.team) { oval(x, y, r, '#2a0906', 3.8); oval(x, y, r, '#ff4034', 2.2); }
-    const h = g.teams[u.team].hero; if (h && g.t < h.until && (h.id === 'charles' || (h.id === 'edward' && u.type === 'archer') || (h.id === 'guesclin' && u.type === 'knight') || h.id === 'moctezuma' || (h.id === 'cuauhtemoc' && u.type === 'archer'))) oval(x, y, r + 3, HERO_COL[h.id], 2.5);
+    const h = g.teams[u.team].hero; if (h && g.t < h.until && (h.id === 'charles' || h.id === 'joan' || (h.id === 'edward' && u.type === 'archer') || (h.id === 'guesclin' && u.type === 'knight') || h.id === 'moctezuma' || (h.id === 'cuauhtemoc' && u.type === 'archer'))) oval(x, y, r + 3, HERO_COL[h.id], 2.5);
     if (g.t - (u.healed ?? -9) < 1.4) oval(x, y, r + 3, '#7dff9a', 2.5);
     if (u.k > 9 && !u.team) { oval(x, y, r + 1, '#17100a', 4.5); oval(x, y, r + 1, '#fff', 1.8); }
   }
@@ -2055,7 +2054,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 59';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 60';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
