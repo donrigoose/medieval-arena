@@ -142,7 +142,7 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
 h1{color:var(--ink)}.sheet h1{font-size:clamp(29px,8.4vw,40px)}#result h1{font-size:clamp(50px,14vw,74px);color:var(--rub);text-align:center}.kpage,.kpage *{touch-action:pan-y}@media(min-width:620px){.sheet{grid-template-columns:minmax(0,540px)}}.sheet h2{font-family:var(--black);font-weight:700;font-size:22px;line-height:1.1;color:var(--rub)}
 .cap{display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin-right:.09em;vertical-align:-.04em;background:url(units/init-blue.webp) 0 0/100% 100%;color:#f6cf5a;font-family:var(--black);line-height:1;text-shadow:1.5px 0 #23160f,-1.5px 0 #23160f,0 1.5px #23160f,0 -1.5px #23160f,1.2px 1.2px #23160f,-1.2px -1.2px #23160f,1.2px -1.2px #23160f,-1.2px 1.2px #23160f}
 .bar::after{content:"";grid-column:1/-1;height:17px;background:url(units/vinebar.webp) 0 50%/255px 17px repeat-x}
-.vol{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px 10px;align-items:center;margin:0 0 16px}.vol label{grid-column:1/4;display:flex;justify-content:space-between;font-weight:700;font-size:18px}.switch{width:100%;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left}.switch i{flex:none;width:58px;height:32px;border-radius:16px;background:#8b7a5c;box-shadow:inset 0 2px 5px #0006;position:relative;transition:background .2s}.switch i:after{content:'';position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fbf3dc;box-shadow:0 1px 4px #0007;transition:transform .2s}.switch[aria-checked=true] i{background:#3f7a3a}.switch[aria-checked=true] i:after{transform:translateX(26px)}.switch:disabled{opacity:.6}.vol button{min-height:44px;padding:0;font:700 26px/1 var(--serif)}
+.vol{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px 10px;align-items:center;margin:0 0 16px}.vol label{grid-column:1/4;display:flex;justify-content:space-between;font-weight:700;font-size:18px}.switch{width:100%;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left}.switch i{flex:none;width:58px;height:32px;border-radius:16px;background:#8b7a5c;box-shadow:inset 0 2px 5px #0006;position:relative;transition:background .2s}.switch i:after{content:'';position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fbf3dc;box-shadow:0 1px 4px #0007;transition:transform .2s}.switch[aria-checked=true] i{background:#3f7a3a}.switch[aria-checked=true] i:after{transform:translateX(26px)}.switch:disabled{opacity:.6}.ringsay{display:flex;gap:12px;align-items:center}.ringsay img{width:62px;height:62px;flex:none}.ringsay p{margin:0}.vol button{min-height:44px;padding:0;font:700 26px/1 var(--serif)}
 .vol input{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;padding:0;border:0!important;box-shadow:none!important;background:none!important;touch-action:pan-y}.vol input::-webkit-slider-runnable-track{height:10px;border-radius:5px;border:1.5px solid #4a2c12;background:linear-gradient(90deg,#1f4a97 var(--v),#d9c69a var(--v))}.vol input::-moz-range-track{height:10px;border-radius:5px;border:1.5px solid #4a2c12;background:linear-gradient(90deg,#1f4a97 var(--v),#d9c69a var(--v))}
 .vol input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;border:2.5px solid #4a2c12;background:radial-gradient(circle at 35% 30%,#ffe08a,#c9922a)}.vol input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;border:2.5px solid #4a2c12;background:radial-gradient(circle at 35% 30%,#ffe08a,#c9922a)}
 .trio{margin:0 0 14px}.trio b{display:block;margin-bottom:5px;font-size:18px}.trio div{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:7px}.trio button{min-height:54px;padding:6px 5px;font-size:16px;line-height:1.15}.trio button.on{outline:3px solid #d9a532;outline-offset:-4px;background:#1f4a97;color:#fff3d6}.trio button.now{filter:brightness(1.25)}
@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 66</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 67</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -256,7 +256,7 @@ dt{color:var(--rub)}
 <div id="cover" role="button" tabindex="0" aria-label="Open the book"><div><h1>Vanward</h1><img src="units/cover-medal.webp" alt="" draggable="false"><p>The book of our battles</p><small>Tap to open</small></div><span class="corner cr"></span></div>
 <section id="pause" class="sheet over" hidden>
  <h1>Paused</h1>
- <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Respawn there. Hold your base to go back to it</dd><dt>Rest</dt><dd>At your base or your sites, squads out of combat get lost soldiers back, and after 6 seconds they slowly heal</dd><dt>To win</dt><dd>Destroy the enemy base. Troops sent there attack it once no enemy is close, and its health never comes back</dd><dt>Hero card</dt><dd>Tap when it is face up to use the ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>All</dt><dd>Everyone marches in formation at the slowest squad's speed, and breaks ranks to fight</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone. Both stop arrows</dd><dt>Stakes, camps</dt><dd>Everyone walks around them. Arrows fly over</dd><dt>Drag</dt><dd>Scroll the map</dd></dl>
+ <dl><dt>Tap</dt><dd>Attack: go there and fight on the way, or chase the enemy you tap</dd><dt>Double-tap</dt><dd>Move only, ignore enemies</dd><dt>Hold your site</dt><dd>Moves your painted ring there. Beaten squads come back at the ring. Hold your base to move it back</dd><dt>Rest</dt><dd>At your base or your sites, squads out of combat get lost soldiers back, and after 6 seconds they slowly heal</dd><dt>To win</dt><dd>Destroy the enemy base. Troops sent there attack it once no enemy is close, and its health never comes back</dd><dt>Hero card</dt><dd>Tap when it is face up to use the ability</dd><dt>Swipe squads</dt><dd>Select several</dd><dt>All</dt><dd>Everyone marches in formation at the slowest squad's speed, and breaks ranks to fight</dd><dt>Hold squad</dt><dd>Swap type at next respawn</dd><dt>Woods, cliffs</dt><dd>Woods are shortcuts knights can't use. Cliffs stop everyone. Both stop arrows</dd><dt>Stakes, camps</dt><dd>Everyone walks around them. Arrows fly over</dd><dt>Drag</dt><dd>Scroll the map</dd></dl>
  <button class="go" id="resume">Resume</button><div class="two"><button id="speed">Test speed: 1x</button><button id="quit">Quit match</button></div>
 </section>
 <section id="result" class="sheet over" hidden><h1 id="rTitle"></h1><p id="rText" class="tale2"></p><p id="rStats"></p><button class="go" id="again">Play again</button><div class="two"><button id="change">Change army</button><button id="menu">Main menu</button></div></section>
@@ -1021,7 +1021,7 @@ const HERO_ICON = {
   bruce: '<path d="M33 20a13 13 0 1 1-4-9.400"/><path d="M30 4v7.500h-7.500"/><path d="M20 12.500v8l5.500 3.500"/>',
   edward: '<path d="M11 4c14 6 14 26 0 32"/><path d="M11 4v32"/><path d="M5 20h29M28 14l6 6-6 6"/>',
 };
-let PICK = '#ffd75e'; // what the player has picked, and where squads respawn: gold, or light blue when either side is yellow
+let PICK = '#ffd75e'; // what the player has picked, in gold, or light blue when either side is yellow
 const HERO_COL = { charles: '#bfe3ff', edward: '#ffb03a', bruce: '#ffd75e', joan: '#fff3c4', guesclin: '#9be07a', william: '#ffd75e', prince: '#ffffff', douglas: '#b9a7ff', agnes: '#ffb03a', cuitlahuac: '#ffb03a', cuauhtemoc: '#9be07a', moctezuma: '#5fe0d8', hongwu: '#ffd75e', yuan: '#ff8a4a', qin: '#ffffff' };
 const FOE_HERO = { charles: 'Their troops take 50% less damage.', joan: 'Their troops heal 100 health, then 25 each second.', edward: 'Their longbowmen hit harder and back up faster.', bruce: 'Their fallen squads return 10 seconds sooner.', guesclin: 'Their knights can ride through forests.', william: 'They built a tower. Destroy it or stay away.', prince: 'The next 2 soldiers they kill will join them.', douglas: 'Their archers and spearmen are hidden. Stay alert!', agnes: 'Their sites and base shoot faster.', cuitlahuac: 'They can see all your troops.', cuauhtemoc: 'Their atlatl throwers reach farther and hit harder.', moctezuma: 'Their troops attack 20% faster.', hongwu: 'Imperial guards came to defend them.', yuan: 'Cannonballs are coming. Get out of the circle!', qin: '' };
 const heroLine = (h, s = 's') => h.lead ? `For ${h.duration}${s}, ${h.text[0].toLowerCase()}${h.text.slice(1)}.` : h.duration ? `${h.text} for ${h.duration}${s}.` : `${h.text}.`;
@@ -1222,7 +1222,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 66'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 67'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1448,7 +1448,8 @@ const LESSONS = [
     { say: '<p>Three sites lie across the middle of the field. Claim them to grow your army.</p><p class="do">Tap All, then tap the site.</p>', at: { x: 1000, y: 1400 }, look: 'all', mark: () => ({ x: 1000, y: 1200 }), done: () => g.zones[1].owner === 0 || [0, 1, 2].some(k => near2(k, g.zones[1], 90)), rest: 300, good: '' },
     { say: '<p>Stay inside the circle until the ring is full. If enemies stand in it too, nobody can claim it.</p>', at: { x: 1000, y: 1260 }, mark: () => null, done: () => g.zones[1].owner === 0, good: 'The site is yours!' },
     { say: '<p>Each site you own gives you <b>one more squad</b>, up to 6. Card 4 is counting down to its arrival. Your site also has a tower that shoots at enemies.</p>', look: '3', next: true },
-    { say: '<p>Beaten squads come back at the yellow flag. You choose where it stands.</p><p class="do">Hold your finger on the site to move the flag there.</p>', mark: () => ({ x: 1000, y: 1200 }), done: () => g.teams[0].spawnPref === 1, good: 'New squads now arrive here.' },
+    { say: () => `<div class="ringsay"><img src="${painted(cfg.civ, 112).toDataURL()}" alt=""><p>See the <b>painted ring</b> around your base? It marks your <b>respawn point</b>. When a squad is beaten, it comes back at this ring.</p></div>`, at: { x: 1000, y: 2200 }, next: true },
+    { say: '<p>You can move the ring to any site you own, so your squads come back closer to the fight.</p><p class="do">Hold your finger on the site to move the painted ring there.</p>', mark: () => ({ x: 1000, y: 1200 }), done: () => g.teams[0].spawnPref === 1, good: 'The ring moved! Beaten squads now come back here.' },
   ]],
   ['Cliffs and forests', [
     { say: '<p><b>Cliffs</b> stop everyone. So do stakes, carts, and tents. Arrows fly over stakes, but not over cliffs or trees.</p>', at: { x: 740, y: 1100 }, next: true },
@@ -1467,7 +1468,7 @@ const LESSONS = [
     { say: '<p>Your knights have fallen! A beaten squad comes back by itself after <b>20 seconds</b>, at full strength.</p>', at: { x: 1000, y: 1560 }, look: '1', on() { if (!where(1)) muster(1, ...HOMES[1]); for (const u of g.soldiers) if (!u.team && u.k === 1) g.events.push({ e: 'death', x: u.x, y: u.y, team: 0, type: u.type, look: u.look, t: g.t }); for (const e of g.events) if (e.e === 'death') { fx.push(e); leave(e); } g.events = []; play('hit-fallb', { gain: 0.7 }); g.marches = []; g.soldiers = g.soldiers.filter(u => u.team || u.k !== 1); lesson.wait = 1; }, next: true },
     { say: '<p>While it waits, you can change what it comes back as. This is how you answer the enemy\'s army.</p><p class="do">Tap card 2 and choose another troop.</p>', look: '1', on() { mine(1).next = 'knight'; }, done: () => mine(1).next !== 'knight', good: 'Good choice.' },
     { say: '<p>You can also plan ahead for a squad that is still fighting. It changes the next time it returns.</p><p class="do">Hold card 1 and choose another troop.</p>', look: '0', on() { mine(0).next = mine(0).type; }, done: () => mine(0).state === 'alive' && mine(0).next !== mine(0).type, good: 'The small picture shows what comes next.' },
-    { say: '<p>Here they come, at your yellow flag.</p>', at: { x: 1000, y: 1260 }, look: '1', on() { lesson.wait = 0; mine(1).timer = Math.min(mine(1).timer, 3); }, done: () => mine(1).state === 'alive', rest: 1800, good: 'Your new squad has arrived.' },
+    { say: '<p>Here they come, at your painted ring. Wherever the ring is, that is where squads return.</p>', at: { x: 1000, y: 1260 }, look: '1', on() { lesson.wait = 0; mine(1).timer = Math.min(mine(1).timer, 3); }, done: () => mine(1).state === 'alive', rest: 1800, good: 'Your new squad has arrived.' },
   ]],
   ['Your hero', [
     { say: () => `<p>The card in the corner is your hero. <b>${HEROES[cfg.hero].name}</b>: ${heroText(HEROES[cfg.hero]).replace(/\.$/, '')}.</p><p class="do">Tap the hero card.</p>`, hero: true, on() { g.solo = false; g.teams[0].hero.readyAt = g.t; heroButton(); }, done: () => g.teams[0].hero.uses > 0, rest: 1600, good: 'Your hero answers the call!' },
@@ -1743,7 +1744,23 @@ function paintFog(c, w, h, k, ox, oy, alpha) {
 }
 function ring(c, p, r, prog, col, w = 10) { c.beginPath(); c.arc(p.x, p.y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog); c.strokeStyle = col; c.lineWidth = w; c.stroke(); }
 function towerAt(p, col, s) { cx.fillStyle = '#0003'; cx.fillRect(p.x - s + 6, p.y - s + 6, s * 2, s * 2); cx.fillStyle = '#d8d2c0'; cx.fillRect(p.x - s, p.y - s, s * 2, s * 2); cx.fillStyle = col; cx.fillRect(p.x - s + 6, p.y - s + 6, s * 2 - 12, s * 2 - 12); }
-function flag(c, p, s) { c.fillStyle = '#14190f'; c.fillRect(p.x - s * 0.08, p.y - s * 1.5, s * 0.16, s * 1.5); c.beginPath(); c.moveTo(p.x + s * 0.08, p.y - s * 1.5); c.lineTo(p.x + s * 1.1, p.y - s * 1.15); c.lineTo(p.x + s * 0.08, p.y - s * 0.8); c.closePath(); c.fillStyle = PICK; c.fill(); c.lineWidth = s * 0.08; c.strokeStyle = '#14190f'; c.stroke(); }
+// Where squads respawn: a painted border from the book, in the kingdom's colors, laid on the ground under the troops. Drawn once and kept
+const RING = { french: ['#24418f', '#f2cc5b', '#b3262a'], english: ['#9c2227', '#f2cc5b', '#24418f'], scottish: ['#2c6fae', '#f4f1e6', '#f2cc5b'], aztec: ['#5d2b8a', '#f2cc5b', '#2f9a83'], ming: ['#dfa417', '#a52019', '#fff0b8'] }, ringPic = {};
+function painted(civ, r) {
+  const K = 2, S = (r + 20) * 2; return ringPic[civ + r] ??= (() => {
+    const q = document.createElement('canvas'), c = q.getContext('2d'), [a, b, d] = RING[civ], W = 17, N = 24; q.width = q.height = S * K; c.scale(K, K); c.translate(S / 2, S / 2);
+    const o = (R, w, col) => { c.beginPath(); c.arc(0, 0, R, 0, 7); c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
+    o(r, W + 11, '#1b120a88'); o(r, W + 6, '#d9a93a'); o(r, W + 1.5, '#4a2f10'); o(r, W, a);
+    for (let i = 0; i < N; i++) { c.save(); c.rotate((i + 0.5) / N * 2 * Math.PI); c.translate(0, -r); c.fillStyle = b; c.beginPath();
+      if (i % 2) { c.moveTo(-7, 0); c.lineTo(0, -6); c.lineTo(7, 0); c.lineTo(0, 6); c.fill(); c.beginPath(); c.arc(0, 0, 2.4, 0, 7); c.fillStyle = d; c.fill(); }
+      else { for (const k of [0, 1, 2, 3]) { const x = [4.4, 0, -4.4, 0][k], y = [0, 4.4, 0, -4.4][k]; c.moveTo(x, y); c.ellipse(x, y, k % 2 ? 2.3 : 4, k % 2 ? 4 : 2.3, 0, 0, 7); } c.fill(); } c.restore(); }
+    o(r - W / 2 - 1.5, 1.2, '#fff0b8aa'); o(r + W / 2 + 2.6, 1, '#fff0b877'); return q;
+  })();
+}
+const ringOf = home => home === g.teams[0].base ? 128 : 112;
+function paintRing(home) { const r = ringOf(home), q = painted(g.teams[0].civ, r), h = r + 20; cx.drawImage(q, home.x - h, home.y - h, h * 2, h * 2); }
+const myArms = {}; // the player's shield, as a picture for the small map
+function arms() { const k = JSON.stringify(me.coat || PLAIN); return myArms[k] ??= (() => { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(coat(me.coat || PLAIN).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="118" ')); return i; })(); }
 // The health of any building: a little castle wall in its owner's color. It loses color from the right as it takes damage. Each part (1,000 health on a base) cracks when it is empty, and the pale bricks were lost just now.
 // x: middle, y: top of the wall without its teeth. To use it for another building, call it with that building's place, size and health
 const WALL_PAINT = [['#7fb4ff', '#2f7bff', '#1a4fb8'], ['#ff7a66', '#e8352c', '#a31c16']];
@@ -1773,9 +1790,9 @@ function draw(now) {
   for (const z of g.zones) { disc(z, RULES.zoneRadius, z.owner === null ? '#f3efe21c' : COL[z.owner] + '40', '#f3efe28c'); if (z.taker !== null && (z.owner !== null || canSee(g, 0, z))) ring(cx, z, RULES.zoneRadius, canSee(g, 0, z) ? z.progress : 1, COL[z.taker]); }
   for (const q of sel) { const s = g.teams[0].squads[q], c = s.state === 'alive' && center(g, s), o = s.order; if (!c) continue;
     if (dist(o, c) > 40) { cx.beginPath(); cx.moveTo(c.x, c.y); let at = c; for (let i = 0; i < 6; i++) { const p = route(legsOf(g, 0, s.type), at, o); cx.lineTo(p.x, p.y); if (Math.abs(p.len - dist(at, p)) < 1) break; at = p; } cx.strokeStyle = (o.then || o.kind) === 'move' ? '#ffffffb0' : '#ff9d8f'; cx.lineWidth = 4; cx.setLineDash([5, 11]); cx.stroke(); cx.setLineDash([]); } }
-  for (const z of g.zones) if (canSee(g, 0, z)) label(z.contested ? 'Contested' : z.name, z.x, z.y + RULES.zoneRadius + 34); // under the troops
+  for (const z of g.zones) if (canSee(g, 0, z)) label(z.contested ? 'Contested' : z.name, z.x, z.y + RULES.zoneRadius + (z === home ? 62 : 34)); // under the troops
   for (const f of fx) if (f.e === 'death' && f.type) sprite(g.teams[f.team].civ, f.type, 0, f.look ?? still(f.team), f.x, f.y, Math.max(0, 0.8 - (g.t - f.t)));
-  drawTroops(paused ? 0 : Math.min(0.05, frameDt) * speed, paused || g.over ? 0 : acc);
+  paintRing(home); drawTroops(paused ? 0 : Math.min(0.05, frameDt) * speed, paused || g.over ? 0 : acc);
   // Tree tops partly cover troops walking through a shortcut
   if (mapReady) { cx.globalAlpha = 0.5; for (const o of TERRAIN) if (o.kind === 'woods') drawMap(o.x0 - 6, o.y0 - 10, o.x1 + 6, o.y1 + 10); cx.globalAlpha = 1; }
   fx = fx.filter(f => g.t - f.t < (f.e === 'death' ? 0.8 : 0.18));
@@ -1784,11 +1801,8 @@ function draw(now) {
   const fk = fog.width / vw; paintFog(fc, fog.width, fog.height, fk, fog.width / 2 - cam.x * fk, fog.height / 2 - cam.y * fk, 0.62);
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(fog, 0, 0, cv.width, cv.height); world();
   for (const f of forts) if (f.rise > 0 && !f.K && !canSee(g, 0, f.at)) drawFlag(f); // who owns what is never hidden
-  // Respawn flag: drawn on this player's screen only
-  cx.setLineDash([12, 10]); cx.beginPath(); cx.arc(home.x, home.y, 124, 0, 7); cx.lineWidth = 5; cx.strokeStyle = PICK; cx.stroke(); cx.setLineDash([]);
-  const atHome = home === g.teams[0].base; flag(cx, atHome ? { x: home.x + 88, y: home.y - 84 } : { x: home.x + 62, y: home.y - 58 }, 46); label('Respawn', home.x, home.y - (atHome ? 164 : 134), 14, PICK);
   for (const s of g.teams[0].squads) { const c = s.state === 'alive' && center(g, s); if (c) label(s.k + 1, c.x, c.y - (s.type === 'knight' ? 50 : 46), 17, sel.includes(s.k) ? PICK : '#fff'); }
-  for (const z of g.zones) if (!canSee(g, 0, z)) label(z.name, z.x, z.y + RULES.zoneRadius + 34);
+  for (const z of g.zones) if (!canSee(g, 0, z)) label(z.name, z.x, z.y + RULES.zoneRadius + (z === home ? 62 : 34));
   const chosen = g.teams[0].spawnPref; if (chosen !== null && chosen >= 0 && home === g.teams[0].base) label('Respawn blocked', g.zones[chosen].x, g.zones[chosen].y - 112, 14, '#ff9d8f');
   const weak = i => { if (g.drill) return ''; const s = towerStrength(g, i); return s === 0 ? ': tower off' : s < 1 ? ': tower at half' : ''; };
   label('Enemy base' + weak(1), F.w / 2, BAR_TOP - 19); label('Your base' + weak(0), F.w / 2, BAR_LOW - 19);
@@ -1992,7 +2006,7 @@ function drawMini(home) {
   for (const s of g.teams[0].squads) { const c = s.state === 'alive' && center(g, s); if (c) dot(c, sel.includes(s.k) ? PICK : COL[0], 58); }
   for (const T of g.teams) { const B = T.bands[GUARD - 10], c = B.state === 'alive' && (T.i ? seenCenter(g, B) : center(g, B)); if (c) dot(c, COL[T.i], 40); }
   for (const T of g.teams) if (T.keep && (!T.i || canSee(g, 0, T.keep))) { mx.fillStyle = '#14190f'; mx.fillRect(T.keep.x - 70, T.keep.y - 70, 140, 140); mx.fillStyle = COL[T.i]; mx.fillRect(T.keep.x - 48, T.keep.y - 48, 96, 96); }
-  flag(mx, { x: home.x + 60, y: home.y - 20 }, 210);
+  { const i = arms(); if (i.naturalWidth) mx.drawImage(i, home.x - 150, home.y - 430, 300, 354); }
   mx.strokeStyle = '#fff'; mx.lineWidth = 24; mx.strokeRect(cam.x - vw / 2, cam.y - vh / 2, vw, vh);
 }
 function status() {
@@ -2072,7 +2086,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 66';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 67';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
