@@ -23,7 +23,7 @@ def trail(pts,w):
     global S
     L=np.zeros(S.shape[:2],np.uint8);p=np.array([[P(x),P(y)] for x,y in pts],np.int32);cv2.polylines(L,[p],False,255,int(w*q),cv2.LINE_AA);m=G(L/255.,3.2);m=np.clip(m*1.5+noise(*m.shape,5)*.13*(m>.02)-.1,0,1)[...,None]*.85;lum=S.mean(2);fine=(lum-G(lum,7))[...,None];S=S*(1-m)+(np.array([172,154,120])*np.clip(G(lum,16)/118,.7,1.1)[...,None]+fine*.6)*m
 T1=(([(402,905),(394,870),(388,820),(392,770),(402,745)],13),([(528,1030),(570,1012),(625,1008),(672,1012),(700,1020)],14),([(1621,1462),(1614,1496),(1607,1530),(1606,1590),(1602,1650)],13),([(1526,1334),(1496,1355),(1462,1373),(1420,1387),(1372,1392),(1318,1384)],14))
-if 'edge' in LAY:N=[(478,702),(545,712),(618,752),(676,830),(712,920),(730,1000)];T1=(T1[1],T1[3],(N,12),([(2000-x,2400-y) for x,y in N],12))
+if 'edge' in LAY:N=[(478,702),(545,712),(618,752),(676,830),(712,920),(730,1000)];T1=(T1[1],T1[3]) # the two paths along the foot of the cliffs (N) were taken out again
 for l,w in T1:trail(l,w)
 # ---- crags: a height map, worked out at double size and seen from the south at the same slant as the towers
 RID=LAY.get('rock')
