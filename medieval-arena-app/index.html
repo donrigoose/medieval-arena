@@ -214,7 +214,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 64</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Find player match<small>Not ready yet</small></button></nav><p id="homeNote" aria-live="polite">Version 65</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -1143,7 +1143,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catc
 // Sound. The battle is made from public-domain recordings (art/sound/CREDITS.md). CHOSEN holds the final sounds, TUNES the menu music still being chosen
 const TUNES = { 0: 'Great hall', 2: 'Market fair', 3: 'By the fire', 4: "King's feast", 5: "The bard's tale", 6: 'Old tower inn' }, // numbers match the files, so a saved choice stays the same tune when another is dropped
    CHOSEN = { spear: 0, knight: 1, archer: 0, win: 1, loss: 0, battle: 2, cannon: 3 };
-const LOOP = { music1: 50.5263, music3: 76.8, music4: 87.2727, music5: 75.1291, music6: 57.9717, music7: 58.2583, battle3: 43.5825, sudden2: 13.2692 }; // seconds before each one comes round again
+const LOOP = { music1: 50.5263, music3: 76.8, music4: 87.2727, music5: 75.1291, music6: 57.9717, music7: 58.2583, battle3: 43.5825, sudden2: 13.2692, glow1: 8 }; // seconds before each one comes round again
 { const v = me.sound || {}; const n = (x, d, lo, hi) => Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; me.sound = { musicVol: n(v.musicVol, 60, 0, 100), fxVol: n(v.fxVol, 80, 0, 100), set: 2 }; me.sound.music = v.music in TUNES ? +v.music : 0; }
 let ac = null, fxOut, musicOut, tuneOn = null, wanted = '', lastHit = {}; const clips = {};
 function clip(name) { return clips[name] ??= fetch(`sounds/${name}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); p?.catch?.(no); })).catch(() => { delete clips[name]; return null; }); }
@@ -1161,7 +1161,7 @@ document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? 
 const ARMS = ['spear', 'knight', 'archer'], TAKES = 'abcde', oneOf = l => l[Math.floor(Math.random() * l.length)];
 const fileFor = (k, v = '', i = CHOSEN[k] ?? me.sound.music) => (ARMS.includes(k) ? 'hit-' : '') + k + (i + 1) + v;
 const cannon = part => part + (CHOSEN.cannon + 1) + oneOf('abc'); // part: gun or ball
-function loadPicks() { for (const v of 'abc') { clip('gun' + (CHOSEN.cannon + 1) + v); clip('ball' + (CHOSEN.cannon + 1) + v); }  for (const v of TAKES) { for (const k of ARMS) clip(fileFor(k, v)); clip('hit-fall' + v); } for (const n of ['count1', 'start1', 'ready1', 'sudden', 'sudden2', fileFor('win'), fileFor('loss')]) clip(n); }
+function loadPicks() { for (const v of 'abc') { clip('gun' + (CHOSEN.cannon + 1) + v); clip('ball' + (CHOSEN.cannon + 1) + v); }  for (const v of TAKES) { for (const k of ARMS) clip(fileFor(k, v)); clip('hit-fall' + v); } for (const n of ['count1', 'start1', 'ready1', 'cast1', 'glow1', 'sudden', 'sudden2', fileFor('win'), fileFor('loss')]) clip(n); }
 async function play(name, { gain = 1, pan = 0, rate = 1, wait = 0 } = {}) {
   if (!ac || !me.sound.fxVol) return; const asked = ac.currentTime, b = await clip(name); if (!b || ac.currentTime - asked > 0.6 && wait >= 0) return;
   const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; v.gain.value = gain; s.connect(v); if (ac.createStereoPanner && pan) { const p = ac.createStereoPanner(); p.pan.value = pan; v.connect(p); p.connect(fxOut); } else v.connect(fxOut); s.start(ac.currentTime + Math.max(0, wait)); s.v = v; return s;
@@ -1192,7 +1192,14 @@ function mood(dt) {
   if (!ac || performance.now() < moodAt) return; moodAt = performance.now() + 150; if (g.over) return;
   const down = paused && g.t > 0 ? 0.25 : 1, late = isSudden(g), set = (k, name, out, to, slow) => { const q = layer(k, name, out); if (q) fade(q, to * down, slow); };
   if (g.t > 0) set('tune', fileFor('battle'), musicOut, lesson ? 0.8 : late ? 1.7 : 1.4, 0.5);
+  glowSound(g.t < g.teams[0].hero?.until, down, late);
   if (late) set('drums', 'sudden2', musicOut, 0.95, 0.8); // war drums behind the music
+}
+// Your own hero card: one sound as you use it, then a quiet glow for as long as its power lasts. The other player hears neither
+function castSound() { play('cast1', { gain: isSudden(g) ? 1.5 : 1.25 }); }
+function glowSound(on, down, late) {
+  if (on) { const q = layer('glow', 'glow1', fxOut); if (q) fade(q, (late ? 1.5 : 1.2) * down, 0.25); }
+  else if (war.glow) { quit(war.glow, 0.3); war.glow = undefined; }
 }
 let heard = null;
 async function sample(k) { heard?.stop?.(); heard = null; const n = ++sample.n, b = await play(fileFor(k, oneOf(TAKES)), { gain: 0.9, wait: -1 }); if (n !== sample.n) return b?.stop(); heard = b; }
@@ -1219,7 +1226,7 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 64'; }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 65'; }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1572,7 +1579,7 @@ $('hero').onclick = () => {
   if (spec.ride && g.t >= h.readyAt && !g.teams[0].squads.some(s => s.state === 'alive' && s.type === 'knight')) return say('Save it for when you have knights on the field.');
   if (h.id === 'cuauhtemoc' && g.t >= h.readyAt && !g.teams[0].squads.some(s => s.state === 'alive' && s.type === 'archer')) return say('Save it for when you have atlatl throwers on the field.');
   if (spec.hide && g.t >= h.readyAt && !g.teams[0].squads.some(s => s.state === 'alive' && s.type !== 'knight' && g.t - s.combat > 1)) return say('Your archers and spearmen can\'t hide in the middle of a fight.');
-  if (command(g, 0, { type: 'hero' })) { navigator.vibrate?.(35); heroButton(); }
+  if (command(g, 0, { type: 'hero' })) { navigator.vibrate?.(35); castSound(); heroButton(); }
   else if (g.t >= h.until) say(`${spec.name} is ready in ${Math.ceil(h.readyAt - g.t)}s. ${heroLine(spec)}`);
 };
 function selectAll() { const up = g.teams[0].squads.filter(s => s.state === 'alive').map(s => s.k); if (up.length) sel = up; allPick = sel.join(); bar(); }
@@ -1641,7 +1648,7 @@ const NO_KEEP = { fog: 'You can only build where you can see.', site: 'Too close
 function placeKeep(p) {
   const H = HEROES[g.teams[0].hero.id]; if (H.guard && !guardPost(g, 0, p)) { navigator.vibrate?.(40); return say('Guards can only go to a site you hold or your base.'); } if (H.barrage && !canSee(g, 0, p)) { navigator.vibrate?.(40); return say('Your cannons can only aim where you can see.'); }
   const why = H.keep && noKeep(g, 0, p); if (why) { navigator.vibrate?.(40); return say(NO_KEEP[why]); }
-  if (command(g, 0, { type: 'hero', x: p.x, y: p.y })) { aiming = false; navigator.vibrate?.(35); heroButton(); }
+  if (command(g, 0, { type: 'hero', x: p.x, y: p.y })) { aiming = false; navigator.vibrate?.(35); castSound(); heroButton(); }
 }
 function clearPending() { if (first) clearTimeout(first.timer); first = null; }
 function attackFrom(f) {
@@ -2069,7 +2076,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 64';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 65';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
