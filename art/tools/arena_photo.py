@@ -4,7 +4,7 @@ D='/home/claude/repo/medieval-arena-app/';s=open(D+'index.html').read()
 def r(a,b):
     global s
     assert s.count(a)==1,a;s=s.replace(a,b)
-r("route_(); requestAnimationFrame(frame);","window.T={get g(){return g},get scale(){return scale},look(x,y){cam={x,y};clampCam()},photo(){const o=[cv.width,cv.height,vw,vh,scale,dpr,cam];window.CLEAR=1;cv.width=3000;cv.height=3930;vw=2000;vh=2620;scale=1.5;dpr=1;cam={x:1000,y:1200};draw(performance.now());const u=cv.toDataURL('image/png');window.CLEAR=0;[cv.width,cv.height,vw,vh,scale,dpr,cam]=o;return u}};route_(); requestAnimationFrame(frame);")
+r("route_(); requestAnimationFrame(frame);","window.T={get g(){return g},get scale(){return scale},look(x,y){cam={x,y};clampCam()},photo(){const o=[cv.width,cv.height,vw,vh,scale,dpr,cam];window.CLEAR=1;cv.width=3000;cv.height=3852;vw=2000;vh=2568;scale=1.5;dpr=1;cam={x:1000,y:1200};draw(performance.now());const u=cv.toDataURL('image/png');window.CLEAR=0;[cv.width,cv.height,vw,vh,scale,dpr,cam]=o;return u}};route_(); requestAnimationFrame(frame);")
 r("cx.drawImage(fog, 0, 0, cv.width, cv.height);","if (!window.CLEAR) cx.drawImage(fog, 0, 0, cv.width, cv.height);")
 r("function label(t, x, y, px = 14, col = '#fff') {","function label(t, x, y, px = 14, col = '#fff') { if (window.CLEAR) { const o = scale; scale = .5; window.CLEAR = 0; label(t, x, y, px, col); window.CLEAR = 1; scale = o; return; }")
 r("const onScreen = (p, m = 90) =>","const onScreen = (p, m = 90) => window.CLEAR ||")
