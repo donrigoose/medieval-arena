@@ -1,6 +1,6 @@
 // Made by art/tools/build_sw.py. Do not edit by hand.
 // The whole game is kept on the phone and opens from there at once. A new version downloads in the background, only the files that changed.
-const VERSION = 'Version 73', FILES = {
+const VERSION = 'Version 74', FILES = {
  "battlefield.webp": "cfa9d700d556bee3d896",
  "book-192.png": "c0486a13b8f4bd6a3100",
  "book-512.png": "7ff52a6e05f90d9d381e",
@@ -10,7 +10,7 @@ const VERSION = 'Version 73', FILES = {
  "fonts/sans-500.woff2": "11b7c3f477fac7d8bccb",
  "fonts/sans-700.woff2": "c5d2dd2060e0de5ad849",
  "fonts/sans-800.woff2": "33d7b4b14c24dc44e833",
- "index.html": "65ccf4ce5bdf023e7458",
+ "index.html": "b4053f1ca7d39175e584",
  "manifest.webmanifest": "d0bb0ed69e2376cb9cef",
  "sounds/ball4a.mp3": "f4ba4348bdec1a8f9eb3",
  "sounds/ball4b.mp3": "9c964aeb4618ff57ce5d",
@@ -62,6 +62,7 @@ const VERSION = 'Version 73', FILES = {
  "units/back-french.webp": "c0378656e751b3de1743",
  "units/back-ming.webp": "b356edfbdf34943d703f",
  "units/back-scottish.webp": "52a2db94a8c3a89abc3b",
+ "units/bars.webp": "e40b2e7acb6ce567a343",
  "units/base-aztec.webp": "b1b8f6fe83692b5c1d08",
  "units/base-aztec1.webp": "7f418a68e1bfaacd33f4",
  "units/base-aztec2.webp": "cb7072e9dc6b42c4ce7a",

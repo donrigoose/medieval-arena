@@ -23,7 +23,8 @@ double prim(const Pr&o,V p){if(o.k==0)return cone(p,o.a,o.b,o.r,o.s);
  if(o.k==2){double c=cos(o.r),s=sin(o.r),c2=cos(o.s),s2=sin(o.s);V q=p-o.a;V w(c*q.x+s*q.y,-s*q.x+c*q.y,q.z);V u(c2*w.x+s2*w.z,w.y,-s2*w.x+c2*w.z);return box(u,o.b);}
  if(o.k==4){double c=cos(o.r),s=sin(o.r);V q=p-o.a;V u(c*q.x+s*q.y,-s*q.x+c*q.y,q.z);double L=sqrt(o.b.x*o.b.x+o.b.z*o.b.z);return max(max((fabs(u.x)*o.b.z+u.z*o.b.x-o.b.x*o.b.z)/L,fabs(u.y)-o.b.y),-u.z);}
  V n=norm(o.b);V q=p-o.a;double h=dot(q,n);double d=len(q-n*h)-o.r;return sqrt(d*d+h*h)-o.s;}
-double field(const S&s,V p,int*id=0){double d=1e9;for(size_t i=0;i<s.size();i++){double e=prim(s[i],p);if(e<d){d=e;if(id)*id=i;}}return d;}
+vector<V> BC;vector<double> BR; // a ball round each piece (barricades only), to skip the far ones
+double field(const S&s,V p,int*id=0){double d=1e9;for(size_t i=0;i<s.size();i++){if(!BR.empty()){V q=p-BC[i];double m=d+BR[i];if(dot(q,q)>m*m)continue;}double e=prim(s[i],p);if(e<d){d=e;if(id)*id=i;}}return d;}
 double hit(const S&s,V o,V d,double mx){double t=0;for(int i=0;i<130;i++){double e=field(s,o+d*t);if(e<.012)return t;t+=e*.92;if(t>mx)break;}return -1;}
 V tex(const Pr&o,V p,V n){double g=fb(p*.9);V c=o.c;
  switch(o.m){case WOOD:{V ax=norm(o.k==0?o.b-o.a:V(cos(o.r),sin(o.r),0));double u=dot(p-o.a,ax);V r=p-o.a-ax*u;double gr=ns(V(r.x*2.4+7*o.a.x,r.y*2.4+o.a.y,u*.17+r.z*1.4)),fi=ns(V(r.x*7,r.y*7+o.a.x,u*.4));c=c*(.55+.62*gr)*(.8+.4*fi);if(gr<.27)c=c*.62;break;}
@@ -78,7 +79,14 @@ int main(int ac,char**av){string n=av[1];double x0=atof(av[2]),y0=atof(av[3]),x1
  if(n=="fire"){for(int i=0;i<10;i++){double a=i*M_PI/5;Sp(V(cos(a)*9,sin(a)*9,.6),V(R(2.2,3),R(2,2.7),R(1.8,2.5)),STONE,RK*R(.7,1));}for(int i=0;i<5;i++){double a=i*2*M_PI/5+.3;C(V(cos(a)*7,sin(a)*7,.8),V(-cos(a)*1.5,-sin(a)*1.5,6.5),1.35,1.1,WOOD,DK*.75);}Sp(V(0,0,0),V(7,7,1.2),ASH,V(.12,.1,.09));}
  if(n=="catapult"){for(double s:{-1.,1.}){C(V(-24,s*8,5),V(24,s*8,5),1.9,1.9,WOOD,LOG);C(V(-3,s*8,5),V(1,s*8,30),1.6,1.5,WOOD,LOG2);C(V(17,s*8,5),V(1,s*8,29),1.4,1.4,WOOD,LOG2);for(double x:{-18.,18.})wheel(V(x,s*11,6),V(0,1,0),6);}C(V(-18,-9,5),V(-18,9,5),1.5,1.5,WOOD,LOG);C(V(18,-9,5),V(18,9,5),1.5,1.5,WOOD,LOG);C(V(1,-10,29),V(1,10,29),2,2,WOOD,LOG);C(V(-4,-9,8),V(-4,9,8),2.8,2.8,ROPE,RP);C(V(-4,0,8),V(-31,0,20),1.8,1.5,WOOD,LOG2);C(V(-31,0,20),V(-32,0,24),3,5,WOOD,DK);Sp(V(-32,0,25),V(4,4,4),STONE,RK);}
  if(n=="stones"){for(int i=0;i<7;i++)Sp(V(R(-8,8),R(-6,6),i<5?3:7.5),V(3.8,3.8,3.8),STONE,RK*R(.8,1.05));}
+ if(n.rfind("bar",0)==0){ // a barricade: sharpened logs lashed to a rail and pointed at the enemy, on a low bank of earth. ax,ay: half its length on the map; ox,oy: where the enemy comes from
+  double ax=atof(av[6]),ay=atof(av[7]),ox=atof(av[8]),oy=atof(av[9]);V A(ax,-ay/.70711,0),O=norm(V(ox,-oy/.70711,0));double L=len(A);V u=A*(1/L);O=norm(O-u*dot(O,u));sd=(unsigned)(fabs(ax)*31+fabs(ay)*57+ox*13+oy*7+99);for(int i=0;i<9;i++)R(0,1);V Z(0,0,1);
+  for(double t=-L+2;t<=L-1;t+=6.5)Sp(u*(t+R(-1,1))+O*R(-1.5,2.5)+Z*-1.8,V(R(6,8.5),R(6,8.5),R(3.4,4.8)),STONE,V(.36,.275,.18)*R(.85,1.12));
+  for(double t=-L;t<L-.1;){double e=min(L,t+R(52,64));if(L-e<18)e=L;C(u*(t-2)+O*1.5+Z*(11.6+R(-.5,.5)),u*(e+2)+O*1.5+Z*(11.6+R(-.5,.5)),2.0,1.8,WOOD,LOG2);t=e;}
+  int k=0;for(double t=-L+2.5;t<=L-2;t+=R(6.2,7.6),k++){V b=u*(t+R(-.8,.8));bool up=k%4==2;double f=up?R(5,8):R(13,17),z=up?R(25,30):R(19,24);logp(b-O*(up?1.5:R(6,8))-Z*1.5,b+O*f+u*R(-1.6,1.6)+Z*z,R(1.75,2.25),6.5);if(k%2==0)T(b+O*1.7+Z*11.6,u,2.5,.6,ROPE,RP);}
+  for(double t=-L+9;t<=L-6;t+=27)C(u*t-O*13-Z,u*(t+1)+O*1+Z*12.5,1.6,1.4,WOOD,LOG);}
  #include "camps.inc"
+ if(n.rfind("bar",0)==0&&ac>6)for(auto&o:cur){if(o.k==0){BC.push_back((o.a+o.b)*.5);BR.push_back(len(o.a-o.b)*.5+max(o.r,o.s));}else if(o.k==1){BC.push_back(o.a);BR.push_back(max(o.b.x,max(o.b.y,o.b.z)));}else{BC.push_back(o.a);BR.push_back(o.r+o.s);}}
  int W=(int)((x1-x0)*px),Hh=(int)((y1-y0)*px);vector<unsigned char>out(W*Hh*4);double e=M_PI/4;V rt(1,0,0),up(0,sin(e),cos(e)),fw(0,cos(e),-sin(e));V L=norm(V(-.82,.5,.95));
  #pragma omp parallel for schedule(dynamic,4)
  for(int j=0;j<Hh;j++)for(int i=0;i<W;i++){V c;double a=0;for(int k=0;k<9;k++){double sx=x0+(i+(k%3+.5)/3)/px,sy=-(y0+(j+(k/3+.5)/3)/px);V o=rt*sx+up*sy-fw*160;double t=hit(cur,o,fw,340);double tg=-o.z/fw.z;if(t>0&&t<tg){V p=o+fw*t;int id=0;field(cur,p,&id);double h=.02;V n=norm(V(field(cur,p+V(h,0,0))-field(cur,p-V(h,0,0)),field(cur,p+V(0,h,0))-field(cur,p-V(0,h,0)),field(cur,p+V(0,0,h))-field(cur,p-V(0,0,h))));double sh=hit(cur,p+n*.08,L,120)>0?0:1,df=max(0.,dot(n,L))*sh;double ao=1;for(int q=1;q<4;q++)ao-=(q*1.1-field(cur,p+n*(q*1.1)))*.16/q;ao=cl(ao*(p.z<3?.72+.093*p.z:1),.25,1);const Pr&O=cur[id];V al=tex(O,p,n);V li=V(1.28,1.18,.98)*df+V(.4,.47,.56)*(.62+.38*n.z)*ao*.92+V(.12,.13,.05)*(1-n.z)*.5*ao;V co=al*li;if(O.m==IRON||O.m==STEEL||O.m==GOLD){V hv=norm(L-fw);double s=pow(max(0.,dot(n,hv)),O.m==IRON?18:42)*sh;co=co+V(1,.97,.9)*s*(O.m==IRON?.28:.75);}c=c+co;a+=1;}
