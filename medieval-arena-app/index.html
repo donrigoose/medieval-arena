@@ -239,7 +239,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="maid" data-go="campaign">Campaign<small>Joan of Arc</small></button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 89</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="maid" data-go="campaign">Campaign<small>Joan of Arc</small></button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 90</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -600,7 +600,8 @@ function hunt(g) {
   for (const s of E.squads) s.leash = s.type === 'archer' ? 110 : 600; strikeBack(g);
   for (const k of m.talbot.men) { const s = E.squads[k], c = s.state === 'alive' && center(g, s); if (!c || s.order.kind === 'attack') continue; if (W.stage === 3 || near(c, m.talbot.sight)) { const t = ours.reduce((a, u) => dist(u, c) < dist(a, c) ? u : a); command(g, 1, { type: 'attack', squad: k, target: t.k }); } }
   if (!W.army && W.stage && g.t - W.at > m.army.at) { W.army = true; for (const q of m.army.men) { place(g, { ...q, team: 0 }); command(g, 0, { type: 'advance', squad: q.k, x: q.x, y: q.y - 330 }); } tell('army', m.army.men[0]); }
-  if (E.squads[m.talbot.k].state !== 'alive') end(g, 0, 'quest');
+  const last = E.squads.some(s => s.state === 'alive'); if (!W.caught && E.squads[m.talbot.k].state !== 'alive') { W.caught = true; if (last) tell('caught', m.talbot); }
+  if (W.stage === 3 && !last) end(g, 0, 'quest');
 }
 // Patrols walk their rounds until they see someone. Trees hide whoever is among them. Out of sight for a few seconds, and they give up and ride back
 function patrols(g) {
@@ -1452,7 +1453,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
 // If an iPhone still keeps part of the screen from the app, try once more, and say so beside the version number
 const short_ = () => { const gap = navigator.standalone && innerHeight > innerWidth ? screen.height - innerHeight : 0; return gap > 8 ? ` · ${innerHeight} of ${screen.height}` : ''; };
 if (navigator.standalone) { const look = () => { document.documentElement.classList.toggle('short', !!short_()); if (scrollY) scrollTo(0, 0); if (!$('home').hidden) drawHome(); }; for (const ms of [1500, 4000]) setTimeout(look, ms); addEventListener('resize', () => setTimeout(look, 300)); }
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 89' + short_(); }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 90' + short_(); }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1683,7 +1684,7 @@ const PATAY = { name: 'patay', w: 1600, h: 3000, goal: { x: -9000, y: -9000, r: 
   props: [['wagon', 660, 400, 1.4], ['cart', 950, 395, 1.3], ['stores', 560, 420, 1.3], ['banners-english', 745, 380, 1.4], ['horses', 1060, 400, 1.3], ['wagon', 1000, 1000, 1.4], ['cart', 560, 1445, 1.3], ['bows', 1120, 1405, 1.3], ['bows', 920, 1880, 1.3], ['stores', 690, 985, 1.2], ['stones', 1000, 2250, 1.8], ['stones', 420, 1680, 1.8]],
   rests: [{ x: 1240, y: 1330, r: 135 }],
   squads: [{ k: 0, type: 'knight', n: 1, x: 800, y: 2800, lead: true, pace: 0.9 }, { k: 1, type: 'knight', n: 6, x: 700, y: 2720 }, { k: 2, type: 'knight', n: 6, x: 900, y: 2720 }, { k: 3, type: 'knight', n: 6, x: 800, y: 2675 },
-    { team: 1, k: 0, type: 'archer', n: 12, x: 800, y: 1900 }, { team: 1, k: 1, type: 'archer', n: 12, x: 590, y: 1480 }, { team: 1, k: 2, type: 'archer', n: 12, x: 1040, y: 1470 }, { team: 1, k: 3, type: 'archer', n: 16, x: 800, y: 1010 }, { team: 1, k: 4, type: 'knight', n: 5, x: 800, y: 430 }, { team: 1, k: 5, type: 'spear', n: 10, x: 800, y: 540 }],
+    { team: 1, k: 0, type: 'archer', n: 12, x: 800, y: 1900 }, { team: 1, k: 1, type: 'archer', n: 12, x: 590, y: 1480 }, { team: 1, k: 2, type: 'archer', n: 12, x: 1040, y: 1470 }, { team: 1, k: 3, type: 'archer', n: 16, x: 800, y: 1010 }, { team: 1, k: 4, type: 'knight', n: 5, x: 800, y: 430 }, { team: 1, k: 5, type: 'spear', n: 7, x: 800, y: 540 }],
   hunt: { stag: { at: 2470, late: 40, from: [520, 2380], to: [900, 1890] }, busy: 0.55, ready: 1.3, grit: 0.12, heart: 45,
     lines: [{ k: 0, x: 800, y: 1900, wide: 190, need: 12 }, { k: 1, x: 590, y: 1480, wide: 110, need: 24 }, { k: 2, x: 1040, y: 1470, wide: 150, need: 24 }, { k: 3, x: 800, y: 1010, wide: 185, need: 36 }, { k: 0, x: 610, y: 560, wide: 120, need: 24, n: 10, late: true }, { k: 1, x: 990, y: 560, wide: 120, need: 24, n: 10, late: true }],
     talbot: { k: 4, men: [4, 5], x: 800, y: 430, sight: 260 }, army: { at: 14, men: [{ k: 4, type: 'spear', n: 10, x: 740, y: 2900 }, { k: 5, type: 'archer', n: 10, x: 860, y: 2900 }] } } };
@@ -1700,7 +1701,7 @@ const MAID = [
     won: ['L', 'es Tourelles has fallen.', ' An arrow had struck Joan above the breast that day, and the captains were ready to call off the attack. She came back to the ditch with her banner, and the army followed her in.</p><p>That night she crosses the bridge into Orléans, and every bell in the city rings. The next morning the English leave their last forts and march away. The siege is over.</p><p>People now call her the Maid of Orléans. But an English army is still out there, and it is heading north, toward Patay.'],
     lost: ['T', 'he trumpets call', ' the army back from the wall. Joan kneels among the vines for a short prayer, then takes up her banner again. The fort will still be there.'] }, { id: 'patay', name: 'Patay', when: 'June 1429', spot: [41.4, 51.5], map: PATAY, pic: 'stag', endPic: 'talbot',
     open: ['A', 'n English army is marching north,', ' away from the Loire. It is led by John Talbot, the most feared English captain in France, and by Sir John Fastolf.</p><p>The French captains remember what English longbowmen do from behind a row of sharp stakes. At Agincourt, those stakes broke the knights of France. "Have you good spurs?" Joan asks them. They wonder if she means to run away. No, she says: the English will run, and you will need spurs to catch them.</p><p>Somewhere ahead, hidden by woods and hedges, the longbowmen are cutting stakes again. Ride fast.'],
-    aim: 'Break the English before their stakes are up', tips: ['You don\'t know where the English are. Ride north until something gives them away.', 'Every line of longbowmen needs time to set its stakes. Ride into them, and the work stops.', 'Finished stakes stop horses, and the archers behind them hit much harder. Ride around the end of the line.', 'Knights can\'t ride through woods. Rest at the farm to heal and to get lost riders back.', 'Break a line before its stakes are up, and your whole army heals.', 'If Joan falls, the battle is lost. Fallen squads don\'t come back.'], go: 'Sound the charge', again: 'Charge again', first: 'Find the English. Ride north along the road.', sum: (men, long) => `Talbot was taken after ${long}, with ${men} of your soldiers still standing.`,
+    aim: 'Break the English before their stakes are up', tips: ['You don\'t know where the English are. Ride north until something gives them away.', 'Every line of longbowmen needs time to set its stakes. Ride into them, and the work stops.', 'Finished stakes stop horses, and the archers behind them hit much harder. Ride around the end of the line.', 'Knights can\'t ride through woods. Rest at the farm to heal and to get lost riders back.', 'Break a line before its stakes are up, and your whole army heals.', 'Take Talbot and beat every last one of the English to win.', 'If Joan falls, the battle is lost. Fallen squads don\'t come back.'], go: 'Sound the charge', again: 'Charge again', first: 'Find the English. Ride north along the road.', sum: (men, long) => `Talbot was taken after ${long}, with ${men} of your soldiers still standing.`,
     won: ['I', 't is over in an hour.', ' The longbowmen never finish their wall of stakes. More than two thousand English are killed or taken that day, and the French lose only a handful. Talbot himself is a prisoner. Fastolf gets away.</p><p>The story goes that Joan found a dying English soldier on the field. She got down from her horse, held his head, and wept.</p><p>The road to the north lies open now. At its end is the city of Reims, where the kings of France are crowned.'],
     lost: ['T', 'he stakes held', ', and the arrows did the rest. But the English are still on the road, and your horses are still faster than their feet.'] }, { id: 'reims', name: 'The March to Reims', when: 'July 1429', spot: [71.4, 38.6] }, { id: 'compiegne', name: 'Compiègne', when: 'May 1430', spot: [57, 31.5] },
 ];
@@ -1709,7 +1710,7 @@ const questDone = id => !!me.quests?.[id];
 const LANDS = {}; // painted lands are only fetched when a story is opened
 function landOf(m) {
   return LANDS[m.name] ||= (() => { const q = { im: new Image(), small: null, ok: false }; q.load = new Promise(ok => { q.im.onload = () => { const c = q.small = document.createElement('canvas'); c.width = 280; c.height = Math.round(280 * m.h / m.w); const k = q.im.width / (m.w + 240); c.getContext('2d').drawImage(q.im, 120 * k, 400 * k, m.w * k, m.h * k, 0, 0, c.width, c.height); q.ok = true; ok(true); }; q.im.onerror = () => { delete LANDS[m.name]; ok(false); }; }); q.im.src = `campaign/${m.name}-land.webp`;
-    if (m.hunt) for (const f of [0, 1, 2, 3]) { const i = art['stag' + f] = new Image(); i.src = `campaign/stag${f}.webp`; } for (const n of [...m.houses.map(h => h[0]), ...(m.more || [])]) { const i = art['house-' + n] = new Image(); i.src = `campaign/${n}.webp`; }
+    if (m.hunt) for (const f of [0, 1, 2, 3]) { const i = art['stag' + f] = new Image(); i.src = `campaign/stag${f}.webp`; } if (m.hunt) { const i = art.stakes = new Image(); i.src = 'campaign/stakes.webp'; } for (const n of [...m.houses.map(h => h[0]), ...(m.more || [])]) { const i = art['house-' + n] = new Image(); i.src = `campaign/${n}.webp`; }
     m.stand ||= [...m.trees.map(([x, y, n, s]) => ({ n, tree: true, s, fade: 1, at: { x, y } })), ...m.props.map(([n, x, y, s, lit = 0]) => ({ n, team: n.includes('french') ? 0 : 1, s, lit, at: { x, y } })), ...m.houses.map(([n, x, y]) => ({ house: n, mid: { x, y }, at: { x, y: y + HOUSES[n][4] } }))]; return q; })();
 }
 function drawCampaign() {
@@ -2158,7 +2159,8 @@ function draw(now) {
   const weak = i => { if (g.drill) return ''; const s = towerStrength(g, i); return s === 0 ? 'Tower off' : s < 1 ? 'Tower at half' : ''; }; // only said when it changes the fight
   if (weak(1)) label(weak(1), F.w / 2, BAR_TOP - 19); if (weak(0)) label(weak(0), F.w / 2, BAR_LOW + 62);
   if (g.hunt) { drawStag(); drawWork(); }
-  if (g.war) { const E = g.teams[1].base, F_ = g.teams[0].base; for (const b of [E, F_]) { const q = b.hp / b.max, mine = b === F_; b.shown = Math.max(q, (b.shown ?? 1) - frameDt * 0.12); if (!g.over && (!mine || g.war.stage === 1 || b.hp < b.max)) healthWall(b.barX ?? b.x, b.bar, 176, 24, mine ? 0 : 1, b.hp, q, b.shown, 2, 15); }
+  if (g.war) { const E = g.teams[1].base, F_ = g.teams[0].base, hold = g.war.stage === 1; for (const b of [E, F_]) b.shown = Math.max(b.hp / b.max, (b.shown ?? 1) - frameDt * 0.12);
+    if (!g.over) { if (!hold) markGoal(); topBar(hold ? F_ : E, hold ? 0 : 1, 0); if (!hold && g.t - F_.hitAt < 6) topBar(F_, 0, 1); }
     const fell = g.war.stage > 2 ? g.war.at : -99; dust(800, 1005, 90, g.t - fell); if (g.over) dust(800, 660, 150, (performance.now() - (g.war.end ??= performance.now())) / 1000); }
   if (!quest) for (const T of g.teams) { // health, always visible on the bases
     const b = T.base, q = b.hp / RULES.baseHealth; b.shown = Math.max(q, (b.shown ?? 1) - frameDt * 0.12); healthWall(b.x, T.i ? BAR_TOP : BAR_LOW, 264, 34, T.i, b.hp, q, b.shown, 3, 18);
@@ -2350,13 +2352,11 @@ function drawFort(f) {
   if (f.T && g.t - f.fell < 1.6) { const p = (g.t - f.fell) / 1.6; for (let i = 0; i < 11; i++) { const r = (16 + (i * 7) % 13) * (0.6 + p); cx.globalAlpha = 0.55 * (1 - p); cx.fillStyle = i % 2 ? '#cbbb9c' : '#a89a80'; cx.beginPath(); cx.arc(x + Math.sin(i * 2.4) * 62 * (0.8 + p * 0.4), y + 18 + Math.cos(i * 1.7) * 34 - p * 26, r, 0, 7); cx.fill(); } cx.globalAlpha = 1; }
 }
 // The stakes of every line go up one after another. Each line keeps its own row, drawn behind or in front of the troops by where it stands
-const rowOf = l => Array.from({ length: Math.round(l.wide / 9.5) }, (_, i, a) => ({ x: l.x - l.wide + 10 + i * (l.wide * 2 - 20) / (Math.round(l.wide / 9.5) - 1), y: l.y + 56 + (i * 37 % 7) - 3, lean: (i * 53 % 9 - 4) / 9 }));
+const rowOf = l => { const n = Math.round(l.wide * 2 / 16); return Array.from({ length: n }, (_, i) => ({ x: l.x - l.wide + 8 + i * (l.wide * 2 - 16) / (n - 1) + (i * 37 % 7) - 3, y: l.y + 56 + (i % 2 ? 7 : -6) + (i * 53 % 5) - 2, v: i * 7 % 4 })); };
 function drawStakes(l, q) {
-  const row = l.row ||= rowOf(l), n = q.done * row.length;
-  row.forEach((p, i) => { const order = (i * 7) % row.length, up = Math.max(0, Math.min(1, n - order)); if (up <= 0) return; const h = 35 * up, x1 = p.x + 4 + p.lean * 5, y1 = p.y + 7 - h; cx.lineCap = 'round';
-    cx.globalAlpha = 0.25; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x + 17 * up, p.y + 7 * up); cx.lineWidth = 4; cx.strokeStyle = '#0a1206'; cx.stroke(); cx.globalAlpha = 1;
-    cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(x1, y1 + 5); cx.lineWidth = 7.4; cx.strokeStyle = '#2b1b0d'; cx.stroke(); cx.lineWidth = 5; cx.strokeStyle = '#7d5a34'; cx.stroke(); cx.beginPath(); cx.moveTo(p.x - 0.9, p.y - 1); cx.lineTo(x1 - 0.9, y1 + 6); cx.lineWidth = 1.2; cx.strokeStyle = '#b38a58'; cx.stroke();
-    cx.beginPath(); cx.moveTo(x1 - 3.2, y1 + 5); cx.lineTo(x1 + 1, y1 - 7); cx.lineTo(x1 + 3.4, y1 + 5); cx.closePath(); cx.fillStyle = '#dcbf8e'; cx.fill(); cx.lineWidth = 0.9; cx.strokeStyle = '#2b1b0d'; cx.stroke(); });
+  const row = l.row ||= rowOf(l), im = art.stakes, at = q.done * (row.length + 1.6); if (!im?.naturalWidth || q.done <= 0) return; // the bar and the row grow together: where the bar ends, a stake is just being lifted
+  const show = row.map((p, i) => ({ p, up: Math.min(1, (at - i) / 2.6) })).filter(o => o.up > 0).sort((a, b) => a.p.y - b.p.y);
+  for (const { p, up } of show) { const f = Math.min(5, Math.floor(up * 5.999)); cx.drawImage(im, 324 * f, 180 * p.v, 324, 180, p.x - 52, p.y - 44, 108, 60); }
 }
 // How far each line is with its stakes: a strip of wood that fills up. It turns red once the stakes stand
 function drawWork() {
@@ -2411,9 +2411,26 @@ function drawLand() {
   if (q && x1 > x0 && y1 > y0) cx.drawImage(im, (x0 + 120) * q, (y0 + 400) * q, (x1 - x0) * q, (y1 - y0) * q, x0, y0, x1 - x0, y1 - y0);
   const G = m.goal, b = 1 + 0.06 * Math.sin(performance.now() / 300); if (!g.war && !g.hunt) for (const [w, c] of [[11, '#23160fb0'], [6, '#ffd75e']]) oval(G.x, G.y, 46 * b, c, w);
 }
+// The health bar of what the battle is about, at the top of the screen between the clock and the small map. It never covers any troops there
+function topBar(b, team, row) {
+  const px = 1 / scale, T = $('timebox').getBoundingClientRect(), K = $('clock').getBoundingClientRect(), M = $('mini').getBoundingClientRect(), G = $('game').getBoundingClientRect(), l = Math.max(T.right, K.right) - G.left, r = (M.width ? M.left : G.right) - G.left, room = r - l - 22, fits = room >= 120;
+  const w = Math.min(300, fits ? room : Math.max(120, G.width * 0.45)), x = fits ? (l + r) / 2 : l / 2 + w / 2 + 8, y = (fits ? K.top + K.height / 2 : K.bottom + 24) - G.top + row * 36, h = 21;
+  healthWall(cam.x - vw / 2 + x * px, cam.y - vh / 2 + (y - h * 0.35) * px, w * px, h * px, team, b.hp, b.hp / b.max, b.shown, 2, 14);
+}
+// Every six seconds a red outline comes up around what has to be broken, and fades again: the gate first, then the two towers
+const EDGES = {}; function edgeOf(n, x0, y0, x1, y1) { // the outline of a part of a building, worked out once from its picture
+  const im = art['house-' + n], key = n; if (EDGES[key] || !im?.naturalWidth) return EDGES[key]; const [l, t, w, h] = HOUSES[n], z = 1.5, P = 12, W = Math.round((x1 - x0) * z) + P * 2, H = Math.round((y1 - y0) * z) + P * 2, c = document.createElement('canvas'), k = c.getContext('2d', { willReadFrequently: true }); c.width = W; c.height = H;
+  k.save(); k.beginPath(); k.rect(P, P, W - P * 2, H - P * 2); k.clip(); k.drawImage(im, P + (l - x0) * z, P + (t - y0) * z, w * z, h * z); k.restore(); const d = k.getImageData(0, 0, W, H), on = new Uint8Array(W * H), R = 3; for (let i = 0; i < on.length; i++) on[i] = d.data[i * 4 + 3] > 215 ? 1 : 0;
+  const out = k.createImageData(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (on[y * W + x]) continue; let hit = false; for (let v = -R; v <= R && !hit; v++) for (let u = -R; u <= R; u++) if (u * u + v * v <= R * R + 1 && on[(y + v) * W + x + u] && y + v >= 0 && y + v < H && x + u >= 0 && x + u < W) { hit = true; break; } if (hit) { const q = (y * W + x) * 4; out.data[q] = 255; out.data[q + 1] = 42; out.data[q + 2] = 30; out.data[q + 3] = 255; } }
+  k.clearRect(0, 0, W, H); k.putImageData(out, 0, 0); const e = document.createElement('canvas'), m = e.getContext('2d'); e.width = W; e.height = H; m.shadowColor = '#ff2a1e'; m.shadowBlur = 9; m.drawImage(c, 0, 0); m.drawImage(c, 0, 0); m.shadowBlur = 0; m.drawImage(c, 0, 0); return EDGES[key] = { c: e, x: x0 - P / z, y: y0 - P / z, w: W / z, h: H / z };
+}
+function markGoal() {
+  const fort = g.war.stage > 2, t = (g.t - (fort ? g.war.at : 0)) % 6; if (t > 2.4) return; const e = fort ? edgeOf('tourelles', -191, -162, 191, 40) : edgeOf('outwork', -78, 60, 78, 205), m = fort ? [800, 690] : [800, 835]; if (!e) return;
+  cx.globalAlpha = Math.sin(Math.PI * t / 2.4) ** 1.4; cx.drawImage(e.c, m[0] + e.x, m[1] + e.y, e.w, e.h); cx.globalAlpha = 1;
+}
 // The earthwork's gate stands open while the English ride out, and lies broken once it is taken. The fort falls at the end
 const houseNow = n => !g?.war ? n : n === 'outwork' ? g.war.stage > 2 ? 'outwork1' : g.war.open ? 'outwork2' : n : n === 'tourelles' && g.over?.winner === 0 ? 'tourelles1' : n;
-const aimNow = () => { const m = quest.q.map, W = g?.war; if (g?.hunt) { const H = g.hunt, h = m.hunt; if (!H.stage) return { x: 800, y: h.stag.at - 120, r: 0 }; const i = H.pales.findIndex((q, j) => !q.lost && !(h.lines[j].late && H.stage < 2)); if (i >= 0) return { ...h.lines[i], quiet: true }; const c = center(g, g.teams[1].squads[h.talbot.k]); return c ? { x: c.x, y: c.y, r: 0, quiet: true } : h.talbot; } if (!W) return m.goal; const b = W.stage === 1 ? g.teams[0].base : g.teams[1].base; return { x: b.x, y: W.stage === 1 ? b.y - 60 : W.stage > 2 ? b.y + 26 : b.y - 4, r: 0, quiet: true }; }; // where the gold arrow points now
+const aimNow = () => { const m = quest.q.map, W = g?.war; if (g?.hunt) { const H = g.hunt, h = m.hunt; if (!H.stage) return { x: 800, y: h.stag.at - 120, r: 0 }; const i = H.pales.findIndex((q, j) => !q.lost && !(h.lines[j].late && H.stage < 2)); if (i >= 0) return { ...h.lines[i], quiet: true }; const c = center(g, g.teams[1].squads[h.talbot.k]) || center(g, g.teams[1].squads.find(s => s.state === 'alive') || g.teams[1].squads[0]); return c ? { x: c.x, y: c.y, r: 0, quiet: true } : h.talbot; } if (!W) return m.goal; const b = W.stage === 1 ? g.teams[0].base : g.teams[1].base; return { x: b.x, y: W.stage === 1 ? b.y - 60 : W.stage > 2 ? b.y + 26 : b.y - 4, r: 0, quiet: true }; }; // where the gold arrow points now
 function dust(x, y, wide, since) { const p = since / 1.8; if (p < 0 || p >= 1) return; for (let i = 0; i < 16; i++) { const r = (18 + (i * 7) % 15) * (0.6 + p); cx.globalAlpha = 0.6 * (1 - p); cx.fillStyle = i % 2 ? '#cbbb9c' : '#a89a80'; cx.beginPath(); cx.arc(x + Math.sin(i * 2.4) * wide * (0.8 + p * 0.4), y + Math.cos(i * 1.7) * 30 - p * 34, r, 0, 7); cx.fill(); } cx.globalAlpha = 1; }
 function drawHouse(q) { const n = houseNow(q.house), [l, t, w, h] = HOUSES[n], im = art['house-' + n]; if (im?.naturalWidth) cx.drawImage(im, q.mid.x + l, q.mid.y + t, w, h); }
 // Night on the road: everything turns blue, and fires and Joan's lantern stand out. Camp fires can be seen from far away
@@ -2666,6 +2683,7 @@ function frame(now) {
       else if (e.e === 'army') notify('army', 'join', 'The main army is here', { sub: 'Spearmen and archers join you', at: e, ms: 6000 });
       else if (e.e === 'rally') { notify('rally', 'attack', 'Talbot makes a last stand', { sub: 'New stakes are going up at the village', at: e, foe: true, ms: 7000 }); say('On to the village, before he digs in!', 7000); buzz(60); }
       else if (e.e === 'talbot') { notify('talbot', 'weak', 'Their lines are broken!', { sub: 'Now take Talbot', at: e, ms: 6000 }); say('Ride Talbot down!', 6000); buzz(60); }
+      else if (e.e === 'caught') { notify('caught', 'won', 'Talbot is taken!', { sub: 'Now beat the last of his men', at: e, ms: 6000 }); buzz(60); }
       else if (e.e === 'wound') { notify('joan', 'broken', 'Joan is hit by an arrow!', { sub: 'Hold the camp until she returns', at: e, foe: true, ms: 7000 }); say('The English are coming out. Bring your squads back and hold the camp!', 8000); buzz(120); }
       else if (e.e === 'sortie') notify('sortie' + g.war.wave, 'attack', 'The English charge out!', { at: e, foe: true });
       else if (e.e === 'back') { unsay('joan'); notify('joan2', 'join', 'Joan is back!', { sub: 'Everyone heals and fights harder', at: e, ms: 7000 }); say('She lifts her banner. Now break that gate!', 7000); play('ready1', { gain: 1.3 }); buzz(60); }
@@ -2725,7 +2743,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 89';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 90';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');

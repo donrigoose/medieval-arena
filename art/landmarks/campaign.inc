@@ -41,6 +41,12 @@
      else{BX(V(x,y,0),V(w,l,h*.5),PLASTER,wl);GB(V(x,y,h-.2),l*1.14,w*1.06,l*1.15,M_PI/2,SLATE,rf);for(double q:{-.5,0.,.5})B(V(x+q*w,y-l-.1,h*.6),V(1,.5,1.8),0,0,HIDE,dark);if(R(0,1)<.5)BX(V(x+w*.55,y+1,h),V(1.7,1.7,l*.85),BRICK,V(.62,.42,.31));}}
     x+=w+gap;}}
  }
+ if(n.substr(0,5)=="stake"){ // one of the archers' stakes, lifted off the ground and driven in: stake<which><step 0 to 5>
+  int v=n[5]-'0',f=n[6]-'0';double end[4]={104,77,97,70},Ln[4]={45,48,42,46},from=end[v]>90?176:4,t=f/5.;t=t*t*(3-2*t);double a=(from+(end[v]-from)*t)*M_PI/180,L=Ln[v],sink=f==5?5:f==4?2:0;V d(cos(a),-.10*sin(a),sin(a)),b=V(0,0,1.6-sink),bk=V(.40,.27,.155)*(v%2?1.12:.94),pale(.80,.64,.42);sd=900+v;
+  V e=b+d*(L-11);C(b,b+d*(L*.5),2.75,2.55,WOOD,bk);C(b+d*(L*.5),e,2.55,2.3,WOOD,bk*1.06);C(e-d*.5,e+d*11.5,2.3,.12,PLASTER,pale);C(e-d*1.6,e+d*.2,2.42,2.34,WOOD,bk*.8); // bark below, fresh cut wood at the point
+  for(double q:{.25,.47,.66}){V k=b+d*(L*q);Sp(k+V(R(-1.4,1.4),-2.2,R(-.5,.5)),V(.9,.7,.9),WOOD,bk*.62);}
+  if(f>=3)for(int i=0;i<(f==5?17:8);i++){double q=R(0,6.28),w=R(.6,1)*(f==5?5.4:4);Sp(V(cos(q)*w,sin(q)*w*.8,.3),V(R(1.5,2.9),R(1.4,2.4),R(.9,f==5?2.5:1.5)),HIDE,V(.37,.265,.16)*R(.8,1.2));}
+ }
  if(n=="patay"){ // the village of Patay: a church, farmhouses and barns along the road
   V Q(.90,.84,.72),W(.80,.74,.62),rd(.53,.26,.16),hay(.58,.46,.25),bl(.33,.35,.38);sd=77;
   {double x=-70,y=60;BX(V(x+26,y,0),V(34,13,17),PLASTER,Q);GB(V(x+26,y,34),15,36,17,M_PI/2,SLATE,rd);for(int i=0;i<4;i++)win(x+4+i*15,y-13.2,12,2.2,10);BX(V(x-22,y,0),V(12,12,32),BRICK,W);hip(V(x-22,y,64),13.5,13.5,46,bl);win(x-22,y-12.2,40,2.4,11);C(V(x-22,y,109),V(x-22,y,120),.5,.4,GOLD,gild);}

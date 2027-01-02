@@ -3,7 +3,7 @@ import sys,subprocess,struct,os,json,numpy as np,cv2
 from PIL import Image
 here=os.path.dirname(os.path.abspath(__file__));out=here+'/../../medieval-arena-app/campaign/';os.makedirs(out,exist_ok=True)
 subprocess.run(['g++','-O3','-march=native','-ffast-math','-fopenmp',here+'/../landmarks/landmarks.cpp','-o','landmarks'],check=True,stderr=subprocess.DEVNULL)
-BOX=dict(abbey=(-68,-88,112,66),bridge=(-48,-98,66,98),tourelles=(-132,-112,214,66),tourelles1=(-132,-92,214,66),longbridge=(-48,-230,72,230),patay=(-262,-190,300,70),**{f'stag{i}':(-24,-48,44,16) for i in range(4)}) # x0 y0 x1 y1 on the map: left, top, right, bottom of the picture
+BOX=dict(abbey=(-68,-88,112,66),bridge=(-48,-98,66,98),tourelles=(-132,-112,214,66),tourelles1=(-132,-92,214,66),longbridge=(-48,-230,72,230),patay=(-262,-190,300,70),**{f'stake{v}{f}':(-52,-44,56,16) for v in range(4) for f in range(6)},**{f'stag{i}':(-24,-48,44,16) for i in range(4)}) # x0 y0 x1 y1 on the map: left, top, right, bottom of the picture
 for k,(x0,y0,x1,y1) in BOX.items():
     if sys.argv[1:] and k not in sys.argv[1:]:continue
     subprocess.run(['./landmarks',k,*map(str,(x0,y0,x1,y1)),'4','3','0'],check=True)
@@ -33,3 +33,8 @@ for K,cut in(('orleans',40),('reims',130)): # the roofs of Orléans go on to the
             off=(i*731+300)%tile.width
             for x in range(-off,w,tile.width):l=Image.new('RGBA',new.size);l.paste(tile,(x,add-int(up*Z)));new=Image.alpha_composite(new,l)
         l=Image.new('RGBA',new.size);l.paste(a,(0,add));Image.alpha_composite(new,l).save(out+K+'.webp',quality=84,method=6)
+if not sys.argv[1:] or 'stakes' in sys.argv[1:]: # all steps of all stakes in one picture: a row for each stake, 108 x 60 units to a cell, 3 pixels to a unit
+    Z=Image.new('RGBA',(324*6,180*4))
+    for v in range(4):
+        for f in range(6):a=Image.open(out+f'stake{v}{f}.webp').convert('RGBA').resize((324,180),Image.LANCZOS);Z.paste(a,(324*f,180*v));os.remove(out+f'stake{v}{f}.webp')
+    Z.save(out+'stakes.webp',quality=88,method=6)

@@ -1,6 +1,6 @@
 // Made by art/tools/build_sw.py. Do not edit by hand.
 // The whole game is kept on the phone and opens from there at once. A new version downloads in the background, only the files that changed.
-const VERSION = 'Version 89', FILES = {
+const VERSION = 'Version 90', FILES = {
  "battlefield.webp": "a3c9b49674e0aec2c9e3",
  "book-192.png": "c0486a13b8f4bd6a3100",
  "book-512.png": "7ff52a6e05f90d9d381e",
@@ -27,6 +27,7 @@ const VERSION = 'Version 89', FILES = {
  "campaign/stag1.webp": "078713bf13e29767c051",
  "campaign/stag2.webp": "b029a57854aa0d0b7b5b",
  "campaign/stag3.webp": "63d34f1d0c8365d415e8",
+ "campaign/stakes.webp": "6779ce7429962c690387",
  "campaign/talbot.webp": "29859a77869f512abdb2",
  "campaign/tourelles.webp": "29a87eb0e64f1baef8f7",
  "campaign/tourelles1.webp": "494385c91b7834d4d101",
@@ -35,7 +36,7 @@ const VERSION = 'Version 89', FILES = {
  "fonts/sans-500.woff2": "11b7c3f477fac7d8bccb",
  "fonts/sans-700.woff2": "c5d2dd2060e0de5ad849",
  "fonts/sans-800.woff2": "33d7b4b14c24dc44e833",
- "index.html": "39518aae5d68f3ef8733",
+ "index.html": "02c2ea929640ef957388",
  "manifest.webmanifest": "d0bb0ed69e2376cb9cef",
  "sounds/ball4a.mp3": "f4ba4348bdec1a8f9eb3",
  "sounds/ball4b.mp3": "9c964aeb4618ff57ce5d",
