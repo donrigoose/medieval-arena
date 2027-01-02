@@ -3,7 +3,7 @@ import sys,subprocess,struct,os,json,numpy as np,cv2
 from PIL import Image
 here=os.path.dirname(os.path.abspath(__file__));out=here+'/../../medieval-arena-app/campaign/';os.makedirs(out,exist_ok=True)
 subprocess.run(['g++','-O3','-march=native','-ffast-math','-fopenmp',here+'/../landmarks/landmarks.cpp','-o','landmarks'],check=True,stderr=subprocess.DEVNULL)
-BOX=dict(abbey=(-68,-88,112,66),bridge=(-48,-98,66,98),tourelles=(-132,-112,214,66),tourelles1=(-132,-92,214,66),longbridge=(-48,-230,72,230)) # x0 y0 x1 y1 on the map: left, top, right, bottom of the picture
+BOX=dict(abbey=(-68,-88,112,66),bridge=(-48,-98,66,98),tourelles=(-132,-112,214,66),tourelles1=(-132,-92,214,66),longbridge=(-48,-230,72,230),patay=(-262,-190,300,70),**{f'stag{i}':(-24,-48,44,16) for i in range(4)}) # x0 y0 x1 y1 on the map: left, top, right, bottom of the picture
 for k,(x0,y0,x1,y1) in BOX.items():
     if sys.argv[1:] and k not in sys.argv[1:]:continue
     subprocess.run(['./landmarks',k,*map(str,(x0,y0,x1,y1)),'4','3','0'],check=True)

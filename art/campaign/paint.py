@@ -100,6 +100,10 @@ for x0,y0,x1,y1 in L['woods']: # these stand in the game, so riders pass between
     for _ in range(int((x1-x0+y1-y0)/42)):
         s=rg.integers(4);x,y=(rg.uniform(x0,x1),y0) if s==0 else (rg.uniform(x0,x1),y1) if s==1 else (x0,rg.uniform(y0,y1)) if s==2 else (x1,rg.uniform(y0,y1))
         if not river(x,y,10):ALL.append((x,y,rg.choice(bush),rg.uniform(.7,1.1)))
+for ln in L.get('hedges',[]): # thick hedges, which nobody gets through
+    p_,u_=line(ln,int(np.hypot(ln[-1][0]-ln[0][0],ln[-1][1]-ln[0][1])/9)+2)
+    for x,y in p_:
+        for dy in(-6,5):ALL.append((x+rg.uniform(-4,4),y+dy+rg.uniform(-3,3),rg.choice(bush),rg.uniform(.85,1.15)))
 for _ in range(60): # single bushes in the open
     x,y=rg.uniform(60,W-60),rg.uniform(330,H-170)
     if not river(x,y,20) and not town(x,y,30) and all(np.hypot(*(line(p,120)[0]-[x,y]).T).min()>wd+26 for p,wd in L['roads']):ALL.append((x,y,rg.choice(bush),rg.uniform(.6,1.1)))

@@ -239,7 +239,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="maid" data-go="campaign">Campaign<small>Joan of Arc</small></button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 86</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="maid" data-go="campaign">Campaign<small>Joan of Arc</small></button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 87</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -539,7 +539,7 @@ function createGame({ civs, picks, seed = 1, heroes = civs.map(heroFor), map = n
 }
 // A squad set down on a campaign map. It does not come back when it falls
 function place(g, { team = 0, k, type, n, x, y, lead = false, pace }) {
-  const s = g.teams[team].squads[k], from = g.soldiers.length; Object.assign(s, { type, next: type, state: 'alive', timer: 0, refill: 0, combat: -99, block: null, post: null, hidden: -1, full: n, lead, pace, order: { kind: 'hold', x, y } });
+  const s = g.teams[team].squads[k], from = g.soldiers.length; Object.assign(s, { type, next: type, state: 'alive', timer: 0, refill: 0, combat: -99, block: null, post: null, hidden: -1, full: n, lead, pace, struck: null, home: { x, y }, order: { kind: 'hold', x, y } });
   for (let i = 0; i < n; i++) addSoldier(g, s, { x, y }, slot(type, i, n, team ? -1 : 1)); if (lead) for (const u of g.soldiers.slice(from)) { u.lead = true; u.tough = 0.5; }
 }
 const works_ = q => ({ ...q, max: q.hp, shown: undefined, hitAt: -99, cd: 0 });
@@ -554,20 +554,35 @@ function besiege(g) {
   if (W.stage === 1) {
     gate.hp = Math.max(gate.hp, gate.max * m.floor);
     while (W.wave < m.waves.length && g.t - W.at >= m.waves[W.wave].at) {
-      const list = m.waves[W.wave++].men; let sent = 0; for (const q of list) { const k = [2, 3, 4, 5].find(k => !up(k)); if (k === undefined) break; place(g, { ...q, k, team: 1 }); W.out.push(k); command(g, 1, { type: 'advance', squad: k, x: F.base.x + (sent++ % 2 ? 55 : -55), y: F.base.y - 70 }); } if (sent) tell('sortie', gate);
+      const list = m.waves[W.wave++].men; let sent = 0; for (const q of list) { const k = [2, 3, 4, 5].find(k => !up(k)); if (k === undefined) break; place(g, { ...q, k, team: 1 }); E.squads[k].home = null; W.out.push(k); command(g, 1, { type: 'advance', squad: k, x: F.base.x + (sent++ % 2 ? 55 : -55), y: F.base.y - 70 }); } if (sent) tell('sortie', gate);
     }
     if (J) { W.stage = 2; W.at = g.t; for (const T of TYPES) { F.stats[T] = { ...F.stats[T], dmg: F.stats[T].dmg * m.cheer.dmg, speed: F.stats[T].speed * m.cheer.speed }; } for (const u of g.soldiers) if (!u.team) { u.hp = Math.min(F.stats[u.type].hp, u.hp + 100); u.healed = g.t; } J.tough = m.grit; tell('back', J); }
   } else if (W.stage > 1 && !J) return end(g, 1, 'quest');
+  const wall = W.stage < 3 ? m.garrison.filter(q => up(q.k)) : []; if (wall.length) { // the archers behind the earthwork: as soon as it is attacked, or one of them is hit, both packs come up to the bank and shoot at whoever is there
+    const foes = g.soldiers.filter(u => !u.team && u.y > gate.y && u.y < gate.y + 260 && Math.abs(u.x - gate.x) < 420); if (foes.length && (g.t - gate.hitAt < 3 || wall.some(q => g.t - (E.squads[q.k].struck?.t ?? -9) < 3))) W.manned = g.t;
+    const on = foes.length && g.t - (W.manned ?? -99) < 5, t = on && foes.reduce((a, u) => Math.hypot(u.x - gate.x, u.y - gate.y) < Math.hypot(a.x - gate.x, a.y - gate.y) ? u : a);
+    wall.forEach((q, i) => { const s = E.squads[q.k], x = on ? Math.max(620, Math.min(980, t.x + (i ? 52 : -52))) : q.x, y = on ? 936 - Math.max(0, Math.abs(x - 800) - 90) * 0.3 : q.y; if (Math.hypot(s.order.x - x, s.order.y - y) > (on ? 40 : 5)) command(g, 1, { type: 'advance', squad: q.k, x, y }); });
+  }
+  strikeBack(g, s => wall.some(q => q.k === s.k));
   W.out = W.out.filter(up); W.open = W.stage > 2 || W.out.some(k => g.soldiers.some(u => u.team && u.k === k && u.y < gate.y + 55)); // the gate stands open while they pass
   for (const k of W.out) { const s = E.squads[k]; if (s.order.kind === 'hold' && dist(s.order, F.base) > 200) command(g, 1, { type: 'advance', squad: k, x: F.base.x, y: F.base.y - 70 }); }
   if (W.stage < 3) for (const q of m.garrison) { if (up(q.k)) { W.back[q.k] = g.t; continue; } if (g.t - (W.back[q.k] ??= g.t) > m.relief) { place(g, { ...q, team: 1, y: q.y - 90 }); E.squads[q.k].order = { kind: 'hold', x: q.x, y: q.y }; W.back[q.k] = g.t; } }
   if (W.stage < 3 && W.stage !== 1 && gate.hp <= 0) {
     if (W.stage === 0) return; W.stage = 3; W.at = g.t; W.open = true; tell('breach', gate); E.base = works_(m.fort); E.base.cd = 0;
-    for (const q of m.last) { const k = up(q.k) ? [2, 3, 4, 5].find(k => !up(k)) : q.k; if (k !== undefined) place(g, { ...q, k, team: 1 }); } for (const k of W.out) E.squads[k].order = { kind: 'hold', x: m.fort.x, y: m.fort.y + 90 }; W.out = [];
+    for (const q of m.last) { const k = up(q.k) ? [2, 3, 4, 5].find(k => !up(k)) : q.k; if (k !== undefined) place(g, { ...q, k, team: 1 }); } for (const k of W.out) { E.squads[k].order = { kind: 'hold', x: m.fort.x, y: m.fort.y + 90 }; E.squads[k].home = { x: m.fort.x, y: m.fort.y + 90 }; } W.out = []; for (const q of m.garrison) E.squads[q.k].struck = null;
   }
   if (W.stage === 3) for (const q of m.last) { if (up(q.k)) W.back[q.k] = g.t; else if (g.t - (W.back[q.k] ??= g.t) > m.rally) { place(g, { ...q, team: 1, x: 800 + (q.x - 800) / 2, y: 745 }); E.squads[q.k].order = { kind: 'hold', x: q.x, y: q.y }; W.back[q.k] = g.t; } } // fresh men come out of the fort for as long as it stands
   if (W.stage === 3 && !W.city && g.t - W.at > m.city.at) { W.city = true; W.cap++; place(g, { ...m.city, team: 0 }); command(g, 0, { type: 'advance', squad: m.city.k, x: m.fort.x, y: m.fort.y - 62 }); tell('city', m.city); }
   if (F.base.hp <= 0) return end(g, 1, 'quest'); if (W.stage === 3 && E.base.hp <= 0) end(g, 0, 'quest');
+}
+// In the campaign, a squad that is hit goes after the squad that hit it. Someone with a post to keep goes back to it when the chase gets too long
+function strikeBack(g, posted = () => false) {
+  for (const s of g.teams[1].squads) {
+    const c = s.state === 'alive' && center(g, s); if (!c || posted(s)) continue; const h = s.home, far = h ? dist(c, h) : 0, leash = s.leash ?? 430, o = s.order;
+    if (s.struck && g.t - s.struck.t < 1.2 && far < leash && !(o.kind === 'attack' && (o.target === s.struck.k || g.t - s.combat < 2)) && seenCenter(g, g.teams[0].squads[s.struck.k])) command(g, 1, { type: 'attack', squad: s.k, target: s.struck.k });
+    else if (h && o.kind === 'attack' && far > leash) { command(g, 1, { type: 'move', squad: s.k, ...h }); s.struck = null; }
+    else if (h && o.kind === 'hold' && dist(o, h) > 50 && g.t - s.combat > 2.5) command(g, 1, { type: 'advance', squad: s.k, ...h });
+  }
 }
 // Patrols walk their rounds until they see someone. Trees hide whoever is among them. Out of sight for a few seconds, and they give up and ride back
 function patrols(g) {
@@ -575,6 +590,7 @@ function patrols(g) {
   for (const P of g.map.patrols) {
     const s = g.teams[1].squads[P.k], c = s.state === 'alive' && center(g, s); if (!c) continue; const W = g.watch[P.k] ||= { i: 0, at: 0, prey: null, seen: 0, calm: 0 };
     let best = null, bd = 1e9; for (const u of g.soldiers) if (!u.team) { const d = dist(u, c), far = P.sight * (inWoods(u) ? 0.28 : 1) * (W.prey !== null ? 1.5 : 1) * (g.t < W.calm ? 0.45 : 1); if (d < far && d < bd) { best = u; bd = d; } }
+    if (!best && s.struck && g.t - s.struck.t < 1.2) best = g.soldiers.filter(u => !u.team && u.k === s.struck.k).sort((a, b) => dist(a, c) - dist(b, c))[0] || null; // shot at from out of sight
     const home = P.path[W.i], astray = Math.min(...P.path.map(p => Math.hypot(p[0] - c.x, p[1] - c.y)));
     if (best && g.t - s.combat > 2 && astray > P.leash) { best = null; W.seen = -99; W.calm = g.t + 7; }
     if (best) { if (W.prey === null) g.events.push({ e: 'spotted', k: P.k, x: c.x, y: c.y, t: g.t }); W.prey = best.k; W.seen = g.t; if (s.order.kind !== 'attack' || s.order.target !== best.k) command(g, 1, { type: 'attack', squad: P.k, target: best.k }); s.pace = 1; continue; }
@@ -855,6 +871,7 @@ function command(g, team, c) {
   return true;
 }
 function hurt(g, u, dmg, type, team, by) { // by: the squad that struck. Towers have none
+  if (g.map && by && u.team && !by.team && by.k < 6) g.teams[1].squads[u.k].struck = { k: by.k, t: g.t };
   // Armor is a percentage. Arrow defense then takes a flat amount off each archer hit.
   const flat = type === 'archer' ? UNITS[u.type].arrowDefense || 0 : 0;
   u.hp -= Math.max(1, dmg * (1 - UNITS[u.type].armor) * (UNITS[type]?.bonus[u.type] || 1) - flat) * (heroOn(g, u.team)?.damageTaken ?? 1) * (u.tough ?? 1);
@@ -1417,7 +1434,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
 // If an iPhone still keeps part of the screen from the app, try once more, and say so beside the version number
 const short_ = () => { const gap = navigator.standalone && innerHeight > innerWidth ? screen.height - innerHeight : 0; return gap > 8 ? ` · ${innerHeight} of ${screen.height}` : ''; };
 if (navigator.standalone) { const look = () => { document.documentElement.classList.toggle('short', !!short_()); if (scrollY) scrollTo(0, 0); if (!$('home').hidden) drawHome(); }; for (const ms of [1500, 4000]) setTimeout(look, ms); addEventListener('resize', () => setTimeout(look, 300)); }
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 86' + short_(); }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 87' + short_(); }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1630,13 +1647,13 @@ const ORLEANS = { name: 'orleans', w: 1600, h: 2200, ride: 0, goal: { x: 800, y:
   water: [[-160,198,-10,600],[-10,202,140,606],[140,208,290,609],[290,210,440,609],[440,209,590,608],[590,206,773,607],[827,203,977,604],[977,200,1127,601],[1127,199,1277,598],[1277,199,1427,599],[1427,201,1577,603],[1577,205,1760,608]], woods: [[150,1180,360,1380],[1180,1500,1420,1700],[1290,1130,1480,1290],[150,1660,330,1850]],
   trees: [[221,1249,"oak3",0.86],[202,1354,"oak7",0.91],[326,1308,"oak7",0.87],[271,1304,"oak5",0.73],[168,1304,"oak4",0.76],[316,1359,"oak8",0.79],[259,1359,"spruce2",0.89],[332,1233,"oak5",0.8],[269,1209,"oak7",0.86],[185,1211,"oak8",0.94],[217,1301,"oak3",0.9],[289,1256,"oak3",0.89],[1382,1630,"oak5",0.94],[1314,1581,"spruce1",0.88],[1196,1524,"oak4",0.91],[1247,1645,"oak8",0.9],[1271,1531,"oak8",0.85],[1323,1670,"oak7",0.77],[1207,1615,"oak8",0.88],[1385,1524,"oak5",0.85],[1329,1518,"oak8",0.84],[1259,1595,"oak5",0.77],[1369,1691,"oak7",0.72],[1198,1667,"spruce1",0.89],[1272,1692,"oak8",0.74],[1359,1568,"oak3",0.8],[1295,1629,"oak7",0.89],[1406,1571,"spruce3",0.96],[1421,1154,"oak7",0.72],[1421,1207,"spruce1",0.86],[1368,1246,"spruce3",0.97],[1322,1250,"oak4",0.74],[1453,1265,"oak8",0.91],[1313,1154,"oak3",0.8],[1363,1193,"oak8",0.88],[1465,1167,"spruce3",0.8],[1406,1285,"oak4",0.95],[252,1798,"oak7",0.9],[189,1714,"spruce2",0.72],[291,1704,"spruce3",0.83],[199,1841,"oak3",0.93],[237,1727,"oak7",0.74],[190,1779,"oak3",0.95],[308,1808,"oak7",0.8],[276,1845,"oak3",0.77],[299,1758,"oak4",0.89],[251,1678,"oak3",0.81]],
   houses: [['orleans', 800, 120], ['tourelles', 800, 690], ['outwork', 800, 835], ['abbey', 420, 1500]], more: ['tourelles1', 'outwork1', 'outwork2'],
-  props: [['tent-french', 800, 1822, 2], ['tent-french', 590, 1905, 1.5], ['tent-french', 1010, 1905, 1.5], ['ridge-french', 700, 1985, 1.4], ['ridge-french', 905, 1985, 1.4], ['fire', 800, 1945, 1.4, 9], ['banners-french', 690, 1775, 1.5], ['banners-french', 905, 1775, 1.5], ['horses', 1160, 1830, 1.4], ['forge', 1190, 1950, 1.3], ['stores', 480, 1850, 1.3], ['wagon', 470, 1990, 1.4], ['woodpile', 1060, 2030, 1.3], ['cart', 1010, 1610, 1.3],
+  props: [['tent-french', 800, 1822, 2], ['tent-french', 590, 1905, 1.5], ['tent-french', 1010, 1905, 1.5], ['ridge-french', 645, 1995, 1.4], ['ridge-french', 965, 2000, 1.4], ['fire', 945, 1940, 1.4, 9], ['banners-french', 690, 1775, 1.5], ['banners-french', 905, 1775, 1.5], ['horses', 1160, 1830, 1.4], ['forge', 1190, 1950, 1.3], ['stores', 480, 1850, 1.3], ['wagon', 470, 1990, 1.4], ['woodpile', 1060, 2030, 1.3], ['cart', 1010, 1610, 1.3],
     ['tent-english', 600, 745, 1.3], ['ridge-english', 1000, 745, 1.3], ['fire', 960, 810, 1.3, 9], ['banners-english', 690, 760, 1.3], ['stakes', 560, 1130, 1.3], ['stakes', 1045, 1130, 1.3], ['stones', 1040, 1560, 1.8], ['stones', 470, 1290, 1.8]],
   rests: [{ x: 490, y: 1610, r: 135 }],
   squads: [{ k: 0, type: 'knight', n: 1, x: 800, y: 1650, lead: true, pace: 0.72 }, { k: 1, type: 'spear', n: 10, x: 690, y: 1700 }, { k: 2, type: 'spear', n: 10, x: 910, y: 1700 }, { k: 3, type: 'archer', n: 10, x: 740, y: 1755 }, { k: 4, type: 'knight', n: 5, x: 880, y: 1755 },
     { team: 1, k: 0, type: 'archer', n: 8, x: 690, y: 895 }, { team: 1, k: 1, type: 'archer', n: 8, x: 910, y: 895 }, { team: 1, k: 2, type: 'spear', n: 8, x: 620, y: 1260 }, { team: 1, k: 3, type: 'knight', n: 3, x: 1020, y: 1290 }],
   siege: { lead: 0, wound: 0.5, floor: 0.3, grit: 0.025, away: 55, relief: 22, rally: 18, cheer: { dmg: 1.2, speed: 1.1 }, doors: [{ kind: 'cliff', x0: 740, y0: 982, x1: 860, y1: 1033 }],
-    camp: { x: 800, y: 1810, hp: 1500, wide: 50, deep: 24, bar: 1866, name: 'camp' }, gate: { x: 800, y: 1007, hp: 6000, wide: 130, deep: 26, bar: 1078, name: 'gate' }, fort: { x: 800, y: 681, hp: 5000, wide: 112, deep: 41, bar: 772, name: 'fort' },
+    camp: { x: 800, y: 1810, hp: 1500, wide: 50, deep: 24, bar: 1968, name: 'camp' }, gate: { x: 800, y: 1007, hp: 6000, wide: 130, deep: 26, bar: 946, barX: 952, name: 'gate' }, fort: { x: 800, y: 681, hp: 5000, wide: 112, deep: 41, bar: 528, barX: 945, name: 'fort' },
     garrison: [{ k: 0, type: 'archer', n: 8, x: 690, y: 895 }, { k: 1, type: 'archer', n: 8, x: 910, y: 895 }],
     waves: [{ at: 3, men: [{ type: 'spear', n: 10, x: 800, y: 880 }] }, { at: 18, men: [{ type: 'knight', n: 5, x: 800, y: 870 }, { type: 'spear', n: 10, x: 800, y: 800 }] }, { at: 34, men: [{ type: 'spear', n: 10, x: 760, y: 870 }, { type: 'knight', n: 5, x: 850, y: 800 }, { type: 'archer', n: 8, x: 760, y: 790 }] }],
     last: [{ k: 2, type: 'spear', n: 10, x: 720, y: 790 }, { k: 3, type: 'spear', n: 10, x: 880, y: 790 }, { k: 4, type: 'knight', n: 5, x: 800, y: 770 }], city: { k: 5, type: 'spear', n: 8, x: 800, y: 250, at: 9 } } };
@@ -1811,7 +1828,7 @@ function teach(now, dt) {
 // A gold ring and an arrow on the place to tap. When it is out of sight, the arrow waits at the edge and points the way
 function pointOut(now, goal) {
   const p = goal || (!lesson.ok && !lesson.watch && nowStep().mark?.()); if (!p) return; const t = calm() ? 0 : now / 1000, h = hiddenBy(), m = 46;
-  const x0 = cam.x - vw / 2 + h.l + m, x1 = cam.x + vw / 2 - h.r - m, y0 = cam.y - vh / 2 + h.t + m, y1 = cam.y + vh / 2 - h.b - m, ex = Math.max(x0, Math.min(x1, p.x)), ey = Math.max(y0, Math.min(y1, p.y)), off = Math.hypot(ex - p.x, ey - p.y) > 40;
+  const x0 = cam.x - vw / 2 + h.l + m, x1 = cam.x + vw / 2 - h.r - m, y0 = cam.y - vh / 2 + h.t + m, y1 = cam.y + vh / 2 - h.b - m, ex = Math.max(x0, Math.min(x1, p.x)), ey = Math.max(y0, Math.min(y1, p.y)), off = Math.hypot(ex - p.x, ey - p.y) > 40; if (!off && p.quiet) return;
   cx.save(); cx.lineJoin = 'round';
   if (!off) { const r = 44 + 7 * Math.sin(t * 5); cx.beginPath(); cx.ellipse(p.x, p.y, r, r * 0.8, 0, 0, 7); cx.lineWidth = 9; cx.strokeStyle = '#23160fcc'; cx.stroke(); cx.lineWidth = 5; cx.strokeStyle = '#ffd75e'; cx.stroke(); }
   const a = off ? Math.atan2(p.y - ey, p.x - ex) : Math.PI / 2, bob = 8 * Math.sin(t * 6); cx.translate(off ? ex : p.x, off ? ey : p.y - 62); cx.rotate(a); cx.translate(bob, 0); cx.beginPath(); cx.moveTo(26, 0); cx.lineTo(-4, -24); cx.lineTo(-4, -10); cx.lineTo(-32, -10); cx.lineTo(-32, 10); cx.lineTo(-4, 10); cx.lineTo(-4, 24); cx.closePath(); cx.fillStyle = '#ffd75e'; cx.fill(); cx.lineWidth = 4; cx.strokeStyle = '#23160f'; cx.stroke(); cx.restore();
@@ -2106,7 +2123,7 @@ function draw(now) {
   const chosen = g.teams[0].spawnPref; if (chosen !== null && chosen >= 0 && home === g.teams[0].base) label('Respawn blocked', g.zones[chosen].x, g.zones[chosen].y - 112, 14, '#ff9d8f');
   const weak = i => { if (g.drill) return ''; const s = towerStrength(g, i); return s === 0 ? 'Tower off' : s < 1 ? 'Tower at half' : ''; }; // only said when it changes the fight
   if (weak(1)) label(weak(1), F.w / 2, BAR_TOP - 19); if (weak(0)) label(weak(0), F.w / 2, BAR_LOW + 62);
-  if (g.war) { const E = g.teams[1].base, F_ = g.teams[0].base; for (const b of [E, F_]) { const q = b.hp / b.max, mine = b === F_; b.shown = Math.max(q, (b.shown ?? 1) - frameDt * 0.12); if (!g.over && (!mine || g.war.stage === 1 || b.hp < b.max)) healthWall(b.x, b.bar, 176, 24, mine ? 0 : 1, b.hp, q, b.shown, 2, 15); }
+  if (g.war) { const E = g.teams[1].base, F_ = g.teams[0].base; for (const b of [E, F_]) { const q = b.hp / b.max, mine = b === F_; b.shown = Math.max(q, (b.shown ?? 1) - frameDt * 0.12); if (!g.over && (!mine || g.war.stage === 1 || b.hp < b.max)) healthWall(b.barX ?? b.x, b.bar, 176, 24, mine ? 0 : 1, b.hp, q, b.shown, 2, 15); }
     const fell = g.war.stage > 2 ? g.war.at : -99; dust(800, 1005, 90, g.t - fell); if (g.over) dust(800, 660, 150, (performance.now() - (g.war.end ??= performance.now())) / 1000); }
   if (!quest) for (const T of g.teams) { // health, always visible on the bases
     const b = T.base, q = b.hp / RULES.baseHealth; b.shown = Math.max(q, (b.shown ?? 1) - frameDt * 0.12); healthWall(b.x, T.i ? BAR_TOP : BAR_LOW, 264, 34, T.i, b.hp, q, b.shown, 3, 18);
@@ -2344,7 +2361,7 @@ function drawLand() {
 }
 // The earthwork's gate stands open while the English ride out, and lies broken once it is taken. The fort falls at the end
 const houseNow = n => !g?.war ? n : n === 'outwork' ? g.war.stage > 2 ? 'outwork1' : g.war.open ? 'outwork2' : n : n === 'tourelles' && g.over?.winner === 0 ? 'tourelles1' : n;
-const aimNow = () => { const m = quest.q.map, W = g?.war; if (!W) return m.goal; const b = W.stage === 1 ? g.teams[0].base : g.teams[1].base; return { x: b.x, y: W.stage === 1 ? b.y - 60 : W.stage > 2 ? b.y + 26 : b.y - 4, r: 0 }; }; // where the gold arrow points now
+const aimNow = () => { const m = quest.q.map, W = g?.war; if (!W) return m.goal; const b = W.stage === 1 ? g.teams[0].base : g.teams[1].base; return { x: b.x, y: W.stage === 1 ? b.y - 60 : W.stage > 2 ? b.y + 26 : b.y - 4, r: 0, quiet: W.stage % 2 === 1 || g.t - b.hitAt < 6 }; }; // where the gold arrow points now
 function dust(x, y, wide, since) { const p = since / 1.8; if (p < 0 || p >= 1) return; for (let i = 0; i < 16; i++) { const r = (18 + (i * 7) % 15) * (0.6 + p); cx.globalAlpha = 0.6 * (1 - p); cx.fillStyle = i % 2 ? '#cbbb9c' : '#a89a80'; cx.beginPath(); cx.arc(x + Math.sin(i * 2.4) * wide * (0.8 + p * 0.4), y + Math.cos(i * 1.7) * 30 - p * 34, r, 0, 7); cx.fill(); } cx.globalAlpha = 1; }
 function drawHouse(q) { const n = houseNow(q.house), [l, t, w, h] = HOUSES[n], im = art['house-' + n]; if (im?.naturalWidth) cx.drawImage(im, q.mid.x + l, q.mid.y + t, w, h); }
 // Night on the road: everything turns blue, and fires and Joan's lantern stand out. Camp fires can be seen from far away
@@ -2650,7 +2667,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 86';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 87';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');

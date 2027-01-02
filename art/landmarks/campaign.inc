@@ -41,6 +41,19 @@
      else{BX(V(x,y,0),V(w,l,h*.5),PLASTER,wl);GB(V(x,y,h-.2),l*1.14,w*1.06,l*1.15,M_PI/2,SLATE,rf);for(double q:{-.5,0.,.5})B(V(x+q*w,y-l-.1,h*.6),V(1,.5,1.8),0,0,HIDE,dark);if(R(0,1)<.5)BX(V(x+w*.55,y+1,h),V(1.7,1.7,l*.85),BRICK,V(.62,.42,.31));}}
     x+=w+gap;}}
  }
+ if(n=="patay"){ // the village of Patay: a church, farmhouses and barns along the road
+  V Q(.90,.84,.72),W(.80,.74,.62),rd(.53,.26,.16),hay(.58,.46,.25),bl(.33,.35,.38);sd=77;
+  {double x=-70,y=60;BX(V(x+26,y,0),V(34,13,17),PLASTER,Q);GB(V(x+26,y,34),15,36,17,M_PI/2,SLATE,rd);for(int i=0;i<4;i++)win(x+4+i*15,y-13.2,12,2.2,10);BX(V(x-22,y,0),V(12,12,32),BRICK,W);hip(V(x-22,y,64),13.5,13.5,46,bl);win(x-22,y-12.2,40,2.4,11);C(V(x-22,y,109),V(x-22,y,120),.5,.4,GOLD,gild);}
+  double P_[][5]={{-210,20,20,0,1},{-150,-30,18,1,0},{-205,90,19,1,0},{-140,120,17,0,1},{40,110,18,0,0},{95,40,20,1,1},{160,-10,18,0,0},{215,60,19,1,1},{150,110,20,0,0},{-90,-45,15,0,1},{95,-50,17,0,1},{225,-45,16,1,0},{-20,150,17,1,1},{-235,-35,15,0,0}};
+  for(auto&p:P_){double w=p[2],l=12,h=11;V c(p[0],p[1],0),rf=p[4]?hay*R(.9,1.1):rd*R(.9,1.15);if(p[3]){BX(c,V(l,w,h*.5),PLASTER,Q*R(.88,1.02));GB(c+V(0,0,h-.3),l*1.18,w*1.08,l*1.3,0,p[4]?HAY:SLATE,rf);}else{BX(c,V(w,l,h*.5),PLASTER,Q*R(.88,1.02));GB(c+V(0,0,h-.3),l*1.18,w*1.08,l*1.3,M_PI/2,p[4]?HAY:SLATE,rf);B(c+V(-w*.2,-l-.2,4),V(2.4,.6,4),0,0,HIDE,dark);for(double q:{-.65,.3,.7})B(c+V(w*q,-l-.2,6.5),V(1.3,.5,1.8),0,0,HIDE,dark);}}
+ }
+ if(n.substr(0,4)=="stag"){ // a red deer at full gallop, four steps of it
+  int f=n[4]-'0';V c(.44,.27,.13),d(.33,.20,.10),li(.72,.60,.42),bo(.62,.50,.34);double a[4][4]={{-9,-6,9,12},{-3,0,3,5},{6,4,-6,-3},{1,-2,6,2}},up[4]={3,1,4,6};double z=up[f];
+  Sp(V(0,0,z+19),V(11.5,4.6,5),HIDE,c);Sp(V(7.5,0,z+20),V(5.6,4.5,5.8),HIDE,c);Sp(V(-8.5,0,z+20),V(5.4,4.4,5.4),HIDE,c);Sp(V(-13.4,0,z+21.5),V(1.9,1.8,2.2),HIDE,li);
+  C(V(10,0,z+22),V(17,0,z+33),3.7,2.3,HIDE,c);Sp(V(19.5,0,z+34.5),V(4.2,2.1,2.3),HIDE,c);Sp(V(23,0,z+33.6),V(1.9,1.4,1.5),HIDE,d);for(double s:{-1.,1.})Sp(V(16.6,s*2.8,z+36.4),V(1.9,1.1,1),HIDE,c);
+  for(int i=0;i<4;i++){bool fr=i>1;double x=fr?8:-9,y=(i%2?1:-1)*2.4,t=a[f][i];V h(x,y,z+17),k(x+t*.55,y,z+9),e(x+t,y,fabs(t)>5?z+2.5:z*.3);C(h,k,2.5,1.25,HIDE,c);C(k,e,1.1,.85,HIDE,d);}
+  for(double s:{-1.,1.}){V b(17,s*1.3,z+36.5),m(13.5,s*5.5,z+44),t(15.5,s*7.5,z+52);C(b,m,.95,.8,HIDE,bo);C(m,t,.8,.35,HIDE,bo);C(b+(m-b)*.35,V(20,s*4,z+42.5),.65,.25,HIDE,bo);C(m,V(18.5,s*6.5,z+48),.6,.25,HIDE,bo);C(m+(t-m)*.5,V(11.5,s*8.5,z+52),.6,.25,HIDE,bo);}
+ }
  if(n.substr(0,9)=="tourelles"){ // the fort at the head of the bridge: two great towers and the gate between them. 1: fallen
   bool down=n=="tourelles1";V W(.80,.74,.62),Q(.90,.84,.71),bl(.29,.33,.40);double k=down?.72:1;
   for(double s:{-1.,1.}){double x=s*44;C(V(x,0,0),V(x,0,62*k),25,22.5,BRICK,W);for(double z:{20.,42.})if(z<60*k)T(V(x,0,z),V(0,0,1),24.4-z*.03,.9,STONE,Q);
