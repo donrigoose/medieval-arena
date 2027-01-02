@@ -49,7 +49,7 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 @keyframes tIn{from{opacity:0;transform:scale(.94)}}
 @media(max-height:520px) and (min-width:560px){#tray{width:min(620px,calc(100% - 16px));grid-template-columns:repeat(8,1fr)}#tray button{font-size:13px}}
 .emo{position:absolute;z-index:2;display:grid;justify-items:center;pointer-events:none;animation:eIn .38s cubic-bezier(.2,.9,.3,1.4)}.emo .em{width:100%;filter:drop-shadow(0 4px 7px #0009)}
-.emo svg{position:absolute;width:38%;height:auto;bottom:10px;left:-9%;filter:drop-shadow(0 2px 3px #000a)}.emo b{margin-top:-13px;z-index:1;padding:2px 11px 3px;white-space:nowrap;color:var(--ink);font:700 16px/1.15 var(--serif);background:url(units/parchment.webp) 0 0/300px;border:2px solid #a9782a;box-shadow:0 0 0 1.5px #23160f;border-radius:4px}
+.emo b{margin-top:-13px;z-index:1;padding:2px 11px 3px;white-space:nowrap;color:var(--ink);font:700 16px/1.15 var(--serif);background:url(units/parchment.webp) 0 0/300px;border:2px solid #a9782a;box-shadow:0 0 0 1.5px #23160f;border-radius:4px}
 #emo0{left:30px;bottom:12px;width:84px}#emo1{right:18px;top:calc(env(safe-area-inset-top,0px) + var(--mini,92px)*1.2 + 22px);width:108px}@media(max-width:540px){#emo1{right:12px;top:calc(env(safe-area-inset-top,0px) + var(--mini,92px)*1.2 + 76px);width:96px}#news span{max-width:58vw}}@media(max-width:350px){#news b{font-size:16px}#news small{font-size:13px}#news span{max-width:54vw}#emo1{width:78px}}@media(max-height:430px){#news{gap:5px}#emo0{width:66px}#emo1{width:84px;top:8px;right:calc(var(--mini,92px) + 30px)}}
 .emo.bye{opacity:0;transform:scale(.7);transition:opacity .22s,transform .22s}@keyframes eIn{from{opacity:0;transform:scale(.3)}}
 #bar{display:flex;justify-content:center;gap:5px;position:relative;padding:7px calc(7px + env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) calc(7px + env(safe-area-inset-left,0px));touch-action:none}@media(min-width:620px){#bar{pointer-events:none}#bar button{pointer-events:auto}}
@@ -234,7 +234,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 81</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 82</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -453,9 +453,40 @@ function route(type, a, goal) {
   pts.forEach((p, i) => { const d = dist(a, p); if (d < 8 || d >= len || !clearWalk(type, a, p)) return; for (const j of near) { const n = d + D[i][j] + ends[j]; if (n < len) { len = n; best = p; } } });
   return best ? { x: best.x, y: best.y, len } : { x: b.x, y: b.y, len: dist(a, b) };
 }
-function walkTo(g, u, type, goal) {
+// Buildings nobody walks through: both bases, the towers of captured sites, and William's towers. They take more room across than in depth, as the castles are seen at an angle
+const SOLID = { base: 80, site: 32, keep: 29, deep: 0.85 };
+function buildings(g) {
+  const list = g.teams.map(T => ({ x: T.base.x, y: T.base.y, r: SOLID.base, team: T.i, wall: T.civ === 'ming' ? (T.i ? -1 : 1) : 0 }));
+  for (const z of g.zones) if (z.owner !== null) list.push({ x: z.x, y: z.y, r: SOLID.site, team: z.owner }); for (const T of g.teams) if (T.keep) list.push({ x: T.keep.x, y: T.keep.y, r: SOLID.keep, team: T.i });
+  return list;
+}
+const from_ = (b, p) => ({ x: p.x - b.x, y: (p.y - b.y) / SOLID.deep }), onRim = (b, a, d) => ({ x: b.x + Math.cos(a) * d, y: b.y + Math.sin(a) * d * SOLID.deep });
+// A place inside a building becomes the nearest one outside. A whole squad sent to the middle of one stands in front of it
+function outside(g, p, room = 3, team = 0) {
+  for (const b of g.solid || []) { const v = from_(b, p), d = Math.hypot(v.x, v.y); if (d < b.r + room) p = onRim(b, d > 1 ? Math.atan2(v.y, v.x) : team ? Math.PI / 2 : -Math.PI / 2, b.r + room); }
+  return p;
+}
+const standAt = (g, p, team) => outside(g, p, 26, team);
+// On the way to `to`, go round the first building in between, along its edge, by the shorter side
+function goRound(g, u, type, to) {
+  let first = null, near = 1e9;
+  for (const b of g.solid || []) {
+    const r = b.r + 3, U = from_(b, u), V = from_(b, to); if (V.x * V.x + V.y * V.y < r * r - 1) continue; // the building itself is what he walks to
+    const dx = V.x - U.x, dy = V.y - U.y, l = dx * dx + dy * dy || 1, t = -(U.x * dx + U.y * dy) / l; if (t <= 0 || t >= 1 || Math.hypot(U.x + dx * t, U.y + dy * t) >= r - 0.5) continue;
+    const d = Math.hypot(U.x, U.y); if (d - r < near) { near = d - r; first = { b, r, U, V, d }; }
+  }
+  if (!first) return to; const { b, r, U, V, d } = first, a = Math.atan2(U.y, U.x), turn = Math.max(0.45, d > r ? Math.acos(r / d) : 0), W = k => onRim(b, a + k * turn, r + 2), w = u.way;
+  let k = Math.sign(U.x * V.y - U.y * V.x) || 1; const S = u.k === undefined ? null : squadOf(g, u), q = S?.way, apart = Math.abs(Math.atan2(U.x * V.y - U.y * V.x, U.x * V.x + U.y * V.y));
+  if (b.wall) { const arc = q => { q %= Math.PI * 2; return q < 0 ? q + Math.PI * 2 : q; }, e = Math.atan2(V.y, V.x), back = b.wall * Math.PI / 2; k = arc(back - a) < arc(e - a) ? -1 : 1; } // the Great Wall closes the way behind
+  else if (S && apart > 1.7 && q && q.x === b.x && q.y === b.y && g.t < q.until) { k = q.k; q.until = g.t + 1; } // the squad keeps together
+  else if (w && w.x === b.x && w.y === b.y && g.t < w.until) k = w.k;
+  if (!clearWalk(type, u, W(k)) && clearWalk(type, u, W(-k))) k = -k;
+  u.way = { x: b.x, y: b.y, k, until: g.t + 1 }; if (S && !(q && g.t < q.until)) S.way = { ...u.way }; return W(k);
+}
+const walkTo = (g, u, type, goal) => goRound(g, u, type, pathTo(g, u, type, goal));
+function pathTo(g, u, type, goal) {
   if (u.nav && g.t < u.nav.until && dist(u.nav.goal, goal) < 12 && !u.nav.direct && dist(u, u.nav) > 8) return u.nav;
-  const p = route(type, u, goal), direct = Math.hypot(p.x - goal.x, p.y - goal.y) < 0.5;
+  let p = route(type, u, goal); const direct = Math.hypot(p.x - goal.x, p.y - goal.y) < 0.5; if (!direct) p = outside(g, p, 6);
   u.nav = { x: p.x, y: p.y, goal: { x: goal.x, y: goal.y }, direct, until: g.t + 0.4 }; return u.nav;
 }
 const TYPES = ['archer', 'spear', 'knight'];
@@ -482,7 +513,7 @@ function createGame({ civs, picks, seed = 1, heroes = civs.map(heroFor) }) {
       squads: [0, 1, 2, 3, 4, 5].map(k => ({ k, team: i, type: picks[i][k] || 'spear', next: picks[i][k] || 'spear', state: 'locked', timer: 0, order: null, refill: 0, combat: -99 })),
     })),
   };
-  layGround(g);
+  layGround(g); g.solid = buildings(g);
   for (const team of g.teams) for (const s of team.squads.slice(0, RULES.startSquads)) spawnSquad(g, s);
   updateVision(g);
   return g;
@@ -565,7 +596,7 @@ function archerBlock(g, s, c, dt) {
   } else if (keep && dist(c, keep) <= st.range + (keep.reach ?? RULES.baseReach) && clearShot(c, keep)) {
     if (b.cd <= 0) { b.cd = st.cd; s.combat = g.t; for (const u of men) { hitBase(g, keep, u, st.dmg + (hero?.archerDamage || 0)); g.events.push({ e: 'shot', x: u.x, y: u.y, tx: keep.x + (rnd(g) - 0.5) * 60, ty: keep.y + (rnd(g) - 0.5) * 50, team: s.team, type: 'archer', t: g.t }); } }
   } else {
-    const goal = keep?.reach ? keep : post(s), far = Math.hypot(goal.x - b.x, goal.y - b.y), to = far > 2 ? walkTo(g, b, 'archer', goal) : goal, d = Math.hypot(to.x - b.x, to.y - b.y);
+    const goal = keep?.reach ? keep : standAt(g, post(s), s.team), far = Math.hypot(goal.x - b.x, goal.y - b.y), to = far > 2 ? walkTo(g, b, 'archer', goal) : goal, d = Math.hypot(to.x - b.x, to.y - b.y);
     if (d > 2) { const v = Math.min(st.speed, d / dt); mx = (to.x - b.x) / d * v; my = (to.y - b.y) / d * v; }
   }
   b.x = Math.max(45, Math.min(RULES.field.w - 45, b.x + mx * dt)); b.y = Math.max(30, Math.min(RULES.field.h - 30, b.y + my * dt)); pushOut(b, 'archer', 9);
@@ -577,6 +608,7 @@ function siege(g, s, c) {
   const b = atBase(g, s), K = g.teams[1 - s.team].keep; if (b || !K || !c || running(s.order) || s.order.kind === 'attack' || s.order.kind === 'march') return b;
   return dist(c, K) < (s.order.kind === 'hold' ? 215 : 260) && canSee(g, s.team, K) ? K : null;
 }
+const besides = (b, u) => Math.hypot(u.x - b.x, (u.y - b.y) / SOLID.deep) - SOLID.base; // how far from a base's walls
 function hitBase(g, b, u, dmg) { b.hp = Math.max(0, b.hp - dmg * RULES.baseDamage[u.type] * (0.8 + 0.4 * rnd(g))); b.hitAt = g.t; u.swing = g.t; u.face = Math.atan2(b.y - u.y, b.x - u.x); }
 // Squads resting close together stand as one army: knights in front, then spearmen, then archers, two squads to a line.
 // Each squad gets its own post, so nobody fights over the same spot. A post only changes when the group does.
@@ -611,6 +643,7 @@ function formUp(g) {
 // Marching. Squads ordered together move as one army behind a leading point, at the pace of the slowest.
 // The formation breaks as soon as anyone fights, and every squad then carries on with the plain order it was given.
 function startMarch(g, team, squads, then, goal, target) {
+  goal = freeOfWall({ x: goal.x, y: goal.y });
   const all = squads.map(k => g.teams[team].squads[k]).filter(s => s?.state === 'alive'), at = new Map(all.map(s => [s, center(g, s)])), left = new Set(all);
   const plain = (s, i, n) => command(g, team, then === 'attack' ? { type: 'attack', squad: s.k, target } : { type: then, squad: s.k, x: goal.x + (i - (n - 1) / 2) * 90, y: goal.y });
   let done = false;
@@ -645,7 +678,7 @@ function stepMarches(g, dt) {
     const army = inMarch(M); if (army.length < 2) { breakMarch(g, M); continue; }
     if (M.then === 'attack') { const p = seenCenter(g, g.teams[1 - M.team].squads[M.target]); if (p) M.goal = { x: p.x, y: p.y }; for (const s of army) { s.order.x = M.goal.x; s.order.y = M.goal.y; } }
     if (g.t >= (M.look ?? 0)) { M.look = g.t + 0.15; if (contact(g, M)) { breakMarch(g, M); continue; } }
-    const type = legsOf(g, M.team, army.some(s => s.type === 'knight') ? 'knight' : 'spear'), to = route(type, M, M.goal), d = Math.hypot(to.x - M.x, to.y - M.y), want = d > 4 ? Math.atan2(to.y - M.y, to.x - M.x) : M.dir ?? 0;
+    const type = legsOf(g, M.team, army.some(s => s.type === 'knight') ? 'knight' : 'spear'), to = goRound(g, M, type, route(type, M, M.goal)), d = Math.hypot(to.x - M.x, to.y - M.y), want = d > 4 ? Math.atan2(to.y - M.y, to.x - M.x) : M.dir ?? 0;
     if (M.dir === null) M.dir = want; else { let q = (want - M.dir) % (Math.PI * 2); if (q > Math.PI) q -= Math.PI * 2; if (q < -Math.PI) q += Math.PI * 2; M.dir += Math.max(-1.6 * dt, Math.min(1.6 * dt, q)); }
     const fx = Math.cos(M.dir), fy = Math.sin(M.dir), key = army.map(s => s.k + s.type).join();
     if (key !== M.key) { // give out places again when the army changes
@@ -665,19 +698,19 @@ function stepMarches(g, dt) {
 }
 function marchOn(g, u, S, i, n, st) {
   const M = S.order.march, p = M.place.get(S); if (p.x === undefined) { u.vx = u.vy = 0; return; }
-  const q = slot(u.type, i, n, 1), fx = Math.cos(M.dir), fy = Math.sin(M.dir), goal = { x: p.x - fx * q.y - fy * q.x, y: p.y - fy * q.y + fx * q.x }, d = dist(u, goal);
-  let vx, vy; if (d < 160 && clearWalk(legs(g, u), u, goal)) { vx = M.vx + (goal.x - u.x) * 2.5; vy = M.vy + (goal.y - u.y) * 2.5; } else { const to = walkTo(g, u, legs(g, u), goal), e = dist(u, to) || 1; vx = (to.x - u.x) / e * st.speed; vy = (to.y - u.y) / e * st.speed; }
+  const q = slot(u.type, i, n, 1), fx = Math.cos(M.dir), fy = Math.sin(M.dir), goal = outside(g, { x: p.x - fx * q.y - fy * q.x, y: p.y - fy * q.y + fx * q.x }), d = dist(u, goal);
+  let vx, vy; if (d < 160 && clearWalk(legs(g, u), u, goal) && goRound(g, u, legs(g, u), goal) === goal) { vx = M.vx + (goal.x - u.x) * 2.5; vy = M.vy + (goal.y - u.y) * 2.5; } else { const to = walkTo(g, u, legs(g, u), goal), e = dist(u, to) || 1; vx = (to.x - u.x) / e * st.speed; vy = (to.y - u.y) / e * st.speed; }
   const v = Math.hypot(vx, vy), m = v > st.speed ? st.speed / v : 1; u.vx = vx * m; u.vy = vy * m;
 }
 function addSoldier(g, s, p, off) {
-  const st = g.teams[s.team].stats[s.type], at = freeOfWall({ x: p.x + off.x, y: p.y + off.y });
+  const st = g.teams[s.team].stats[s.type], at = freeOfWall(outside(g, { x: p.x + off.x, y: p.y + off.y }));
   g.soldiers.push({ id: g.nextId++, team: s.team, k: s.k, type: s.type, x: at.x, y: at.y, hp: st.hp, cd: rnd(g) * st.cd, hit: -99 });
 }
 function spawnSquad(g, s) {
   s.type = s.next; s.state = 'alive'; s.timer = 0; s.refill = 0; s.combat = -99; s.block = null; s.post = null; s.hidden = -1;
   const p = spawnPoint(g, s.team), face = s.team ? -1 : 1, n = fullSize(g, s);
   const spread = p === g.teams[s.team].base ? (s.k % 3 - 1) * 105 : (s.k - 2.5) * 22;
-  const c = { x: Math.max(60, Math.min(RULES.field.w - 60, p.x + spread * face)), y: p.y - face * 30 };
+  const c = standAt(g, { x: Math.max(60, Math.min(RULES.field.w - 60, p.x + spread * face)), y: p.y - face * 30 }, s.team);
   for (let i = 0; i < n; i++) addSoldier(g, s, c, slot(s.type, i, n, face));
   s.order = { kind: 'hold', x: c.x, y: c.y };
 }
@@ -795,7 +828,7 @@ function leadBands(g, cs) {
 }
 function step(g, dt = 0.05) {
   if (g.over) return;
-  g.t += dt; layGround(g);
+  g.t += dt; layGround(g); g.solid = buildings(g);
   // An ability that sharpens troops swaps in better numbers while it lasts
   for (const T of g.teams) { const flow = heroOn(g, T.i)?.flow; if (flow) for (const u of wounded(g, T.i)) { u.hp = Math.min(T.stats[u.type].hp, u.hp + flow * dt); u.mend = g.t; } } // Joan of Arc keeps healing for a while
   for (const T of g.teams) { T.plain ??= T.stats; const up = heroOn(g, T.i)?.boost; T.stats = up ? T.sharp ??= Object.fromEntries(TYPES.map(t => [t, Object.fromEntries(Object.entries(T.plain[t]).map(([k, v]) => [k, up[t]?.[k] ? v * up[t][k] : v]))])) : T.plain; }
@@ -803,7 +836,7 @@ function step(g, dt = 0.05) {
   g.flip = !g.flip; const queue = g.flip ? [1, 0] : [0, 1], rank = queue.flatMap(t => g.soldiers.filter(u => u.team === t));
   // Orders and squad centres
   const cs = g.teams.map(T => T.squads.map(s => s.state === 'alive' ? center(g, s) : null));
-  for (const T of g.teams) for (const s of T.squads) if (s.state === 'alive' && (running(s.order) || s.order.kind === 'advance') && cs[T.i][s.k] && (dist(cs[T.i][s.k], s.order) < 45 || (dist(cs[T.i][s.k], s.order) < 125 && T.squads.some(q => q !== s && q.state === 'alive' && q.order.kind === 'hold' && dist(q.order, s.order) < RULES.formation.link)))) s.order = { kind: 'hold', x: s.order.x, y: s.order.y };
+  for (const T of g.teams) for (const s of T.squads) if (s.state === 'alive' && (running(s.order) || s.order.kind === 'advance') && cs[T.i][s.k] && (dist(cs[T.i][s.k], s.order) < 45 || dist(cs[T.i][s.k], standAt(g, freeOfWall({ x: s.order.x, y: s.order.y }), T.i)) < 62 || (dist(cs[T.i][s.k], s.order) < 125 && T.squads.some(q => q !== s && q.state === 'alive' && q.order.kind === 'hold' && dist(q.order, s.order) < RULES.formation.link)))) s.order = { kind: 'hold', x: s.order.x, y: s.order.y };
   if (g.t >= g.lookAt) updateVision(g);
   // An attacked squad that slips into the fog is lost: go to where it was last seen
   for (const T of g.teams) for (const s of T.squads) if (s.state === 'alive' && s.order.kind === 'attack') {
@@ -826,7 +859,7 @@ function step(g, dt = 0.05) {
     }
     if (S.order.kind === 'march') { marchOn(g, u, S, i, c.n, st); continue; }
     if (S.block) { // archers just keep their place in the block
-      const p = slot(u.type, i, c.n, face), at = walkTo(g, u, u.type, { x: S.block.x + p.x, y: S.block.y + p.y }), dx = at.x - u.x, dy = at.y - u.y, d = Math.hypot(dx, dy), v = d > 1.5 ? Math.min(st.speed, d / dt) / d : 0;
+      const p = slot(u.type, i, c.n, face), at = walkTo(g, u, u.type, outside(g, { x: S.block.x + p.x, y: S.block.y + p.y })), dx = at.x - u.x, dy = at.y - u.y, d = Math.hypot(dx, dy), v = d > 1.5 ? Math.min(st.speed, d / dt) / d : 0;
       u.vx = dx * v; u.vy = dy * v; continue;
     }
     const o = S.order; let goal, focus = null;
@@ -835,7 +868,7 @@ function step(g, dt = 0.05) {
       if (tc) { goal = tc; focus = o.target; } else S.order = { kind: 'hold', x: c.x, y: c.y };
     }
     const so = slot(u.type, i, c.n, face);
-    if (!goal) { const p = post(S); goal = { x: p.x + so.x, y: p.y + so.y }; }
+    if (!goal) { const p = standAt(g, post(S), u.team); goal = outside(g, { x: p.x + so.x, y: p.y + so.y }); }
     const ranged = st.range > 60, ward = u.k === GUARD ? S.site : null; // a guard goes after anyone his site can see, and turns back at the edge of its sight
     if (ward) { if (u.back) u.back = dist(u, S.order) > 80; else if (dist(u, ward) >= ward.sight) u.back = true; if (u.back) u.aim = null; }
     let target = u.aim && !u.aim.dead && !hid(g, u.aim) && u.aimOrder === o && g.t < u.aimUntil ? u.aim : null;
@@ -858,7 +891,7 @@ function step(g, dt = 0.05) {
     // Woods are a way through, not a hiding place: knights beside them can strike anyone inside
     const reach = target ? st.range + UNITS[target.type].r + (u.type === 'knight' && inWoods(target) ? 45 : 0) : 0;
     const keep = target || focus !== null ? null : siege(g, S, c), wall = keep && dist(u, keep) < 300;
-    if (wall && dist(u, keep) <= st.range + (keep.reach ?? RULES.baseReach)) {
+    if (wall && (keep.reach ? dist(u, keep) <= st.range + keep.reach : besides(keep, u) <= st.range + 4)) {
       if (u.cd <= 0) { u.cd = st.cd; S.combat = g.t; hitBase(g, keep, u, st.dmg); g.events.push({ e: 'hit', x: u.x, y: u.y, tx: keep.x, ty: keep.y, team: u.team, type: u.type, t: g.t }); }
     } else if (target && dist(u, target) <= reach) {
       if (u.cd <= 0) {
@@ -871,7 +904,7 @@ function step(g, dt = 0.05) {
     }
     u.vx = mx; u.vy = my;
   }
-  for (const u of g.soldiers) { settle(g, u, dt); u.x += u.vx * dt; u.y += u.vy * dt; }
+  for (const u of g.soldiers) { u.ox = u.x; u.oy = u.y; settle(g, u, dt); u.x += u.vx * dt; u.y += u.vy * dt; }
   // Soldiers cannot stand on top of each other
   const L = rank;
   for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) {
@@ -881,10 +914,9 @@ function step(g, dt = 0.05) {
     if (d < 0.01) { dx = rnd(g) - 0.5; dy = rnd(g) - 0.5; d = Math.hypot(dx, dy) || 1; }
     const f = (min - d) * 0.25 / d; p.x -= dx * f; p.y -= dy * f; q.x += dx * f; q.y += dy * f;
   }
-  for (const T of g.teams) if (T.keep) for (const u of L) { // nobody walks through a tower
-    const K = T.keep, min = RULES.keep.foot + UNITS[u.type].r, dx = u.x - K.x, dy = u.y - K.y, d = Math.hypot(dx, dy); if (d >= min) continue;
-    const a = (d > 0.01 ? Math.atan2(dy, dx) : u.id) + (u.id % 2 ? 0.07 : -0.07); u.x = K.x + Math.cos(a) * min; u.y = K.y + Math.sin(a) * min;
-  }
+  for (const u of L) { const dx = u.x - u.ox, dy = u.y - u.oy, d = Math.hypot(dx, dy), most = statOf(g, u).speed * 1.12 * dt; if (d > most) { u.x = u.ox + dx / d * most; u.y = u.oy + dy / d * most; } }
+  // Nobody stands in a building. Whoever is pushed in, or has one rise around him, steps straight back out
+  for (const b of g.solid) for (const u of L) { const v = from_(b, u), d = Math.hypot(v.x, v.y); if (d >= b.r) continue; const a = d > 0.5 ? Math.atan2(v.y, v.x) : u.id * 2.4, q = onRim(b, a, Math.min(b.r, d + Math.max(3, 70 * dt))); u.x = q.x; u.y = q.y; }
   for (const u of L) { if (u.type === 'knight') u.thru = !!(u.thru || heroOn(g, u.team)?.ride) && inWoods(u); pushOut(u, legs(g, u), UNITS[u.type].r); freeOfWall(u, UNITS[u.type].r, 1); u.x = Math.max(8, Math.min(RULES.field.w - 8, u.x)); u.y = Math.max(8, Math.min(RULES.field.h - 8, u.y)); }
   // Towers
   for (const z of g.zones) if (z.owner !== null) tower(g, z, z.owner, z.id === homeSite(z.owner) ? RULES.strongholdTower : RULES.zoneTower, dt * (heroOn(g, z.owner)?.rate?.site ?? 1));
@@ -1092,7 +1124,7 @@ const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart
 const say = (t, ms = 2600) => { note = { t, until: performance.now() + ms }; };
 // Notices: news from the field. Tapping one looks at the place it is about, which also pulses on the small map
 const BADGE = { won: 0, taken: 1, attack: 2, base: 3, weak: 4, broken: 5, sudden: 6, join: 7 };
-let flyTo = null, news = [], crests = ['', ''], tower = [1, 1], baseAlarm = 0, firstSite = true;
+let flyTo = null, news = [], tower = [1, 1], baseAlarm = 0, firstSite = true;
 function notify(key, art, title, { sub = '', at = null, foe = false, ms = 4500 } = {}) {
   if (!g || g.drill || g.over) return; const now = performance.now(); let n = news.find(q => q.key === key && !q.gone);
   const html = `<i style="--i:${BADGE[art]}"></i><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
@@ -1110,7 +1142,7 @@ let emoAt = 0, foeEmoAt = 0, botMoodAt = 0;
 const painting = i => `<i class="em" style="--c:${i % 4};--r:${i >> 2}"></i>`;
 const closeTray = () => { $('tray').hidden = true; $('emoBtn').setAttribute('aria-expanded', false); };
 function showEmote(side, i) {
-  $('emo' + side)?.remove(); const el = document.createElement('div'); el.id = 'emo' + side; el.className = 'emo'; el.innerHTML = `${painting(i)}${crests[side]}<b>${EMOTES[i]}</b>`; el.setAttribute('role', 'status'); $('stage').append(el);
+  $('emo' + side)?.remove(); const el = document.createElement('div'); el.id = 'emo' + side; el.className = 'emo'; el.innerHTML = `${painting(i)}<b>${EMOTES[i]}</b>`; el.setAttribute('role', 'status'); $('stage').append(el);
   setTimeout(() => { el.classList.add('bye'); setTimeout(() => el.remove(), 230); }, 2600);
 }
 function foeEmote(i) { const now = performance.now(); if (!me.sound.emotes || !g || g.over || g.drill || now < foeEmoAt) return; foeEmoAt = now + 1500; showEmote(1, i); }
@@ -1315,7 +1347,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
 // If an iPhone still keeps part of the screen from the app, try once more, and say so beside the version number
 const short_ = () => { const gap = navigator.standalone && innerHeight > innerWidth ? screen.height - innerHeight : 0; return gap > 8 ? ` · ${innerHeight} of ${screen.height}` : ''; };
 if (navigator.standalone) { const look = () => { document.documentElement.classList.toggle('short', !!short_()); if (scrollY) scrollTo(0, 0); if (!$('home').hidden) drawHome(); }; for (const ms of [1500, 4000]) setTimeout(look, ms); addEventListener('resize', () => setTimeout(look, 300)); }
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 81' + short_(); }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 82' + short_(); }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -1473,7 +1505,7 @@ let opening = 0, counting = 0;
 function incipit() {
   start(); const f = g.teams[1].civ; paused = true; tuneFor(); loadPicks();
   $('iText').innerHTML = `<span class="cap"><i>H</i></span><span class="rub">ere begins the battle</span> between the ${CIVS[cfg.civ].name}, led by ${esc(me.name)}${cfg.hero ? ' with ' + HEROES[cfg.hero].name : ''}, and the ${CIVS[f].name}${net?.foe ? `, led by ${esc(net.foe.name)} with ${HEROES[net.foe.hero].name}` : ''}.`;
-  plumb($('iText')); const sides = [{ civ: cfg.civ, name: me.name, coat: me.coat }, { civ: f, name: net?.foe ? net.foe.name : 'AI opponent', coat: net?.foe ? net.foe.coat : randomCoat() }]; crests = sides.map(p => coat(p.coat)); // who leads each side
+  plumb($('iText')); const sides = [{ civ: cfg.civ, name: me.name, coat: me.coat }, { civ: f, name: net?.foe ? net.foe.name : 'AI opponent', coat: net?.foe ? net.foe.coat : randomCoat() }]; // who leads each side
   $('iFlags').innerHTML = sides.map(p => `<div>${coat(p.coat)}<b>${esc(p.name || 'Commander')}</b><img src="${FLAGS[p.civ]}" alt=""></div>`).join('<span>against</span>'); $('incipit').classList.remove('burn'); show('incipit');
   clearTimeout(opening); $('count').hidden = true; opening = setTimeout(enterBattle, 3000);
 }
@@ -2096,14 +2128,9 @@ function updateForts(dt) {
     const s = f.T ? towerStrength(g, f.team) : 1; if (f.T) { const w = wreck(f.T); if (f.wreck !== undefined && w > f.wreck) f.fell = g.t; f.wreck = w; } f.men = f.rise < 1 ? 0 : s === 1 ? 9 : s > 0 ? 1 : 0; // fewer archers as a base tower weakens, none when it is off
   }
 }
-// Soldiers standing where a tower is are drawn just outside its walls
 const seenFort = f => !f.K || !f.team || canSee(g, 0, f.at); // an enemy's own tower is only seen up close
 function aside(u, x, y) {
-  [x, y] = roundFort(u, x, y); for (const z of g.zones) if (z.owner !== null) { const dx = x - z.x - HEARTH.x, dy = (y - z.y - HEARTH.y) / 0.85, d = Math.hypot(dx, dy); if (d < HEARTH.r * 2) { const a = d > 1 ? Math.atan2(dy, dx) : 1, q = HEARTH.r + d / 2; return [z.x + HEARTH.x + Math.cos(a) * q, z.y + HEARTH.y + Math.sin(a) * q * 0.85]; } }
-  return [x, y];
-}
-function roundFort(u, x, y) {
-  for (const f of forts) if (f.rise > 0 && seenFort(f)) { const R = FORT[f.kind].foot * f.rise, far = R * (f.T ? 1.7 : 2.3), dx = x - f.at.x, dy = (y - f.at.y) / 0.85, d = Math.hypot(dx, dy); if (d < far) { const a = d > 1 ? Math.atan2(dy, dx) : u.id * 2.4, q = R + d * (far - R) / far; return [f.at.x + Math.cos(a) * q, f.at.y + Math.sin(a) * q * 0.85]; } }
+  for (const z of g.zones) if (z.owner !== null) { const dx = x - z.x - HEARTH.x, dy = (y - z.y - HEARTH.y) / 0.85, d = Math.hypot(dx, dy); if (d < HEARTH.r * 2) { const a = d > 1 ? Math.atan2(dy, dx) : 1, q = HEARTH.r + d / 2; return [z.x + HEARTH.x + Math.cos(a) * q, z.y + HEARTH.y + Math.sin(a) * q * 0.85]; } }
   return [x, y];
 }
 function drawFlag(f) {
@@ -2436,7 +2463,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 81';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 82';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
