@@ -33,7 +33,11 @@ n1,n2=noise(9),noise(26);fine=C.mean(2);fine=(fine-G(fine,6))[...,None]
 for pts,wd in L['roads']:
     d,_,_=near(pts,wd);m=sm((wd*(1+.16*n2)-d+n1*4)/(wd*.55))*np.clip(.86+.10*n1,0,1);m=G(m,1)[...,None]
     rut=1-.10*np.exp(-((d-wd*.42)/3.2)**2)[...,None];dirt=np.array([163,136,101],f32)*(1+.05*n2[...,None]+.05*noise(2)[...,None])*rut+fine*.6;C=C*(1-m*.88)+dirt*m*.88
-a_,b_=L['gate'] if 'gate' in L else (0,0)
+town=lambda x,y,m:False
+if 'city' in L: # trodden earth and cobbles inside the walls, and a worn strip in front of them
+    poly=np.array([((x+E)*q,(y+T)*q) for x,y in L['city']],np.int32);M_=np.zeros((HH,WW),f32);cv2.fillPoly(M_,[poly],1.);near_=G(cv2.dilate(M_,np.ones((27,27))),9)*(.55+.18*n2+.12*n1);M_=G(M_,2.)
+    e_=(np.array([150,134,108],f32)*(1+.07*n2+.08*noise(2.4)+.05*n1)[...,None]+fine*.5);k_=np.clip(np.maximum(M_*.96,near_*.8),0,1)[...,None];C=C*(1-k_)+e_*k_
+    town=lambda x,y,m:cv2.pointPolygonTest(poly.astype(f32),((x+E)*q,(y+T)*q),True)>-m*q
 # ---- rivers. The far bank faces us, so its earth shows; the near bank hides the water's edge
 boxes=[];wat=np.zeros((HH,WW),f32)
 for R in L['rivers']:
@@ -80,10 +84,10 @@ for k,_ in KIND:
 oaks=[k for k,v in KIND if v==0];fir=[k for k,v in KIND if v==1];bush=[k for k,v in KIND if v==2];pts=[];ALL=[];wav=lambda v,a:12*np.sin(v/61+a)+8*np.sin(v/23+a*2)
 river=lambda x,y,m:any(abs(y-np.interp(x,*line(R['line'],200)[0].T))<R['half']+m for R in L['rivers'])
 rl=[line(R['line'],300)[0] for R in L['rivers']];river=lambda x,y,m:any(abs(y-np.interp(x,p[:,0],p[:,1]))<R['half']+m for p,R in zip(rl,L['rivers']))
-edge=lambda x,y:x<22+wav(y,1) or x>W-22+wav(y,2) or y<40+wav(x,3) and not(abs(x-800)<330) or y<-60+wav(x,3) or y>H+10+wav(x,4) and abs(x-800)>240 or y>H+95
+edge=lambda x,y:x<22+wav(y,1) or x>W-22+wav(y,2) or y<40+wav(x,3) or y>H+10+wav(x,4) and abs(x-800)>58+wav(y,5)
 for _ in range(70000):
     x,y=rg.uniform(-150,W+150),rg.uniform(-T-10,H+B+110)
-    if edge(x,y) and not river(x,y,6) and (not pts or min((x-a)**2+((y-b)*.8)**2 for a,b in pts)>35**2):pts.append((x,y));ALL.append((x,y,rg.choice(fir) if rg.random()<.2 else rg.choice(oaks),rg.uniform(.78,1.1)))
+    if edge(x,y) and not river(x,y,6) and not town(x,y,26) and (not pts or min((x-a)**2+((y-b)*.8)**2 for a,b in pts)>35**2):pts.append((x,y));ALL.append((x,y,rg.choice(fir) if rg.random()<.2 else rg.choice(oaks),rg.uniform(.78,1.1)))
 woods=[];TREES=['oak3','oak4','oak5','oak7','oak8','spruce1','spruce2','spruce3']
 for x0,y0,x1,y1 in L['woods']: # these stand in the game, so riders pass between them
     g=[]

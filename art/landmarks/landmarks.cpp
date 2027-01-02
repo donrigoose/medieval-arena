@@ -73,6 +73,7 @@ vector<string> jobs{n};bool wall=n.substr(0,4)=="wall";if(wall)jobs={"ming",n};
   if(wall&&n=="ming"){for(Pr o:cur)if(!(fabs(o.a.x)>=36&&o.a.z<=24.5)){double k=1.75;o.a=o.a*k;if(o.k!=3)o.b=o.b*k;if(o.k==0||o.k==3||o.k==7){o.r*=k;o.s*=k;}shade.push_back(o);}cur.clear();} // the fort itself is drawn by the game; here it only throws its shadow on the wall
   else{
    if(wall){S k;for(auto&o:cur){V c=o.k==0?(o.a+o.b)*.5:o.a;double w=o.k==0?fabs(o.a.x-o.b.x)*.5:o.k==2||o.k==6?hypot(o.b.x,o.b.y):0;if(c.x+w>x0-95&&c.x-w<x1+45)k.push_back(o);}cur=k;} // the long wall is rendered a slice at a time
+   if(n=="city"||n=="orleans"){S k;for(auto&o:cur){V c=(o.k==0||o.k==7)?(o.a+o.b)*.5:o.a;double w=(o.k==0||o.k==7)?fabs(o.a.x-o.b.x)*.5+max(o.r,o.s)+4:o.k==2||o.k==6?hypot(o.b.x,o.b.y):o.k==4?hypot(o.b.x,o.b.y):o.k==1?o.b.x:o.r+o.s;if(c.x+w>x0-130&&c.x-w<x1+12)k.push_back(o);}cur=k;} // a slice of the city needs only what stands in it or can throw a shadow on it
    dm=ac>8?atoi(av[8]):0;whole=cur.size();
 #include "damage.inc"
   }
