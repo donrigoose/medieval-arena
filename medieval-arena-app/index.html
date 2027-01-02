@@ -52,11 +52,11 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 .emo b{margin-top:-13px;z-index:1;padding:2px 11px 3px;white-space:nowrap;color:var(--ink);font:700 16px/1.15 var(--serif);background:url(units/parchment.webp) 0 0/300px;border:2px solid #a9782a;box-shadow:0 0 0 1.5px #23160f;border-radius:4px}
 #emo0{left:30px;bottom:12px;width:84px}#emo1{right:18px;top:calc(env(safe-area-inset-top,0px) + var(--mini,92px)*1.2 + 22px);width:108px}@media(max-width:540px){#emo1{right:12px;top:calc(env(safe-area-inset-top,0px) + var(--mini,92px)*1.2 + 76px);width:96px}#news span{max-width:58vw}}@media(max-width:350px){#news b{font-size:16px}#news small{font-size:13px}#news span{max-width:54vw}#emo1{width:78px}}@media(max-height:430px){#news{gap:5px}#emo0{width:66px}#emo1{width:84px;top:8px;right:calc(var(--mini,92px) + 30px)}}
 .emo.bye{opacity:0;transform:scale(.7);transition:opacity .22s,transform .22s}@keyframes eIn{from{opacity:0;transform:scale(.3)}}
-#bar{display:flex;justify-content:center;gap:5px;position:relative;padding:7px calc(7px + env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) calc(7px + env(safe-area-inset-left,0px));touch-action:none}@media(min-width:620px){#bar{pointer-events:none}#bar button{pointer-events:auto}}
-#bar button{flex:1 1 0;max-width:120px;height:62px;padding:0;position:relative;overflow:hidden;background:#3a4632;border:2.5px solid #55634a;color:#fff;touch-action:none;display:grid;place-items:center;align-content:center;line-height:1}
+#bar{display:flex;justify-content:center;gap:5px;position:relative;--in:calc((100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))*.05 + 5px);padding:7px calc(var(--in) + env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) calc(var(--in) + env(safe-area-inset-left,0px));touch-action:none}@media(min-width:620px){#bar{pointer-events:none}#bar button{pointer-events:auto}}
+#bar button{flex:1 1 0;max-width:108px;height:56px;min-height:0;padding:0;position:relative;overflow:hidden;background:#3a4632;border:2.5px solid #55634a;color:#fff;touch-action:none;display:grid;place-items:center;align-content:center;line-height:1}
 #bar button u{position:absolute;inset:auto 0 0 0;background:var(--you)}
-#bar button>*{position:relative}.pt{display:block;width:40px;height:40px;background:url(units/icons.webp) 0 0/300% 100% no-repeat}.aztec .pt{background-image:url(units/aztec-icons.webp)}.ming .pt{background-image:url(units/ming-icons.webp)}#game.yellow{--gold:#7df0ff}#game.yellow #bar button.on{border-color:#7df0ff;box-shadow:0 0 0 1.5px #23160f,0 0 9px 2px #7df0ff}img[src*=flag-ming]{object-fit:contain!important;box-shadow:none!important;border:0!important;border-radius:0!important;background:none!important}.swipe button[data-k=ming],.swipe button[data-k=ming][aria-pressed=true]{box-shadow:none;border-radius:0}.swipe button[data-k=ming][aria-pressed=true]{filter:drop-shadow(0 0 2.5px var(--gold)) drop-shadow(0 0 2.5px var(--gold))}#bar .pt{width:42px;height:42px;margin:-5px 0 -3px}#bar b{text-shadow:0 0 3px #000,0 0 3px #000}#bar button u{opacity:.62}
-#bar b{font-size:19px;font-weight:800}
+#bar button>*{position:relative}.pt{display:block;width:40px;height:40px;background:url(units/icons.webp) 0 0/300% 100% no-repeat}.aztec .pt{background-image:url(units/aztec-icons.webp)}.ming .pt{background-image:url(units/ming-icons.webp)}#game.yellow{--gold:#7df0ff}#game.yellow #bar button.on{border-color:#7df0ff;box-shadow:0 0 0 1.5px #23160f,0 0 9px 2px #7df0ff}img[src*=flag-ming]{object-fit:contain!important;box-shadow:none!important;border:0!important;border-radius:0!important;background:none!important}.swipe button[data-k=ming],.swipe button[data-k=ming][aria-pressed=true]{box-shadow:none;border-radius:0}.swipe button[data-k=ming][aria-pressed=true]{filter:drop-shadow(0 0 2.5px var(--gold)) drop-shadow(0 0 2.5px var(--gold))}#bar .pt{width:38px;height:38px;margin:-4.500px 0 -3px}#bar b{text-shadow:0 0 3px #000,0 0 3px #000}#bar button u{opacity:.62}
+#bar b{font-size:17px;font-weight:800}
 #bar button.on{border-color:var(--gold)}#bar button.on b{color:var(--gold)}
 #bar button.out .pt{opacity:.45;filter:grayscale(1)}
 /* The hero's ability is a playing card: painting up when it can be used, turned over while it recharges */
@@ -71,7 +71,7 @@ canvas{position:absolute;inset:0;touch-action:none;display:block}
 #types{position:absolute;bottom:6px;width:112px;background:var(--panel);border-radius:10px;padding:5px 6px 6px;display:grid;gap:4px;justify-items:center;box-shadow:0 2px 10px #0008}
 #types>svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .land{display:flex;gap:12px;align-items:center}.land img{flex:none;width:122px;height:158px;object-fit:cover;object-position:-10px 0;margin:-14px -4px -30px -6px;-webkit-mask-image:linear-gradient(90deg,#000 78%,#0000);mask-image:linear-gradient(90deg,#000 78%,#0000)}.land b{font-size:19px}.land p{margin:4px 0 0}#typeRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}#typeRow button{height:52px;padding:0;display:grid;place-items:center;background:var(--you);border-color:var(--you)}#typeRow .pt{width:46px;height:46px}#typeRow button{overflow:hidden;background:#3a4632}
-#bar .won{position:absolute;top:3px;left:3px;font:800 14px/1 'Alegreya Sans',sans-serif;color:#17100a;background:#fff;border-radius:5px;padding:3px 4px;box-shadow:0 0 0 1.5px #17100a}#bar .hid .pt{opacity:.45}#bar .nx{position:absolute;top:3px;right:3px;width:25px;height:25px;border-radius:5px;overflow:hidden;background:var(--gold);display:grid;place-items:center}#bar .nx .pt{width:21px;height:21px;margin:0}
+#bar .won{position:absolute;top:3px;left:3px;font:800 12.500px/1 'Alegreya Sans',sans-serif;color:#17100a;background:#fff;border-radius:5px;padding:3px 4px;box-shadow:0 0 0 1.5px #17100a}#bar .hid .pt{opacity:.45}#bar .nx{position:absolute;top:3px;right:3px;width:22.500px;height:22.500px;border-radius:4.500px;overflow:hidden;background:var(--gold);display:grid;place-items:center}#bar .nx .pt{width:19px;height:19px;margin:0}
 .swipe{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:8px 14%;scrollbar-width:none;overscroll-behavior-x:contain}.swipe::-webkit-scrollbar{display:none}
 .swipe button{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0;border:0;border-radius:10px;overflow:hidden;background:none;line-height:0;box-shadow:0 0 0 1.5px #0003;opacity:.45;transition:opacity .15s}
 .swipe button[aria-pressed=true]{opacity:1;background:none;box-shadow:0 0 0 4px var(--gold)}.swipe img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
@@ -234,7 +234,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 82</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 83</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -1347,7 +1347,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
 // If an iPhone still keeps part of the screen from the app, try once more, and say so beside the version number
 const short_ = () => { const gap = navigator.standalone && innerHeight > innerWidth ? screen.height - innerHeight : 0; return gap > 8 ? ` · ${innerHeight} of ${screen.height}` : ''; };
 if (navigator.standalone) { const look = () => { document.documentElement.classList.toggle('short', !!short_()); if (scrollY) scrollTo(0, 0); if (!$('home').hidden) drawHome(); }; for (const ms of [1500, 4000]) setTimeout(look, ms); addEventListener('resize', () => setTimeout(look, 300)); }
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 82' + short_(); }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 83' + short_(); }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -2463,7 +2463,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 82';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 83';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
