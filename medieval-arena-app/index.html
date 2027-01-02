@@ -239,7 +239,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="maid" data-go="campaign">Campaign<small>Joan of Arc</small></button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 90</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="maid" data-go="campaign">Campaign<small>Joan of Arc</small></button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 91</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -1453,7 +1453,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
 // If an iPhone still keeps part of the screen from the app, try once more, and say so beside the version number
 const short_ = () => { const gap = navigator.standalone && innerHeight > innerWidth ? screen.height - innerHeight : 0; return gap > 8 ? ` · ${innerHeight} of ${screen.height}` : ''; };
 if (navigator.standalone) { const look = () => { document.documentElement.classList.toggle('short', !!short_()); if (scrollY) scrollTo(0, 0); if (!$('home').hidden) drawHome(); }; for (const ms of [1500, 4000]) setTimeout(look, ms); addEventListener('resize', () => setTimeout(look, 300)); }
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 90' + short_(); }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 91' + short_(); }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -2160,7 +2160,7 @@ function draw(now) {
   if (weak(1)) label(weak(1), F.w / 2, BAR_TOP - 19); if (weak(0)) label(weak(0), F.w / 2, BAR_LOW + 62);
   if (g.hunt) { drawStag(); drawWork(); }
   if (g.war) { const E = g.teams[1].base, F_ = g.teams[0].base, hold = g.war.stage === 1; for (const b of [E, F_]) b.shown = Math.max(b.hp / b.max, (b.shown ?? 1) - frameDt * 0.12);
-    if (!g.over) { if (!hold) markGoal(); topBar(hold ? F_ : E, hold ? 0 : 1, 0); if (!hold && g.t - F_.hitAt < 6) topBar(F_, 0, 1); }
+    if (!g.over) { topBar(hold ? F_ : E, hold ? 0 : 1, 0); if (!hold && g.t - F_.hitAt < 6) topBar(F_, 0, 1); }
     const fell = g.war.stage > 2 ? g.war.at : -99; dust(800, 1005, 90, g.t - fell); if (g.over) dust(800, 660, 150, (performance.now() - (g.war.end ??= performance.now())) / 1000); }
   if (!quest) for (const T of g.teams) { // health, always visible on the bases
     const b = T.base, q = b.hp / RULES.baseHealth; b.shown = Math.max(q, (b.shown ?? 1) - frameDt * 0.12); healthWall(b.x, T.i ? BAR_TOP : BAR_LOW, 264, 34, T.i, b.hp, q, b.shown, 3, 18);
@@ -2409,6 +2409,7 @@ function drawTroops(dt, ahead) {
 function drawLand() {
   const m = quest.q.map, { im } = landOf(m), q = im.width / (m.w + 240), x0 = Math.max(-120, cam.x - vw / 2), y0 = Math.max(-400, cam.y - vh / 2), x1 = Math.min(m.w + 120, cam.x + vw / 2), y1 = Math.min(m.h + 300, cam.y + vh / 2);
   if (q && x1 > x0 && y1 > y0) cx.drawImage(im, (x0 + 120) * q, (y0 + 400) * q, (x1 - x0) * q, (y1 - y0) * q, x0, y0, x1 - x0, y1 - y0);
+  if (g.war && !g.over && g.war.stage !== 1) markGoal(); // on the ground, under everyone who stands there
   const G = m.goal, b = 1 + 0.06 * Math.sin(performance.now() / 300); if (!g.war && !g.hunt) for (const [w, c] of [[11, '#23160fb0'], [6, '#ffd75e']]) oval(G.x, G.y, 46 * b, c, w);
 }
 // The health bar of what the battle is about, at the top of the screen between the clock and the small map. It never covers any troops there
@@ -2426,7 +2427,7 @@ const EDGES = {}; function edgeOf(n, x0, y0, x1, y1) { // the outline of a part 
 }
 function markGoal() {
   const fort = g.war.stage > 2, t = (g.t - (fort ? g.war.at : 0)) % 6; if (t > 2.4) return; const e = fort ? edgeOf('tourelles', -191, -162, 191, 40) : edgeOf('outwork', -78, 60, 78, 205), m = fort ? [800, 690] : [800, 835]; if (!e) return;
-  cx.globalAlpha = Math.sin(Math.PI * t / 2.4) ** 1.4; cx.drawImage(e.c, m[0] + e.x, m[1] + e.y, e.w, e.h); cx.globalAlpha = 1;
+  cx.globalAlpha = 0.6 * Math.sin(Math.PI * t / 2.4) ** 1.4; cx.drawImage(e.c, m[0] + e.x, m[1] + e.y, e.w, e.h); cx.globalAlpha = 1;
 }
 // The earthwork's gate stands open while the English ride out, and lies broken once it is taken. The fort falls at the end
 const houseNow = n => !g?.war ? n : n === 'outwork' ? g.war.stage > 2 ? 'outwork1' : g.war.open ? 'outwork2' : n : n === 'tourelles' && g.over?.winner === 0 ? 'tourelles1' : n;
@@ -2743,7 +2744,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 90';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 91';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
