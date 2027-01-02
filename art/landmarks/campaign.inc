@@ -52,18 +52,18 @@
   if(down){sd=7;for(int i=0;i<60;i++){double a=R(0,6.28),d=R(8,34);Sp(V(44+cos(a)*d,-8+sin(a)*d*.9,R(0,5)),V(R(2,5),R(2,4.5),R(1.6,4)),STONE,W*R(.7,1.05));}for(int i=0;i<7;i++){V a(R(20,70),R(-30,8),R(2,8));logp(a,a+V(R(-16,16),R(-12,12),R(2,10)),1.1,0);}}
  }
  if(n.substr(0,7)=="outwork"){ // the earthwork in front of the fort: a bank of earth and turf with a palisade on it. 1: its gate broken in
-  bool down=n=="outwork1";V E(.47,.36,.23),TF(.30,.37,.16);vector<V> L={V(-214,120,0),V(-226,30,0),V(-196,-62,0),V(-128,-108,0),V(-31,-120,0),V(31,-120,0),V(128,-108,0),V(196,-62,0),V(226,30,0),V(214,120,0)};sd=23;
+  bool down=n=="outwork1",wide=n=="outwork2";V E(.47,.36,.23),TF(.30,.37,.16);vector<V> L = {V(-214,150,0),V(-226,40,0),V(-196,-84,0),V(-128,-146,0),V(-31,-162,0),V(31,-162,0),V(128,-146,0),V(196,-84,0),V(226,40,0),V(214,150,0)};sd=23;
   for(size_t i=0;i+1<L.size();i++){if(i==4)continue;V a=L[i],b=L[i+1];C(a+V(0,0,-6),b+V(0,0,-6),19,19,ASH,E*1.25);C(a+V(0,2,-5),b+V(0,2,-5),16,16,HIDE,TF);V d=b-a;double m=len(d);int c=(int)(m/7.2);for(int j=0;j<c;j++){V p=a+d*((j+.5)/c);logp(p+V(0,0,6),p+V(R(-.8,.8),R(-.8,.8),R(33,39)),R(3.1,3.7),6);}V u=d*(1/m);C(a+V(0,2,20)+u*2,b+V(0,2,20)-u*2,1.2,1.2,WOOD,LOG2);C(a+V(0,2,29)+u*2,b+V(0,2,29)-u*2,1.2,1.2,WOOD,LOG2);
    for(int j=0;j<c/2;j++){V p=a+d*((j*2+1.)/c),o=norm(V(d.y,-d.x,0));logp(p+o*13+V(0,0,1),p+o*27+V(0,0,9),1.3,5);}}
-  for(double s:{-1.,1.}){double x=s*33;for(double q:{-8.,8.})for(double r:{-8.,8.})C(V(x+q,-118+r,0),V(x+q*.9,-118+r*.9,42),2,1.8,WOOD,LOG);BX(V(x,-118,34),V(11,11,1),PLANK,V(.5,.35,.2));for(double q:{-1.,1.}){BX(V(x,-118+q*10.5,35),V(11,.9,4.5),PLANK,V(.48,.33,.19));BX(V(x+q*10.5,-118,35),V(.9,11,4.5),WOOD,LOG);}GB(V(x,-118,50),13,13,10,0,HAY,V(.60,.47,.24));for(double q:{-1.,1.})for(double r:{-1.,1.})C(V(x+q*9,-118+r*9,44),V(x+q*9,-118+r*9,51),.9,.9,WOOD,LOG);}
-  if(!down){for(double s:{-1.,1.})BX(V(s*10.5,-122,0),V(10,1.7,14),PLANK,V(.52,.36,.21));for(double z:{6.,22.})BX(V(0,-124.2,z),V(20,.8,1.3),IRON,FE);C(V(-22,-122,31),V(22,-122,31),2,2,WOOD,LOG);}
-  else{for(int i=0;i<9;i++){V a(R(-18,18),R(-136,-108),R(.5,3));logp(a,a+V(R(-17,17),R(-9,9),R(0,6)),R(1.2,2),0);}B(V(-13,-112,3),V(9,13,.9),.5,.16,PLANK,V(.45,.31,.18));}
+  for(double s:{-1.,1.}){double x=s*33;for(double q:{-8.,8.})for(double r:{-8.,8.})C(V(x+q,-160+r,0),V(x+q*.9,-160+r*.9,42),2,1.8,WOOD,LOG);BX(V(x,-160,34),V(11,11,1),PLANK,V(.5,.35,.2));for(double q:{-1.,1.}){BX(V(x,-160+q*10.5,35),V(11,.9,4.5),PLANK,V(.48,.33,.19));BX(V(x+q*10.5,-160,35),V(.9,11,4.5),WOOD,LOG);}hip(V(x,-160,50),14.5,14.5,15,V(.40,.29,.18));for(double q:{-1.,1.})for(double r:{-1.,1.})C(V(x+q*9,-160+r*9,44),V(x+q*9,-160+r*9,51),.9,.9,WOOD,LOG);}
+  if(wide){for(double s:{-1.,1.})B(V(s*20,-154,14),V(1.7,10,14),0,0,PLANK,V(.52,.36,.21));C(V(-22,-164,31),V(22,-164,31),2,2,WOOD,LOG);}else if(!down){for(double s:{-1.,1.})BX(V(s*10.5,-164,0),V(10,1.7,14),PLANK,V(.52,.36,.21));for(double z:{6.,22.})BX(V(0,-166.2,z),V(20,.8,1.3),IRON,FE);C(V(-22,-164,31),V(22,-164,31),2,2,WOOD,LOG);}
+  else{for(int i=0;i<9;i++){V a(R(-18,18),R(-178,-150),R(.5,3));logp(a,a+V(R(-17,17),R(-9,9),R(0,6)),R(1.2,2),0);}B(V(-13,-154,3),V(9,13,.9),.5,.16,PLANK,V(.45,.31,.18));}
  }
  if(n=="longbridge"){ // the bridge of Orléans, its middle arches broken down and patched with planks
   V W(.70,.66,.58),Q(.80,.76,.67);double X=25;sd=31;
-  for(double sgn:{-1.,1.}){double a=sgn<0?-205:38,b=sgn<0?-34:205,c=(a+b)*.5,l=(b-a)*.5;BX(V(0,c,0),V(X,l,2.8),BRICK,V(.60,.54,.45));for(double s:{-1.,1.}){BX(V(s*(X+2),c,0),V(2.4,l,5.6),BRICK,W);B(V(s*(X+2),c,11.6),V(3,l,.7),0,0,STONE,Q);for(double y=a+22;y<b-8;y+=44){C(V(s*(X+5),y,0),V(s*(X+5),y,9),9,7.6,BRICK,W);C(V(s*(X+5),y,9),V(s*(X+5),y,13),7.6,1,STONE,Q);}}}
+  for(double sgn:{-1.,1.}){double a=sgn<0?-305:38,b=sgn<0?-34:305,c=(a+b)*.5,l=(b-a)*.5;BX(V(0,c,0),V(X,l,2.8),BRICK,V(.60,.54,.45));for(double s:{-1.,1.}){BX(V(s*(X+2),c,0),V(2.4,l,5.6),BRICK,W);B(V(s*(X+2),c,11.6),V(3,l,.7),0,0,STONE,Q);for(double y=a+22;y<b-8;y+=44){C(V(s*(X+5),y,0),V(s*(X+5),y,9),9,7.6,BRICK,W);C(V(s*(X+5),y,9),V(s*(X+5),y,13),7.6,1,STONE,Q);}}}
   for(int i=0;i<16;i++){double y=-34+i*4.6;BX(V(R(-2,2),y,3.6),V(R(13,16),1.9,.5),PLANK,V(.58,.42,.25)*R(.8,1.15),R(-.05,.05));}for(double x:{-11.,11.})C(V(x,-40,2.6),V(x,44,2.6),1.6,1.6,WOOD,LOG);for(int i=0;i<26;i++){double s=i%2?1:-1;Sp(V(R(-X,X),s<0?-34+R(-5,6):38+R(-6,5),R(0,4)),V(R(2,4.5),R(2,4),R(1.5,3.5)),STONE,W*R(.75,1.05));}
-  for(int i=0;i<40;i++)Sp(V(R(-X+3,X-3),(i%2?1:-1)*R(44,202),5.5),V(R(1.5,3),R(1.2,2.4),.5),STONE,V(.66,.60,.50)*R(.8,1.15));
+  for(int i=0;i<60;i++)Sp(V(R(-X+3,X-3),(i%2?1:-1)*R(44,300),5.5),V(R(1.5,3),R(1.2,2.4),.5),STONE,V(.66,.60,.50)*R(.8,1.15));
  }
  if(n=="orleans"){ // the city across the river: a long wall on the quay, the cathedral, and roofs behind. 0,0 is the middle of the wall's foot
   V W(.84,.77,.63),Q(.94,.87,.73),rd(.53,.26,.16),rd2(.60,.33,.19),bl(.30,.35,.43);

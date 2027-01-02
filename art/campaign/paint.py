@@ -33,11 +33,14 @@ n1,n2=noise(9),noise(26);fine=C.mean(2);fine=(fine-G(fine,6))[...,None]
 for pts,wd in L['roads']:
     d,_,_=near(pts,wd);m=sm((wd*(1+.16*n2)-d+n1*4)/(wd*.55))*np.clip(.86+.10*n1,0,1);m=G(m,1)[...,None]
     rut=1-.10*np.exp(-((d-wd*.42)/3.2)**2)[...,None];dirt=np.array([163,136,101],f32)*(1+.05*n2[...,None]+.05*noise(2)[...,None])*rut+fine*.6;C=C*(1-m*.88)+dirt*m*.88
-town=lambda x,y,m:False
-if 'city' in L: # trodden earth and cobbles inside the walls, and a worn strip in front of them
-    poly=np.array([((x+E)*q,(y+T)*q) for x,y in L['city']],np.int32);M_=np.zeros((HH,WW),f32);cv2.fillPoly(M_,[poly],1.);near_=G(cv2.dilate(M_,np.ones((27,27))),9)*(.55+.18*n2+.12*n1);M_=G(M_,2.)
-    e_=(np.array([150,134,108],f32)*(1+.07*n2+.08*noise(2.4)+.05*n1)[...,None]+fine*.5);k_=np.clip(np.maximum(M_*.96,near_*.8),0,1)[...,None];C=C*(1-k_)+e_*k_
-    town=lambda x,y,m:cv2.pointPolygonTest(poly.astype(f32),((x+E)*q,(y+T)*q),True)>-m*q
+polys=[] # trodden earth and cobbles inside the walls, and a worn strip in front of them
+nY=len([L['city']] if 'city' in L else [])
+for iY,pts in enumerate(([L['city']] if 'city' in L else [])+L.get('yards',[])):
+    poly=np.array([((x+E)*q,(y+T)*q) for x,y in pts],np.int32);polys.append(poly.astype(f32));M_=np.zeros((HH,WW),f32);cv2.fillPoly(M_,[poly],1.);near_=G(cv2.dilate(M_,np.ones((27,27))),9)*(.55+.18*n2+.12*n1);M_=G(M_,2.)
+    e_=(np.array([150,134,108],f32)*(1+.07*n2+.08*noise(2.4)+.05*n1)[...,None]+fine*.5)
+    if iY>=nY:e_=np.array([152,133,103],f32)*(1+.03*n2+.045*noise(2.4)+.06*noise(70))[...,None]+fine*.8;M_=M_*np.clip(.86+.16*noise(46)+.07*n1,0,1) # a trampled yard, with grass still showing here and there
+    k_=np.clip(np.maximum(M_*.96,near_*.8),0,1)[...,None];C=C*(1-k_)+e_*k_
+town=lambda x,y,m:any(cv2.pointPolygonTest(p,((x+E)*q,(y+T)*q),True)>-m*q for p in polys)
 # ---- rivers. The far bank faces us, so its earth shows; the near bank hides the water's edge
 boxes=[];wat=np.zeros((HH,WW),f32)
 for R in L['rivers']:
@@ -73,10 +76,9 @@ for R in L['rivers']:
 def lay(img,x,y,k): # k: pixels to a unit in the picture
     global C
     w,h=int(img.width*q/k),int(img.height*q/k);a=np.asarray(img.resize((w,h),Image.LANCZOS)).astype(f32);x,y=int((x+E)*q),int((y+T)*q);al=a[...,3:]/255;C[y:y+h,x:x+w]=C[y:y+h,x:x+w]*(1-al)+a[...,:3]*al
-BR=Image.open(OUT+'bridge.webp').convert('RGBA')
 for R in L['rivers']:
-    p,_=line(R['line'])
-    for b in R['bridge']:lay(BR,b-48,float(np.interp(b,p[:,0],p[:,1]))-98,4)
+    p,_=line(R['line']);n_,l_,t_=R.get('span',('bridge',-48,-98));BR=Image.open(OUT+n_+'.webp').convert('RGBA')
+    for b in R['bridge']:lay(BR,b+l_,float(np.interp(b,p[:,0],p[:,1]))+t_,4)
 # ---- trees
 KIND=[('oak1',0),('oak2',0),('oak3',0),('oak4',0),('oak5',0),('oak6',0),('oak7',0),('oak8',0),('spruce1',1),('spruce2',1),('spruce3',1),('bush1',2),('bush2',2),('bush3',2)];TR={}
 for k,_ in KIND:
@@ -100,7 +102,7 @@ for x0,y0,x1,y1 in L['woods']: # these stand in the game, so riders pass between
         if not river(x,y,10):ALL.append((x,y,rg.choice(bush),rg.uniform(.7,1.1)))
 for _ in range(60): # single bushes in the open
     x,y=rg.uniform(60,W-60),rg.uniform(330,H-170)
-    if not river(x,y,20) and all(np.hypot(*(line(p,120)[0]-[x,y]).T).min()>wd+26 for p,wd in L['roads']):ALL.append((x,y,rg.choice(bush),rg.uniform(.6,1.1)))
+    if not river(x,y,20) and not town(x,y,30) and all(np.hypot(*(line(p,120)[0]-[x,y]).T).min()>wd+26 for p,wd in L['roads']):ALL.append((x,y,rg.choice(bush),rg.uniform(.6,1.1)))
 px=lambda x:(x+E)*q
 py=lambda y:(y+T)*q
 def size(k,z,a):return max(2,int(round(a.shape[1]*z*q/4))),max(2,int(round(a.shape[0]*z*q/4)))

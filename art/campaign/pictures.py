@@ -74,6 +74,56 @@ def court(): # she finds the king, hidden in the crowd
     o+=P('M344 440C326 500 300 560 270 610H440L470 612C486 600 480 580 462 574L440 560C446 520 444 480 434 440Z','#2b2b33')+P('M360 480C350 530 336 570 320 604M410 480C414 520 412 548 404 590','none','#50505c',6)+P('M270 610C262 590 240 588 228 606V624H300Z','#5a3a1c')
     o+=P('M420 452C456 462 492 486 520 510L508 530C476 514 444 502 416 494Z','#2b2b33')+f'<circle cx="520" cy="524" r="12" fill="url(#skin)" stroke="{INK}" stroke-width="4"/>'+joan(390,362,.64)
     return o+frame(R,B)
+def banner(x,y,s=1,f=1): # her own white banner, with gold lilies
+    return at(x,y,s,P('M0 120L0 -170','none',INK,13)+P('M0 120L0 -170','none','#9a6a38',6)+P('M0 -206L-9 -168H9Z','url(#steel)',INK,5)+P('M4 -160C50 -176 90 -142 138 -158C170 -166 196 -150 222 -152C196 -130 180 -116 214 -98C176 -92 150 -78 116 -84C76 -92 44 -70 4 -80Z','#f7f1de')+P('M4 -160C50 -176 90 -142 138 -158C170 -166 196 -150 222 -152M214 -98C176 -92 150 -78 116 -84C76 -92 44 -70 4 -80','none','#e0a92f',5)+''.join(sym('lily',a,b,.34,'#d29a22') for a,b in((40,-120),(88,-118),(136,-122))),f)
+def soldier(c,d,fx,hat='url(#steel)',spear=True): # seen from the side, climbing or charging to the right; 0,0 is his belt
+    o=''
+    if spear:o+=P('M-60 74L96 -96','none',INK,12)+P('M-60 74L96 -96','none','#9a6a38',6)+P('M118 -122L84 -100L100 -84Z','url(#steel)',INK,4)
+    o+=P('M-26 10C-30 50 -56 70 -66 96L-44 104C-24 82 -4 60 2 20Z',d)+P('M4 10C22 36 30 60 26 92L50 94C56 58 44 26 30 6Z',d)+P('M-32 14C-38 -26 -30 -58 -14 -70H18C34 -56 38 -22 34 14C14 26 -14 26 -32 14Z',c)+P('M-10 -40V6M12 -40V6','none','#00000044',5)
+    o+=man(6,-104,.46,fx,P('M-64 -18C-60 -84 60 -84 64 -18C40 -28 -40 -28 -64 -18Z',hat)+P('M-82 -14C-50 -32 50 -32 82 -14C60 0 -60 0 -82 -14Z',hat))+P('M16 -52C40 -46 50 -30 58 -18L44 -6C32 -16 22 -22 8 -26Z',c)+f'<circle cx="54" cy="-10" r="10" fill="url(#skin)" stroke="{INK}" stroke-width="4"/>';return o
+def assault(): # on the ladder at Les Tourelles, with the banner
+    random.seed(7);o='<rect x="50" y="50" width="800" height="600" fill="url(#gold)"/><rect x="50" y="50" width="800" height="600" fill="url(#diaper)"/>'
+    o+=P('M50 470C200 430 360 440 520 470C640 490 760 480 850 470V660H50Z','#3c6b45')+P('M50 540C220 506 420 520 560 548C680 566 780 556 850 548V660H50Z','#2c5a3c')
+    # the two towers and their gate
+    stone=lambda x,y,w,h,c:P(f'M{x} {y+h}V{y}H{x+w}V{y+h}Z',c)+''.join(P(f'M{x+12+(k*53)%(w-34)} {y+26+k*31}h18','none','#8d836b',4) for k in range(int((h-34)//31)))
+    teeth=lambda x,y,w,n,c:P(f'M{x} {y+26}V{y-22}'+''.join(f'H{x+w*(2*i+1)/(2*n-1):.0f}V{y}H{x+w*(2*i+2)/(2*n-1):.0f}V{y-22}' for i in range(n-1))+f'H{x+w}V{y+26}Z',c)
+    o+=stone(636,300,90,270,'#b9ae94')+P('M652 570V470Q681 430 710 470V570Z','#17110f')+P('M666 452V570M681 444V570M696 452V570M652 490H710M652 526H710','none','#7d8792',4)+teeth(632,296,98,4,'#c9bfa6')
+    for x in(528,712):o+=stone(x,232,124,340,'#d3c8ac')+teeth(x-8,226,140,5,'#ddd3b8')+P(f'M{x+2} 204L{x+62} 96L{x+122} 204Z',B)+P(f'M{x+62} 96V70','none',INK,6)+P(f'M{x+62} 66L{x+102} 76L{x+62} 88Z','#f6ecd2',INK,4)+P(f'M{x+76} 69V85M{x+63} 77H{x+96}','none',R,5)+''.join(f'<rect x="{x+56}" y="{y}" width="12" height="36" rx="5" fill="#17110f" stroke="{INK}" stroke-width="3"/>' for y in(282,372))
+    # defenders with bows
+    for x in(590,774):o+=at(x,196,.62,man(0,-26,.56,('#6b4526','#4a2e18',92),P('M-64 -18C-60 -84 60 -84 64 -18C40 -28 -40 -28 -64 -18Z','url(#steel)')+P('M-82 -14C-50 -32 50 -32 82 -14C60 0 -60 0 -82 -14Z','url(#steel)'))+P('M-66 -70C-118 -20 -112 40 -60 84','none',INK,14)+P('M-66 -70C-118 -20 -112 40 -60 84','none','#8a5a30',7)+P('M-66 -70L-60 84M20 6L-112 14','none',INK,4))+teeth(x-44,222,88,4,'#ddd3b8')
+    # arrows in the air
+    for x,y,a in((430,170,152),(330,250,146),(470,300,158),(446,112,150)):o+=f'<g transform="translate({x} {y}) rotate({a})">'+P('M-34 0H34','none',INK,8)+P('M-34 0H34','none','#9a6a38',4)+P('M34 -7L50 0L34 7Z','url(#steel)',INK,3)+P('M-42 -8H-30L-20 0L-30 8H-42L-34 0Z','#f6ecd2',INK,3)+'</g>'
+    # the ladder, and Joan on it
+    for dx in(0,54):o+=P(f'M{330+dx} 640L{508+dx} 236','none',INK,20)+P(f'M{330+dx} 640L{508+dx} 236','none','#a5733c',11)
+    for k in range(10):x=338+k*18;y=622-k*41;o+=P(f'M{x-4} {y}H{x+58}','none',INK,15)+P(f'M{x-4} {y}H{x+58}','none','#c08a4c',8)
+    o+=banner(350,250,.92,-1)
+    o+=f'<circle cx="432" cy="262" r="64" fill="url(#gold)" stroke="{INK}" stroke-width="5"/><circle cx="432" cy="262" r="52" fill="none" stroke="{R}" stroke-width="5"/>'
+    o+=P('M392 440C384 470 372 492 366 520L390 528C404 502 416 480 424 452Z','url(#steel)')+P('M424 440C446 452 458 470 456 496L480 496C486 462 470 436 448 420Z','url(#steel)')+P('M360 536L392 530L394 516L364 510Z','#5b6570')+P('M452 508H492L486 492H454Z','#5b6570')
+    o+=P('M388 446C376 400 380 352 404 334H448C470 352 472 400 462 446C440 460 410 460 388 446Z','url(#steel)')+P('M392 420C410 434 444 434 460 420M425 340V440M396 380Q425 394 462 380','none','#5b6570',5)
+    o+=P('M456 346C486 350 506 332 520 312L504 298C490 314 474 320 452 318Z','url(#steel)')+f'<circle cx="514" cy="304" r="12" fill="url(#skin)" stroke="{INK}" stroke-width="4"/>'+P('M396 346C374 344 362 332 352 316L338 328C350 352 370 366 394 372Z','url(#steel)')+f'<circle cx="347" cy="322" r="12" fill="url(#skin)" stroke="{INK}" stroke-width="4"/>'+joan(432,268,.56)
+    for x,y,s,c,d,fx in((258,540,.95,B,'#3a2e22',('#5a3a1c','#3a2414',92)),(146,566,1.05,'#7a3b2a','#3a2414',None),(566,590,.9,G,'#2b2117',None)):o+=at(x,y,s,soldier(c,d,fx,spear=x!=146))
+    return o+frame(R,B)
+def bells(): # by night over the bridge into the city
+    random.seed(12);o='<rect x="50" y="50" width="800" height="600" fill="#17285c"/><rect x="50" y="50" width="800" height="600" fill="url(#diaper)" opacity=".28"/>'
+    for x,y,r in((110,120,9),(190,92,7),(300,120,11),(470,96,8),(600,110,10),(520,180,6),(250,190,6),(820,110,7)):o+=star(x,y,r)
+    # the city: gate towers, roofs and a bell tower
+    win=lambda x,y:f'<rect x="{x}" y="{y}" width="13" height="21" fill="#f3cf62" stroke="{INK}" stroke-width="4"/>'
+    for x,y,w,c in((560,300,66,R),(636,272,72,'#8b3b22'),(500,330,58,'#8b3b22'),(716,300,64,R)):o+=P(f'M{x} 440V{y}H{x+w}V440Z','#cbbd99')+P(f'M{x-9} {y+4}L{x+w/2} {y-58}L{x+w+9} {y+4}Z',c)+win(x+12,y+26)+win(x+w-26,y+26)
+    o+=P('M716 420V150H806V420Z','#d3c8ac')+P('M732 250V190Q761 152 790 190V250Z','#17110f')+P('M704 154L761 66L818 154Z',B)+P('M738 236C744 230 742 196 761 192C780 196 778 230 784 236Z','url(#metal)')+f'<circle cx="761" cy="243" r="7" fill="url(#metal)" stroke="{INK}" stroke-width="4"/>'+P('M722 176Q704 200 716 226M800 176Q818 200 806 226','none','#f3cf62',5)+win(754,290)+win(754,340)
+    for x in(560,690):o+=P(f'M{x} 520V340H{x+70}V520Z','#d3c8ac')+P(f'M{x-6} 350V318H{x+12}V334H{x+26}V318H{x+44}V334H{x+58}V318H{x+76}V350Z','#ddd3b8')+f'<rect x="{x+29}" y="376" width="12" height="34" rx="5" fill="#f3cf62" stroke="{INK}" stroke-width="4"/>'
+    o+=P('M630 520V372H690V520Z','#c5b997')+P('M638 520V446Q660 406 682 446V520Z','#f0b24a')
+    # river and bridge
+    o+=P('M50 500H850V660H50Z','#234f78')+''.join(P(f'M{x} {y}q14 -12 28 0t28 0','none','#8fbfd6',4) for x,y in((80,640),(200,628),(330,644),(470,630),(610,644),(730,630)))
+    o+=P('M50 520H850V572H50Z','#cbbd99')+''.join(P(f'M{x} 640V606Q{x+58} 552 {x+116} 606V640Z','#173a5c') for x in(70,216,362,508,654))+''.join(P(f'M{x} {y}h22','none','#8d836b',4) for x,y in((80,540),(180,556),(290,538),(420,556),(560,540),(700,554),(790,538)))
+    # people with torches
+    def torch(x,y):return P(f'M{x} {y}V{y-54}','none',INK,10)+P(f'M{x} {y}V{y-54}','none','#9a6a38',5)+P(f'M{x} {y-50}C{x-18} {y-66} {x-8} {y-84} {x} {y-102}C{x+8} {y-84} {x+18} {y-66} {x} {y-50}Z','#f0a63a')+P(f'M{x} {y-54}C{x-8} {y-64} {x-3} {y-74} {x} {y-82}C{x+3} {y-74} {x+8} {y-64} {x} {y-54}Z','#fff0b8','none',0)
+    body=lambda x,y,c,d:P(f'M{x-34} {y+104}C{x-36} {y+44} {x-30} {y+8} {x-12} {y}H{x+12}C{x+30} {y+8} {x+36} {y+44} {x+34} {y+104}Z',c)+P(f'M{x-8} {y+30}V{y+98}M{x+10} {y+30}V{y+98}','none',d,4)
+    for x,y,c,d,h,bd in((556,420,G,'#17402a',chap(R,'#7e1d17'),None),(634,416,'#7a3b2a','#4d2218',hood('#6d5a3a'),('#8d8d8d','#5f5f5f',104)),(716,420,B,'#12306a',chap('#4d4536','#2c271d'),None),(794,416,'#6a3f78','#3f2149',hood(G),None)):o+=torch(x+32,y+26)+body(x,y,c,d)+man(x,y-32,.42,bd,h)
+    # Joan rides in, a soldier behind her
+    o+=at(74,352,.84,horse('#8a5a30','#3a2414',R)+rider('#3f6b4a','#24442e',man(118,-104,.50,('#6b4526','#4a2e18',92),P('M-64 -18C-60 -84 60 -84 64 -18C40 -28 -40 -28 -64 -18Z','url(#steel)')+P('M-82 -14C-50 -32 50 -32 82 -14C60 0 -60 0 -82 -14Z','url(#steel)')),None,True))
+    o+=banner(446,296,.95,-1)+f'<circle cx="385" cy="240" r="62" fill="url(#gold)" stroke="{INK}" stroke-width="5"/><circle cx="385" cy="240" r="50" fill="none" stroke="{R}" stroke-width="5"/>'
+    o+=at(264,354,1.0,horse('#e6dfcf','#a89c86',B,1)+rider('url(#steel)','#6b7580',joan(119,-110,.56)))
+    return o+frame(B,R)
 # ---- France in 1429
 LL=lambda lo,la:(70+(lo+2.25)*(760/8.6),60+(50.75-la)*(760/8.6)*1.48)
 TOWN=dict(domremy=(5.68,48.44),vaucouleurs=(5.55,48.72),chinon=(.24,47.17),orleans=(1.91,47.86),patay=(1.55,48.16),reims=(4.03,49.25),compiegne=(2.83,49.42),paris=(2.35,48.86),rouen=(1.10,49.44))
@@ -101,7 +151,7 @@ def france():
     o+=at(152,520,1.0,P('M0 -58L12 -12L58 0L12 12L0 58L-12 12L-58 0L-12 -12Z','url(#metal)')+P('M0 -58L12 -12L0 0ZM58 0L12 12L0 0ZM0 58L-12 12L0 0ZM-58 0L-12 -12L0 0Z',R,INK,3)) # compass
     o+=at(214,116,.9,P('M-60 20C-40 46 40 46 60 20L50 8H-50Z','#8a5a30')+P('M0 10V-62','none',INK,9)+P('M-4 -56C-50 -50 -50 -10 -4 0ZM4 -56C40 -50 40 -12 4 0Z','#f3ead2')+P('M-36 -30H32','none',R,7))
     return o+frame(B,R)
-PIC=dict(ride=(ride,900,700),court=(court,900,700),france=(france,900,700))
+PIC=dict(ride=(ride,900,700),court=(court,900,700),france=(france,900,700),assault=(assault,900,700),bells=(bells,900,700))
 def finish(raw,w,h,seed):
     im=cv2.imread(raw).astype(np.float32);hh,ww=im.shape[:2];rg=np.random.default_rng(seed);n=lambda s:(lambda a:(a-a.mean())/a.std())(cv2.GaussianBlur(rg.standard_normal((hh,ww)).astype(np.float32),(0,0),s));gx,gy=np.meshgrid(np.arange(ww,dtype=np.float32),np.arange(hh,dtype=np.float32))
     im=cv2.remap(im,gx+n(14)*2.2+n(4)*.7,gy+n(14)*2.2+n(4)*.7,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT);br=cv2.GaussianBlur(rg.standard_normal((hh,ww)).astype(np.float32),(0,0),sigmaX=1.2,sigmaY=11);br/=br.std();im*=(1+.05*n(26)+.05*br+.035*n(1.2))[...,None];wear=np.clip((n(2.2)+.8*n(40)-3.1)*1.2,0,1)[...,None];im=im*(1-wear*.6)+np.array([150,190,215],np.float32)*wear*.6
