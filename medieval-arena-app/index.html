@@ -3,6 +3,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3a120a"><link rel="icon" href="book-192.png"><link rel="apple-touch-icon" href="book-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Vanward">
 
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>if(navigator.standalone)document.documentElement.classList.add("ios")</script>
 <style>
 /* The loading page comes first and needs nothing but this file */
 @font-face{font-family:Title;src:url(data:font/woff2;base64,d09GMgABAAAAAAVEAA8AAAAACYwAAATpAAEAgwAAAAAAAAAAAAAAAAAAAAAAAAAAGhwbgRIcKgZgP1NUQVQqAFwRCAqHWIYoATYCJAMcCxAABCAFhCQHIBvHByAeB+XY0RqyyFkWou8JRhBhnP+zSVo/AR8mbyCuQn+yy3+zG2oulA7EXtR9uLLnk6pcpf8B6lf/z+X0jhob9xSJ0swKr2is37bCO2svoIR6B5qOTYtoa3pAAeE9D1TSbVhI8h/k8hqa1qGjEcANAAgKCwIIXwNOEimBqly1jw1BvTswVgjCABwcFb26OK3gA4AYgzIX7ChSj4N8WqAx4PkOAJ4XXfTr/GAQGsGCFSnlAgAoEVlRqKRAJ+WaTBYjqkEXG/mvToMF1EyqOUAtIiNtyZNAUGfhD1CvzkA3XKQp46b2/8lgmsloAAGQ86oVQCxBCIIdAQJBQCTUsG56BgEoBEBs1FkAUIAGAqERIBAPqgN4Y0dhpSkK1FhxMu4R0IfNBusstci8JHlMnH4BH0CwAeANuEBaADIHAMAAABqNQhDEL9gVaZKy/YsVVDTVCLlxLGjJDtx82emzJyOasVfs3M1q2dBs+ZFj2/GSFbgFh73i6HGZq8WSDc9CE1uuWMeZef+gTNga22TZchi/wn8WOZPJttMnuc2A3ZRHHlxJWnLi3D6gCNsuH3bO3LEGCUtm7M7YOvNqYqtFR9KlQmaQEyeI/6ztq6GxKsKMw0dNY8tOnnw2eH5fJryIWHbuwanGi1c/ZfyGXVJICEF6xfHjnKt8N9IVMuPEiRNT5Fm2aw8Z5J7dg7lMdiM9Y/eO1LZtEQFaeMp27YJI/DG8ZAWMX67gt3SHD7asMen2bW6ZpahlLDLbcROOf7OmUKRV07Ugq73NHVnb/BJNnY2HNLY49E3RTVOv9r8zt/jIl33yzp/4llpzfkFct5qgPmfWx1f72LHJ8YpdLxXreKNXfHPuxW7hcU3ia2s9UqTTq1anO+E94YCzoHzai5SQ8dtsWSkpLpYnxLY7zFGVdSd9wpcnEcWHxbR8ENTobwV1c9GrdXP2BX/rW6ST/phVJ74yidW/R6cuoKD8EHy4bUvsaLWUM6tJ5yvGBP815oT2zqb9GGKs3QAtR3/eZ9fFtYrT27WXeLOXzvzU6Id3pYn3rbXLZvzp59KCmWlQm/vD0TlNo7+R9S0n/fsUY4I/magT3+/W0TmV4hIq1X3qV0j6hy7GDMabqFhHudVDf+2dq20h+P1QdE496G8UvcvB94dadLHy8Du3bn6wCj2+CM9wWfa8vaLjms936C+24Ea/bxXnyNTjNEucappWY9cWBd+vok19OZP/0aees9LlwAp7YM7VJsLSj343UcrdYi3N5YUHP2v96bJlwDomFTY+otQ0Rc7Yih9hUOW2IwCMBQHCpPvTIxrKgkt/s2v6J8Dj9682AHxoNTvB88JztYCaB2BFASBwHPjVOgPEFBAUb1PBUELFVIKchWh586r+EiJSjxMF/iOAjYrQAAgKDgZStRhfgMsw1AuRXNUrvHmp15Tnl96QKQV6C+Ei1FlJF8YOAW7ZcJo32GU3VMKGnUmcGNChhyGJEoo+kAQbRDXQibObsjIFgA3GxcSFCj0whJPAiIZRhtiMGwa9gBNXFWWhBwY7l9dQSCE6DEbf6kZJASpsWChkEAtWDChx4yIfNpPY0VCYgqP8ybMT3GcEDTrcmFHgpJgCihb4Ti2D9DNAN7WlFY/Kn6LzrWhlnuCi2YJZBmxYSQrfq5AZHppfQ6kWbJhRQwOApz15KAAAAA==) format("woff2")}
@@ -15,8 +16,8 @@
 @media(max-height:430px){#load{gap:9px}#load b{font-size:52px}#load svg{width:24vh}}
 :root{--deep:#1c2618;--panel:#f3efe2;--ink:#20251b;--mute:#5a604f;--line:#cfc9b4;--you:#1f5fbf;--gold:#ffd75e}
 *{touch-action:pan-x pan-y;box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;background:#10160e;color:var(--ink);color-scheme:light;font:500 16px/1.35 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%}html{background:#4a1a10}html:has(#game:not([hidden])){background:#1f2a18}html.ios{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}html.ios body{height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}html.short body{overflow:visible}
+body{margin:0;color:var(--ink);color-scheme:light;font:500 16px/1.35 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #app{position:relative;height:100%;background:var(--deep);overflow:hidden}
 button{font:inherit;color:inherit;min-height:44px;border:1.5px solid var(--line);background:#fffdf5;border-radius:8px;padding:6px 8px;touch-action:pan-x pan-y}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
@@ -154,8 +155,8 @@ input{font:inherit;font-size:18px;min-height:46px;width:100%;border:1.5px solid 
 @property --hole{syntax:"<percentage>";inherits:false;initial-value:-12%}
 :root{--panel:#efe1c0;--ink:#2a1a10;--mute:#6b5336;--line:#b3935a;--rub:#a3241c;--serif:Alegreya,"Alegreya Sans",Georgia,serif;--black:"Grenze Gotisch",Alegreya,serif}
 #app{background:#5a2015 url(units/leather.webp) 0 0/320px}#game{background:var(--deep)}
-.sheet,#home{inset:calc(6px + env(safe-area-inset-top,0px)) calc(11px + env(safe-area-inset-right,0px)) calc(9px + env(safe-area-inset-bottom,0px)) calc(5px + env(safe-area-inset-left,0px));border-radius:2px 5px 5px 2px;color:var(--ink);font-family:var(--serif);font-size:17px;
- background:linear-gradient(90deg,#4a2a0c8c,#4a2a0c38 9px,#4a2a0c14 26px,#4a2a0c00 60px,#4a2a0c00 calc(100% - 26px),#8a5a1c2e),url(units/parchment.webp) 0 0/420px,#efe1c0;
+.sheet,#home{border:0 solid #0000;border-width:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);inset:max(0px,6px - env(safe-area-inset-top,0px)) calc(11px + env(safe-area-inset-right,0px)) 7px calc(5px + env(safe-area-inset-left,0px));border-radius:2px 5px 5px 2px;color:var(--ink);font-family:var(--serif);font-size:17px;
+ background:linear-gradient(90deg,#0009,#0000 14px,#0000 calc(100% - 20px),#0005) 0 0/100% env(safe-area-inset-top,0px) no-repeat,linear-gradient(#0000 calc(100% - 7px),#23160f 0,#23160f calc(100% - 5.500px),#f3cf62 0,#d9a532 calc(100% - 1.500px),#23160f 0) 0 0/100% env(safe-area-inset-top,0px) no-repeat,url(units/vinebar.webp) 50% calc(env(safe-area-inset-top,0px) - 27px)/255px 17px repeat-x,linear-gradient(#1b4088,#1f4a97) 0 0/100% env(safe-area-inset-top,0px) no-repeat,linear-gradient(90deg,#4a2a0c8c,#4a2a0c38 9px,#4a2a0c14 26px,#4a2a0c00 60px,#4a2a0c00 calc(100% - 26px),#8a5a1c2e),url(units/parchment.webp) 0 0/420px,#efe1c0;background-origin:border-box;background-clip:border-box;
  box-shadow:1.5px 1px 0 #e6d5ab,2.5px 1px 0 #96794a,4px 2px 0 #e6d5ab,5px 2px 0 #96794a,6.5px 3px 0 #e6d5ab,7.5px 3px 0 #96794a,0 6px 14px #0008;transform-origin:0 50%}
 .sheet{padding:16px 18px 18px 22px;scrollbar-width:none}.sheet::-webkit-scrollbar{display:none}
 h1{color:var(--ink)}.sheet h1{font-size:clamp(29px,8.4vw,40px)}#result h1{font-size:clamp(50px,14vw,74px);color:var(--rub);text-align:center}.kpage,.kpage *{touch-action:pan-y}@media(min-width:620px){.sheet{grid-template-columns:minmax(0,540px)}}.sheet h2{font-family:var(--black);font-weight:700;font-size:22px;line-height:1.1;color:var(--rub)}
@@ -208,7 +209,7 @@ dt{color:var(--rub)}
 .corner{position:absolute;z-index:6;bottom:0;width:86px;height:86px;min-height:0;padding:0;border:0;border-radius:0;background:var(--curl) 0 0/100% 100% no-repeat;cursor:pointer}
 .corner.cr{right:0;transform-origin:100% 100%;animation:lift 4.5s ease-in-out infinite}
 @keyframes lift{0%,55%,100%{transform:scale(1)}72%{transform:scale(1.2)}84%{transform:scale(1.06)}}
-#kNext{bottom:calc(9px + env(safe-area-inset-bottom,0px))}#kNext{right:calc(11px + env(safe-area-inset-right,0px))}.kpage{padding-bottom:96px}
+#kNext{bottom:7px}#kNext{right:calc(11px + env(safe-area-inset-right,0px))}.kpage{padding-bottom:96px}
 .off{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* On a kingdom's page its heroes are printed straight on the parchment */
 .kbody .book{background:none;box-shadow:none;border-radius:0;margin:0;border-top:2px solid var(--rub);padding-top:4px}.kbody .book+.book{margin-top:16px}.kbody .book .pic{padding-left:0}
@@ -233,7 +234,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 80</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 81</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -1311,7 +1312,10 @@ $('oBody').addEventListener('click', e => {
 });
 const tally = list => list.reduce((n, x) => { n[x.r === 1 ? 0 : x.r === 0 ? 1 : 2]++; return n; }, [0, 0, 0]);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 80'; }
+// If an iPhone still keeps part of the screen from the app, try once more, and say so beside the version number
+const short_ = () => { const gap = navigator.standalone && innerHeight > innerWidth ? screen.height - innerHeight : 0; return gap > 8 ? ` · ${innerHeight} of ${screen.height}` : ''; };
+if (navigator.standalone) { const look = () => { document.documentElement.classList.toggle('short', !!short_()); if (scrollY) scrollTo(0, 0); if (!$('home').hidden) drawHome(); }; for (const ms of [1500, 4000]) setTimeout(look, ms); addEventListener('resize', () => setTimeout(look, 300)); }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 81' + short_(); }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -2432,7 +2436,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 80';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 81';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');
