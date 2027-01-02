@@ -1,6 +1,6 @@
 // Made by art/tools/build_sw.py. Do not edit by hand.
 // The whole game is kept on the phone and opens from there at once. A new version downloads in the background, only the files that changed.
-const VERSION = 'Version 87', FILES = {
+const VERSION = 'Version 88', FILES = {
  "battlefield.webp": "a3c9b49674e0aec2c9e3",
  "book-192.png": "c0486a13b8f4bd6a3100",
  "book-512.png": "7ff52a6e05f90d9d381e",
@@ -19,7 +19,15 @@ const VERSION = 'Version 87', FILES = {
  "campaign/outwork.webp": "45f20d6ea4f028f198d4",
  "campaign/outwork1.webp": "0acfe4385e53903c7697",
  "campaign/outwork2.webp": "ea01cf14424ef0c9d94d",
+ "campaign/patay-land.webp": "3ce866e89744cf76481e",
+ "campaign/patay.webp": "bb9f3b950f08a4310c79",
  "campaign/ride.webp": "12b19a3f272bee86db02",
+ "campaign/stag.webp": "fd3b48a12fda9114aa67",
+ "campaign/stag0.webp": "4b7c299cee1a42d133c9",
+ "campaign/stag1.webp": "078713bf13e29767c051",
+ "campaign/stag2.webp": "b029a57854aa0d0b7b5b",
+ "campaign/stag3.webp": "63d34f1d0c8365d415e8",
+ "campaign/talbot.webp": "29859a77869f512abdb2",
  "campaign/tourelles.webp": "29a87eb0e64f1baef8f7",
  "campaign/tourelles1.webp": "494385c91b7834d4d101",
  "fonts/alegreya.woff2": "02ba4b7bdece73d8b538",
@@ -27,7 +35,7 @@ const VERSION = 'Version 87', FILES = {
  "fonts/sans-500.woff2": "11b7c3f477fac7d8bccb",
  "fonts/sans-700.woff2": "c5d2dd2060e0de5ad849",
  "fonts/sans-800.woff2": "33d7b4b14c24dc44e833",
- "index.html": "db4d47d3ccafe801a358",
+ "index.html": "1ba84b4cd9553e446792",
  "manifest.webmanifest": "d0bb0ed69e2376cb9cef",
  "sounds/ball4a.mp3": "f4ba4348bdec1a8f9eb3",
  "sounds/ball4b.mp3": "9c964aeb4618ff57ce5d",
