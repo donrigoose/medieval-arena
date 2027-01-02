@@ -1,16 +1,24 @@
 // Made by art/tools/build_sw.py. Do not edit by hand.
 // The whole game is kept on the phone and opens from there at once. A new version downloads in the background, only the files that changed.
-const VERSION = 'Version 83', FILES = {
+const VERSION = 'Version 84', FILES = {
  "battlefield.webp": "a3c9b49674e0aec2c9e3",
  "book-192.png": "c0486a13b8f4bd6a3100",
  "book-512.png": "7ff52a6e05f90d9d381e",
  "book-maskable.png": "a334eb5de13fd496e9bf",
+ "campaign/abbey.webp": "72c2aed5e26b1a39aea5",
+ "campaign/bridge.webp": "73fb1de32735f0f46f84",
+ "campaign/chinon-land.webp": "5cfef207a954af319ac6",
+ "campaign/chinon.webp": "e0b29d3163972e35979a",
+ "campaign/court.webp": "347588f852e37c2d5843",
+ "campaign/france.webp": "bd3e7042e3f5588562af",
+ "campaign/ride.webp": "12b19a3f272bee86db02",
+ "campaign/towngate.webp": "85039b41edb212e72a3e",
  "fonts/alegreya.woff2": "02ba4b7bdece73d8b538",
  "fonts/grenze.woff2": "4eb109fcd4f4ac235258",
  "fonts/sans-500.woff2": "11b7c3f477fac7d8bccb",
  "fonts/sans-700.woff2": "c5d2dd2060e0de5ad849",
  "fonts/sans-800.woff2": "33d7b4b14c24dc44e833",
- "index.html": "2910445c31ca942c5899",
+ "index.html": "7f4c528c1abf2dd26f0a",
  "manifest.webmanifest": "d0bb0ed69e2376cb9cef",
  "sounds/ball4a.mp3": "f4ba4348bdec1a8f9eb3",
  "sounds/ball4b.mp3": "9c964aeb4618ff57ce5d",
@@ -151,7 +159,7 @@ const VERSION = 'Version 83', FILES = {
  "units/trees.webp": "1fe4564ac06160415cd2",
  "units/vinebar.webp": "a51af1ba74a1b4b3ad51"
 };
-const LATER = /^(sounds\/music[^1]|book-|manifest)/, STORE = 'vanward', at = f => new URL(f, self.registration.scope).href, key = f => at(f) + '?h=' + FILES[f];
+const LATER = /^(sounds\/music[^1]|book-|campaign\/|manifest)/, STORE = 'vanward', at = f => new URL(f, self.registration.scope).href, key = f => at(f) + '?h=' + FILES[f];
 const isRight = async (r, f) => r.ok && [...new Uint8Array(await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('').startsWith(FILES[f]);
 async function get(f) { // the exact file this version was made with, or nothing
   const store = await caches.open(STORE); let r = await fetch(at(f)); if (!await isRight(r, f)) r = await fetch(key(f), { cache: 'reload' });

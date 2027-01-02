@@ -11,7 +11,7 @@ version=re.search(r'Version \d+',open(os.path.join(A,'index.html'),encoding='utf
 js='''// Made by art/tools/build_sw.py. Do not edit by hand.
 // The whole game is kept on the phone and opens from there at once. A new version downloads in the background, only the files that changed.
 const VERSION = '%s', FILES = %s;
-const LATER = /^(sounds\\/music[^1]|book-|manifest)/, STORE = 'vanward', at = f => new URL(f, self.registration.scope).href, key = f => at(f) + '?h=' + FILES[f];
+const LATER = /^(sounds\\/music[^1]|book-|campaign\\/|manifest)/, STORE = 'vanward', at = f => new URL(f, self.registration.scope).href, key = f => at(f) + '?h=' + FILES[f];
 const isRight = async (r, f) => r.ok && [...new Uint8Array(await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('').startsWith(FILES[f]);
 async function get(f) { // the exact file this version was made with, or nothing
   const store = await caches.open(STORE); let r = await fetch(at(f)); if (!await isRight(r, f)) r = await fetch(key(f), { cache: 'reload' });

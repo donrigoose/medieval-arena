@@ -1,0 +1,114 @@
+# The paintings of Joan's campaign, in the same hand as the hero cards: pictures.py [name ...]
+import sys,os,math,random,numpy as np,cv2
+HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE+'/..')
+from draw import P,INK,DEFS,head,crown,sym
+from playwright.sync_api import sync_playwright
+OUT=HERE+'/../../medieval-arena-app/campaign/';R,B,G,Y='#b02a22','#1f4a97','#2c6a45','#e6b03a';W,H=900,700
+at=lambda x,y,s,b,f=1:f'<g transform="translate({x} {y}) scale({s*f} {s})">{b}</g>'
+def bob(c,d): # Joan's short hair: what hangs behind the head, and the fringe in front
+    return P('M-60 -30C-68 20 -64 52 -50 70C-30 78 30 78 50 70C64 52 68 20 60 -30C56 -100 -56 -100 -60 -30Z',c),P('M-58 -6C-58 -40 -48 -58 -30 -50C-10 -42 20 -42 34 -50C50 -58 58 -40 58 -6C66 -50 58 -98 0 -100C-58 -98 -66 -50 -58 -6Z',c)+P('M-40 -62Q-34 -82 -16 -92M0 -58V-92M38 -62Q32 -82 16 -92','none',d,4)
+def joan(x,y,s): b,c=bob('#4b2c1a','#7a4d2c');return head(x,y,s,'#4b2c1a',None,True,'#3a2213','#38506b',c,b)
+def man(x,y,s,beard=None,hat=None,hair='#5a3a1c'):
+    back=P('M-58 -30C-64 14 -60 34 -48 48C-20 56 20 56 48 48C60 34 64 14 58 -30C54 -94 -54 -94 -58 -30Z',hair);cap=hat or P('M-58 -8C-56 -40 -44 -52 0 -52C44 -52 56 -40 58 -8C66 -56 52 -96 0 -96C-52 -96 -66 -56 -58 -8Z',hair)
+    return head(x,y,s,hair,beard,False,'#4a2f1c','#3d5b4c',cap,back)
+hood=lambda c:P('M-64 30C-74 -56 -46 -100 0 -102C46 -100 74 -56 64 30C58 -30 40 -54 0 -56C-40 -54 -58 -30 -64 30Z',c)+P('M-62 26C-50 76 50 76 62 26C60 90 40 110 0 110C-40 110 -60 90 -62 26Z',c)
+chap=lambda c,d:P('M-76 -44C-60 -70 60 -70 76 -44C70 -26 -70 -26 -76 -44Z',c)+P('M-50 -58C-52 -108 52 -108 50 -58Z',c)+P('M-60 -46Q0 -62 60 -46','none',d,5)
+def horse(c,d,cloth=None,step=0): # faces right; the ground is at 200
+    leg=lambda p:P(p,'none',INK,25)+P(p,'none',c,16);hoof=lambda x,y:P(f'M{x-11} {y+7}L{x-7} {y-6}H{x+8}L{x+12} {y+7}Z','#2b1c12',INK,4)
+    o=P('M24 82C-4 84 -18 120 -10 164C2 150 10 140 12 124C18 140 22 120 30 104Z',d)
+    o+=leg('M62 118C66 146 50 160 58 194' if step else 'M58 118C48 146 60 160 50 194')+hoof(58 if step else 50,196)+leg('M172 120C196 130 208 142 204 166' if not step else 'M170 120C172 146 166 166 170 194')+hoof(206 if not step else 170,170 if not step else 196)
+    o+=P('M20 92C18 62 54 50 108 58C142 62 160 54 172 28C178 10 190 -6 196 -24L206 -12C226 -6 244 18 258 36C264 48 256 58 244 54C232 50 224 46 216 50C214 78 206 98 194 112C190 130 180 136 166 134L62 134C36 136 20 118 20 92Z',c)
+    o+=leg('M40 116C26 140 36 158 24 192')+hoof(24,195)+leg('M156 124C160 148 148 168 152 196')+hoof(152,198)
+    o+=P('M196 -20C172 -8 158 24 138 50C156 52 172 44 182 28C188 16 196 4 204 -6Z',d)+f'<circle cx="224" cy="16" r="4.500" fill="{INK}"/>'+P('M248 46Q254 46 256 42','none',INK,4)+P('M208 -8L230 44M214 10L244 24M230 44L250 34','none','#6b1712',5)+P('M230 40Q190 74 150 62','none','#6b1712',5)
+    if cloth:o+=P('M66 56C84 46 130 48 146 60L150 100C120 110 88 108 66 100Z',cloth)+P('M68 92C90 100 124 102 148 92','none','#efbf3e',5)
+    return o
+def rider(tunic,dark,face,cloak=None,spear=False,flag=None):
+    o=''
+    if spear:o+=P('M150 76L128 -150','none',INK,13)+P('M150 76L128 -150','none','#9a6a38',6)+P('M128 -190L118 -148H138Z','url(#steel)',INK,5)
+    if cloak:o+=P('M98 -62C60 -30 44 20 34 70C60 84 90 74 106 56Z',cloak)+P('M88 -30C70 0 60 30 56 64','none','#00000055',6)
+    o+=P('M84 52C82 4 86 -40 104 -62H134C150 -40 152 8 146 56C128 70 100 68 84 52Z',tunic)+P('M104 -20C100 10 100 30 102 56M128 -16C132 10 132 30 130 58','none',dark,5)
+    o+=P('M104 46C112 74 120 92 124 116L148 122L146 104C140 84 136 64 134 46Z',dark)+P('M122 112L120 132H152L146 116Z','#3a2414')
+    o+=P('M130 -44C156 -30 170 4 176 34L160 42C148 16 138 2 122 -8Z',tunic)+f'<circle cx="170" cy="42" r="10" fill="url(#skin)" stroke="{INK}" stroke-width="4"/>'
+    return o+face
+def star(x,y,r):return P('M'+'L'.join(f'{x+math.cos(i*math.pi/5-math.pi/2)*(r if i%2==0 else r*.42):.1f} {y+math.sin(i*math.pi/5-math.pi/2)*(r if i%2==0 else r*.42):.1f}' for i in range(10))+'Z','#f3cf62',INK,2.5)
+def frame(a,b,w=W,h=H): # the painted border of the cards, for a picture of any size
+    d='';nx=(w-100)//46;ny=(h-100)//50
+    for i in range(nx+1):
+        x=60+i*(w-120)/nx
+        for y in(24,h-24):d+=f'<circle cx="{x:.0f}" cy="{y}" r="4" fill="#f6ecd2"/>'+(f'<path d="M{x+12:.0f} {y+7}q11 -18 22 0" stroke="#f6ecd2" stroke-width="2.600" fill="none"/>' if i<nx else '')
+    for i in range(ny+1):
+        y=60+i*(h-120)/ny
+        for x in(24,w-24):d+=f'<circle cx="{x}" cy="{y:.0f}" r="4" fill="#f6ecd2"/>'+(f'<path d="M{x-7} {y+13:.0f}q18 11 0 24" stroke="#f6ecd2" stroke-width="2.600" fill="none"/>' if i<ny else '')
+    cor=''.join(f'<rect x="{x}" y="{y}" width="58" height="58" fill="url(#metal)" stroke="{INK}" stroke-width="4"/>'+sym('lily',x+29,y+29,.75,b,INK,2) for x in(3,w-61) for y in(3,h-61))
+    return f'<path fill-rule="evenodd" d="M0 0H{w}V{h}H0ZM62 62V{h-62}H{w-62}V62Z" fill="{b}"/><path fill-rule="evenodd" d="M4 4H{w-4}V{h-4}H4ZM44 44V{h-44}H{w-44}V44Z" fill="{a}"/>{d}<rect x="4" y="4" width="{w-8}" height="{h-8}" fill="none" stroke="{INK}" stroke-width="7"/><rect x="44" y="44" width="{w-88}" height="{h-88}" fill="none" stroke="#efbf3e" stroke-width="5"/><rect x="62" y="62" width="{w-124}" height="{h-124}" fill="none" stroke="{INK}" stroke-width="6"/>{cor}'
+def ride(): # out of Vaucouleurs by night
+    random.seed(4);o='<rect x="50" y="50" width="800" height="600" fill="#17285c"/><rect x="50" y="50" width="800" height="600" fill="url(#diaper)" opacity=".28"/>'
+    for x,y,r in((300,110,11),(386,176,8),(470,100,9),(560,190,8),(640,110,11),(520,140,6),(250,196,7),(800,250,8),(430,240,6),(340,250,7)):o+=star(x,y,r)
+    o+=P('M742 92C700 106 690 166 726 194C760 218 806 200 814 164C790 184 756 176 746 148C738 126 742 108 742 92Z','#f6e7b0')
+    o+=P('M50 400C160 330 300 350 420 386C560 330 700 330 850 384V660H50Z','#20422f')+P('M50 450C220 400 380 420 520 440C640 410 760 420 850 440V660H50Z','#2c5a3c')
+    for x,y,s in((640,352,1),(690,344,1.2),(744,350,1),(800,360,1.15),(560,372,.8)):o+=at(x,y,s,P('M0 0V26','none',INK,12)+P('M0 0V26','none','#5a3a1c',6)+P('M-28 4C-40 -18 -22 -38 -8 -36C0 -56 30 -48 28 -28C46 -20 36 8 18 6Z','#1f5136'))
+    # the town they leave
+    t=P('M70 430V250H96V268H116V250H140V268H160V250H184V430Z','#c9bfa6')+P('M112 430V372Q127 346 142 372V430Z','#17110f',INK,5)+P('M64 250L127 178L190 250Z',R)+P('M184 430V320H300V430Z','#b9ae94')+P('M184 320H202V304H220V320H240V304H258V320H278V304H300V330H184Z','#c9bfa6')+''.join(P(f'M{x} {y}h16','none','#8d836b',4) for x,y in((90,300),(150,330),(84,350),(210,360),(256,390),(226,410)))+''.join(f'<rect x="{x}" y="{y}" width="13" height="20" fill="#f3cf62" stroke="{INK}" stroke-width="4"/>' for x,y in((92,312),(150,290)))
+    o+=t
+    # the river they cross
+    o+=P('M50 560C200 536 380 548 520 560C660 572 760 560 850 548V660H50Z','#2f6b8f')+''.join(P(f'M{x} {y}q14 -12 28 0t28 0','none','#a9d3e0',4) for x,y in((80,612),(190,590),(300,620),(420,598),(540,624),(650,600),(760,616),(250,640),(480,640),(700,640)))
+    o+=at(150,396,.80,horse('#8a5a30','#3a2414',B)+rider('#3f6b4a','#24442e',man(118,-104,.50,('#6b4526','#4a2e18',92),chap('#8b94a0','#5b6570')),None,True))
+    o+=at(610,392,.80,horse('#c9bda4','#7d7260',R,1)+rider('#7a3b2a','#4d2218',man(118,-104,.50,None,hood('#6d5a3a')),'#5a4630',True))
+    o+=f'<circle cx="452" cy="268" r="62" fill="url(#gold)" stroke="{INK}" stroke-width="5"/><circle cx="452" cy="268" r="50" fill="none" stroke="{R}" stroke-width="5"/>'
+    o+=at(330,384,1.02,horse('#3c3430','#17110f',B,1)+rider('#2b2b33','#16161c',joan(119,-112,.56),'#4a4f5e'))
+    return o+frame(B,R)
+def court(): # she finds the king, hidden in the crowd
+    o='<rect x="50" y="50" width="800" height="600" fill="url(#gold)"/><rect x="50" y="50" width="800" height="600" fill="url(#diaper)"/>'
+    for x in(50,317,584):o+=P(f'M{x} 400V230Q{x+20} 110 {x+133} 84Q{x+246} 110 {x+267} 230V400','none',INK,24)+P(f'M{x} 400V230Q{x+20} 110 {x+133} 84Q{x+246} 110 {x+267} 230V400','none','#d9ccab',14)
+    for x in(317,584):o+=P(f'M{x-15} 470V228H{x+15}V470Z','#d9ccab')+P(f'M{x-22} 232H{x+22}V214H{x-22}Z','#c5b68f')
+    o+=P('M50 470H850V660H50Z','#7c8f6a')+''.join(P(f'M{x} 470L{x+(x-450)*.5:.0f} 660','none','#566a4a',4) for x in range(70,850,78))+''.join(P(f'M50 {y}H850','none','#566a4a',4) for y in(510,566))
+    body=lambda x,y,c,d,w=70,h=230:P(f'M{x-w} {y+h}C{x-w} {y+80} {x-w*.8:.0f} {y+20} {x-26} {y}H{x+26}C{x+w*.8:.0f} {y+20} {x+w} {y+80} {x+w} {y+h}Z',c)+P(f'M{x-24} {y+70}V{y+h-6}M{x+26} {y+70}V{y+h-6}','none',d,6)
+    # the pretender on the throne
+    o+=P('M80 470V230Q150 180 220 230V470Z',R)+P('M80 250Q150 200 220 250','none','#efbf3e',7)+sym('lily',150,232,.8,'#efbf3e')
+    o+=body(150,372,B,'#12306a',72,160)+''.join(sym('lily',x,y,.42,'#efbf3e') for x,y in((112,440),(150,420),(188,440),(130,486),(172,486)))+P('M104 378Q150 420 196 378L190 360Q150 392 110 360Z','#fffaf0')+man(150,300,.62,('#7a4a24','#4d2c14',104),crown(-56,58))
+    # courtiers, and the king among them in a plain gown
+    o+=body(560,350,G,'#17402a',60,200)+man(560,284,.54,None,chap(R,'#7e1d17'))+body(800,352,'#6a3f78','#3f2149',60,210)+man(800,286,.54,('#8d8d8d','#5f5f5f',108),chap('#2b2b33','#55555f'),'#8d8d8d')
+    o+=body(684,376,'#a78f63','#6d5a38',78,240)+P('M624 396Q684 432 744 396','none','#6d5a38',6)+man(684,302,.66,None,chap('#4d4536','#2c271d'),'#8a5a30')+P('M628 470C600 486 580 500 566 520L582 536C606 520 630 508 650 500Z','#a78f63')+f'<circle cx="570" cy="530" r="13" fill="url(#skin)" stroke="{INK}" stroke-width="4"/>'
+    # Joan kneels
+    o+=f'<circle cx="390" cy="356" r="72" fill="url(#gold)" stroke="{INK}" stroke-width="5"/><circle cx="390" cy="356" r="59" fill="none" stroke="{R}" stroke-width="5"/>'
+    o+=P('M344 440C326 500 300 560 270 610H440L470 612C486 600 480 580 462 574L440 560C446 520 444 480 434 440Z','#2b2b33')+P('M360 480C350 530 336 570 320 604M410 480C414 520 412 548 404 590','none','#50505c',6)+P('M270 610C262 590 240 588 228 606V624H300Z','#5a3a1c')
+    o+=P('M420 452C456 462 492 486 520 510L508 530C476 514 444 502 416 494Z','#2b2b33')+f'<circle cx="520" cy="524" r="12" fill="url(#skin)" stroke="{INK}" stroke-width="4"/>'+joan(390,362,.64)
+    return o+frame(R,B)
+# ---- France in 1429
+LL=lambda lo,la:(70+(lo+2.25)*(760/8.6),60+(50.75-la)*(760/8.6)*1.48)
+TOWN=dict(domremy=(5.68,48.44),vaucouleurs=(5.55,48.72),chinon=(.24,47.17),orleans=(1.91,47.86),patay=(1.55,48.16),reims=(4.03,49.25),compiegne=(2.83,49.42),paris=(2.35,48.86),rouen=(1.10,49.44))
+def curve(pts):
+    p=[LL(*a) for a in pts];d=f'M{p[0][0]:.0f} {p[0][1]:.0f}'
+    for i in range(len(p)-1):
+        a,b,c,e=p[max(0,i-1)],p[i],p[i+1],p[min(len(p)-1,i+2)];d+=f'C{b[0]+(c[0]-a[0])/6:.0f} {b[1]+(c[1]-a[1])/6:.0f} {c[0]-(e[0]-b[0])/6:.0f} {c[1]-(e[1]-b[1])/6:.0f} {c[0]:.0f} {c[1]:.0f}'
+    return d
+def france():
+    coast=[(-2.6,46.6),(-2.0,46.95),(-2.2,47.27),(-2.9,47.5),(-3.2,48.2),(-2.6,48.66),(-2.0,48.67),(-1.5,48.63),(-1.6,49.05),(-1.85,49.38),(-1.9,49.72),(-1.28,49.69),(-1.15,49.38),(-.3,49.29),(.12,49.42),(.15,49.68),(1.0,49.92),(1.55,50.2),(1.6,50.9)]
+    sea=curve(coast);o='<rect x="50" y="50" width="800" height="600" fill="#e9d7a8"/>'
+    en=curve([(-2.6,48.5),(-1.2,48.42),(.2,48.28),(1.4,48.35),(2.4,48.30),(3.5,48.42),(4.6,48.85),(4.8,49.6),(4.4,50.3),(4.6,51.1)]);o+=P(en+'L900 20L40 20L40 300Z','#d98f72','none',0)+P(en,'none','#a5331f',5,'stroke-dasharray="3 13"')
+    bu=curve([(3.2,46.4),(3.3,47.3),(3.5,48.1),(4.3,48.5),(5.0,48.2),(5.5,47.6),(6.9,47.5)]);o+=P(bu+'L900 720L400 720Z','#c9a25f','none',0)+P(bu,'none','#7d5a1c',5,'stroke-dasharray="3 13"')
+    o+=P(sea+'L400 -20L-20 -20L-20 760L60 760Z','#3f7fa5')+''.join(P(f'M{x} {y}q12 -11 24 0t24 0','none','#b9dbe4',4) for x,y in((90,170),(150,120),(250,96),(330,110),(90,110),(210,150),(300,140)))
+    for r in([(4.3,46.5),(3.1,47.0),(2.9,47.6),(1.91,47.94),(1.33,47.62),(.69,47.42),(.2,47.27),(-.55,47.42),(-1.55,47.2),(-2.25,47.27)],[(4.3,48.2),(3.0,48.5),(2.35,48.78),(1.6,49.05),(1.1,49.36),(.5,49.4),(.13,49.45)],[(2.2,48.95),(2.8,49.38),(3.5,49.6)],[(5.75,47.9),(5.72,48.5),(5.2,49.5),(4.8,50.2),(4.9,51)]):o+=P(curve(r),'none',INK,11)+P(curve(r),'none','#4f93b8',6)
+    random.seed(9)
+    for lo,la in((.9,47.9),(4.9,48.9),(2.4,47.4),(3.3,48.9),(-.6,48.1),(.1,48.7),(5.9,48.05),(1.2,46.7),(3.9,47.6),(-.9,46.9),(6.1,49.2),(2.0,49.8),(5.4,46.9)):
+        for k in range(4):x,y=LL(lo+random.uniform(-.3,.3),la+random.uniform(-.14,.14));o+=at(x,y,.62,P('M0 4V16','none',INK,9)+P('M-17 2C-24 -12 -12 -24 -4 -22C0 -34 18 -30 17 -16C28 -12 22 4 10 4Z','#4d7d46',INK,5))
+    way=curve([TOWN['vaucouleurs'],(4.6,48.35),(3.4,47.95),(2.1,47.45),(1.1,47.1),TOWN['chinon']]);o+=P(way,'none',INK,11)+P(way,'none','#f6ecd2',6,'stroke-dasharray="15 11"')
+    way=curve([TOWN['chinon'],(.95,47.6),TOWN['orleans'],TOWN['patay']]);o+=P(way,'none',INK,11)+P(way,'none','#f6ecd2',6,'stroke-dasharray="15 11"')
+    way=curve([TOWN['orleans'],(2.9,47.9),(4.05,48.3),(4.35,48.95),TOWN['reims'],(3.35,49.3),TOWN['compiegne']]);o+=P(way,'none',INK,11)+P(way,'none','#f6ecd2',6,'stroke-dasharray="15 11"')
+    castle=lambda c:P('M-24 10V-16H-15V-9H-7V-16H7V-9H15V-16H24V10Z','#f3ead2',INK,5)+P('M-6 10V0Q0 -7 6 0V10Z','#17110f',INK,3)+P('M0 -16V-38L20 -31L0 -24',c,INK,4)
+    for k in('paris','rouen'):o+=at(*LL(*TOWN[k]),.95,castle('#b02a22'))
+    for k in('vaucouleurs','chinon','orleans','patay','reims','compiegne'):o+=at(*LL(*TOWN[k]),.01,'')
+    o+=at(152,520,1.0,P('M0 -58L12 -12L58 0L12 12L0 58L-12 12L-58 0L-12 -12Z','url(#metal)')+P('M0 -58L12 -12L0 0ZM58 0L12 12L0 0ZM0 58L-12 12L0 0ZM-58 0L-12 -12L0 0Z',R,INK,3)) # compass
+    o+=at(214,116,.9,P('M-60 20C-40 46 40 46 60 20L50 8H-50Z','#8a5a30')+P('M0 10V-62','none',INK,9)+P('M-4 -56C-50 -50 -50 -10 -4 0ZM4 -56C40 -50 40 -12 4 0Z','#f3ead2')+P('M-36 -30H32','none',R,7))
+    return o+frame(B,R)
+PIC=dict(ride=(ride,900,700),court=(court,900,700),france=(france,900,700))
+def finish(raw,w,h,seed):
+    im=cv2.imread(raw).astype(np.float32);hh,ww=im.shape[:2];rg=np.random.default_rng(seed);n=lambda s:(lambda a:(a-a.mean())/a.std())(cv2.GaussianBlur(rg.standard_normal((hh,ww)).astype(np.float32),(0,0),s));gx,gy=np.meshgrid(np.arange(ww,dtype=np.float32),np.arange(hh,dtype=np.float32))
+    im=cv2.remap(im,gx+n(14)*2.2+n(4)*.7,gy+n(14)*2.2+n(4)*.7,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT);br=cv2.GaussianBlur(rg.standard_normal((hh,ww)).astype(np.float32),(0,0),sigmaX=1.2,sigmaY=11);br/=br.std();im*=(1+.05*n(26)+.05*br+.035*n(1.2))[...,None];wear=np.clip((n(2.2)+.8*n(40)-3.1)*1.2,0,1)[...,None];im=im*(1-wear*.6)+np.array([150,190,215],np.float32)*wear*.6
+    im=np.clip(im,0,255)*np.array([.94,.985,1.],np.float32)+np.array([4,5,6],np.float32);return cv2.resize(np.clip(im,0,255).astype(np.uint8),(w,h),interpolation=cv2.INTER_AREA)
+if __name__=='__main__':
+    with sync_playwright() as p:
+        b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        for k in sys.argv[1:] or PIC:
+            f,w,h=PIC[k];pg=b.new_page(viewport={'width':w,'height':h},device_scale_factor=2);pg.set_content(f'<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">{DEFS}{f()}</svg>');pg.screenshot(path=k+'-raw.png');pg.close();im=finish(k+'-raw.png',w,h,len(k)+ord(k[0]));cv2.imwrite(k+'.png',im);cv2.imwrite(OUT+k+'.webp',im,[cv2.IMWRITE_WEBP_QUALITY,84])
+    print({k:tuple(round(v,1) for v in(LL(*t)[0]/9,LL(*t)[1]/7)) for k,t in TOWN.items()})
