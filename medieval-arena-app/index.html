@@ -239,7 +239,7 @@ dt{color:var(--rub)}
  <h1 id="ttl"><span class="cap"><i>V</i></span>anward</h1>
  <p class="sub">Here begins the book of our battles</p>
  <div id="plate"><img src="units/battle.webp" alt="Painting of two medieval armies facing each other below a castle" draggable="false"></div>
- <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="maid" data-go="campaign">Campaign<small>Joan of Arc</small></button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 88</p></div>
+ <div id="foot"><nav id="nav"><button id="play">Find AI match</button><button id="maid" data-go="campaign">Campaign<small>Joan of Arc</small></button><button id="pvp">Play a friend<small>With a match code</small></button></nav><p id="homeNote" aria-live="polite">Version 89</p></div>
 </section>
 <section id="tutorial" class="sheet" aria-label="Tutorial" hidden><p class="tale2" id="uText"></p><button class="go" id="uGo">Begin the training</button><button id="uBack" data-go="options">Back to settings</button></section>
 <section id="award" class="sheet over" hidden><h1 id="wTitle"></h1><div id="wPic"></div><p id="wText"></p><button class="go" id="wGo"></button></section>
@@ -1452,7 +1452,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : w === 'loss' ? 'es' : 's'}`;
 // If an iPhone still keeps part of the screen from the app, try once more, and say so beside the version number
 const short_ = () => { const gap = navigator.standalone && innerHeight > innerWidth ? screen.height - innerHeight : 0; return gap > 8 ? ` · ${innerHeight} of ${screen.height}` : ''; };
 if (navigator.standalone) { const look = () => { document.documentElement.classList.toggle('short', !!short_()); if (scrollY) scrollTo(0, 0); if (!$('home').hidden) drawHome(); }; for (const ms of [1500, 4000]) setTimeout(look, ms); addEventListener('resize', () => setTimeout(look, 300)); }
-function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 88' + short_(); }
+function drawHome() { $('meTab').innerHTML = `${coat(me.coat)}<span>${esc(me.name)}</span>`; $('homeNote').textContent = window.newer ? `${window.newer} is ready. Tap here to update.` : 'Version 89' + short_(); }
 addEventListener('newer', () => { if (!$('home').hidden) drawHome(); }); $('homeNote').onclick = () => { if (window.newer) location.reload(); };
 const LORE = {
   french: { about: 'The lilies of France flew over the richest kingdom in medieval Europe, famous for its mounted knights.', knight: 'Fully armored riders in the king\'s service. Healthier and faster than other knights.', archer: 'Bowmen in padded jackets. They step back together between volleys.', spear: 'Shield and spear. The answer to a cavalry charge.' },
@@ -2413,7 +2413,7 @@ function drawLand() {
 }
 // The earthwork's gate stands open while the English ride out, and lies broken once it is taken. The fort falls at the end
 const houseNow = n => !g?.war ? n : n === 'outwork' ? g.war.stage > 2 ? 'outwork1' : g.war.open ? 'outwork2' : n : n === 'tourelles' && g.over?.winner === 0 ? 'tourelles1' : n;
-const aimNow = () => { const m = quest.q.map, W = g?.war; if (g?.hunt) { const H = g.hunt, h = m.hunt; if (!H.stage) return { x: 800, y: h.stag.at - 120, r: 0 }; const i = H.pales.findIndex((q, j) => !q.lost && !(h.lines[j].late && H.stage < 2)); if (i >= 0) return { ...h.lines[i], quiet: true }; const c = center(g, g.teams[1].squads[h.talbot.k]); return c ? { x: c.x, y: c.y, r: 0, quiet: true } : h.talbot; } if (!W) return m.goal; const b = W.stage === 1 ? g.teams[0].base : g.teams[1].base; return { x: b.x, y: W.stage === 1 ? b.y - 60 : W.stage > 2 ? b.y + 26 : b.y - 4, r: 0, quiet: W.stage % 2 === 1 || g.t - b.hitAt < 6 }; }; // where the gold arrow points now
+const aimNow = () => { const m = quest.q.map, W = g?.war; if (g?.hunt) { const H = g.hunt, h = m.hunt; if (!H.stage) return { x: 800, y: h.stag.at - 120, r: 0 }; const i = H.pales.findIndex((q, j) => !q.lost && !(h.lines[j].late && H.stage < 2)); if (i >= 0) return { ...h.lines[i], quiet: true }; const c = center(g, g.teams[1].squads[h.talbot.k]); return c ? { x: c.x, y: c.y, r: 0, quiet: true } : h.talbot; } if (!W) return m.goal; const b = W.stage === 1 ? g.teams[0].base : g.teams[1].base; return { x: b.x, y: W.stage === 1 ? b.y - 60 : W.stage > 2 ? b.y + 26 : b.y - 4, r: 0, quiet: true }; }; // where the gold arrow points now
 function dust(x, y, wide, since) { const p = since / 1.8; if (p < 0 || p >= 1) return; for (let i = 0; i < 16; i++) { const r = (18 + (i * 7) % 15) * (0.6 + p); cx.globalAlpha = 0.6 * (1 - p); cx.fillStyle = i % 2 ? '#cbbb9c' : '#a89a80'; cx.beginPath(); cx.arc(x + Math.sin(i * 2.4) * wide * (0.8 + p * 0.4), y + Math.cos(i * 1.7) * 30 - p * 34, r, 0, 7); cx.fill(); } cx.globalAlpha = 1; }
 function drawHouse(q) { const n = houseNow(q.house), [l, t, w, h] = HOUSES[n], im = art['house-' + n]; if (im?.naturalWidth) cx.drawImage(im, q.mid.x + l, q.mid.y + t, w, h); }
 // Night on the road: everything turns blue, and fires and Joan's lantern stand out. Camp fires can be seen from far away
@@ -2725,7 +2725,7 @@ route_(); requestAnimationFrame(frame);
 </script><script>
 // The game opens from the phone's own copy (sw.js). A newer version arrives in the background: if the book is still closed it opens straight away, otherwise the menu says so
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 88';
+  const sw = navigator.serviceWorker, mine = document.getElementById('homeNote').textContent.match(/Version \d+/)?.[0] || 'Version 89';
   sw.addEventListener('controllerchange', () => sw.controller?.postMessage('version'));
   sw.addEventListener('message', e => {
     const v = e.data?.version; if (!v || v === mine) return; const cover = document.getElementById('cover');

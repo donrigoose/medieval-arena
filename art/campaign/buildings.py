@@ -18,14 +18,18 @@ def strip(k,x0,y0,x1,y1,step,z=2.25): # a whole city, a slice at a time, 2.25 pi
     a[...,3]=np.where(m>0,soft,al);a[...,:3][m>0]=np.array([18,24,10]);Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(out+k+'.webp',quality=86,method=6)
 if not sys.argv[1:] or 'city' in sys.argv[1:]:strip('city',-440,-330,560,300,100)
 if not sys.argv[1:] or 'orleans' in sys.argv[1:]:strip('orleans',-920,-330,920,70,160)
+if not sys.argv[1:] or 'reims' in sys.argv[1:]:strip('reims',-920,-330,920,70,160)
+for k in('troyes','chalons'):
+    if not sys.argv[1:] or k in sys.argv[1:]:strip(k,-222,-200,278,160,125,3)
 for k in('outwork','outwork1','outwork2'):
     if not sys.argv[1:] or k in sys.argv[1:]:strip(k,-262,-152,302,158,94,3)
 json.dump(BOX,open('boxes.json','w'))
-if not sys.argv[1:] or 'orleans' in sys.argv[1:] or 'roofs' in sys.argv[1:]: # the roofs of Orléans go on to the top of the map: the eastern half of the city laid again behind itself, further and further back
-    a=Image.open(out+'orleans.webp').convert('RGBA');Z=2.25;w,h=a.size
+for K,cut in(('orleans',40),('reims',130)): # the roofs of Orléans go on to the top of the map: the eastern half of the city laid again behind itself, further and further back
+    if sys.argv[1:] and K not in sys.argv[1:] and 'roofs' not in sys.argv[1:]:continue
+    a=Image.open(out+K+'.webp').convert('RGBA');Z=2.25;w,h=a.size
     if h<1000:
-        add=int(240*Z);new=Image.new('RGBA',(w,h+add));band=a.crop((w//2+int(40*Z),0,w,int((330-52)*Z)));tile=Image.new('RGBA',(band.width*2,band.height));tile.paste(band,(0,0));tile.paste(band.transpose(Image.FLIP_LEFT_RIGHT),(band.width,0))
+        add=int(240*Z);new=Image.new('RGBA',(w,h+add));band=a.crop((w//2+int(cut*Z),0,w,int((330-52)*Z)));tile=Image.new('RGBA',(band.width*2,band.height));tile.paste(band,(0,0));tile.paste(band.transpose(Image.FLIP_LEFT_RIGHT),(band.width,0))
         for i,up in enumerate((400,270,135)):
             off=(i*731+300)%tile.width
             for x in range(-off,w,tile.width):l=Image.new('RGBA',new.size);l.paste(tile,(x,add-int(up*Z)));new=Image.alpha_composite(new,l)
-        l=Image.new('RGBA',new.size);l.paste(a,(0,add));Image.alpha_composite(new,l).save(out+'orleans.webp',quality=84,method=6)
+        l=Image.new('RGBA',new.size);l.paste(a,(0,add));Image.alpha_composite(new,l).save(out+K+'.webp',quality=84,method=6)
